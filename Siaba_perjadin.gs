@@ -376,21 +376,30 @@ function cekInfoSpt(noSpt) {
 
 function getPesertaDinas(noSpt) {
   try {
+      var targetSpt = String(noSpt || "").trim().toUpperCase();
+      if (!targetSpt) return JSON.stringify([]);
       var sheet = getDinasSheet_(KONFIG_DINAS.SHEET_PESERTA);
-      
-      var data = sheet.getDataRange().getDisplayValues();
+      if (!sheet) return JSON.stringify([]);
+      var lastRow = sheet.getLastRow();
+      if (lastRow < 2) return JSON.stringify([]);
+
+      var ranges = sheet.getRange(2, 1, lastRow - 1, 1)
+        .createTextFinder(targetSpt)
+        .matchCase(false)
+        .matchEntireCell(true)
+        .findAll();
       var result = [];
-      for (var i = 1; i < data.length; i++) {
-        if (String(data[i][0]).trim().toUpperCase() === String(noSpt).trim().toUpperCase()) {
-          result.push({ 
-            nip: data[i][1], 
-            nama: data[i][2], 
-            unit: data[i][3], 
-            status: data[i][4] || "Diproses",
-            keterangan: data[i][5] || "",
-            waktuInput: data[i][6] || ""
-          });
-        }
+      for (var i = 0; i < ranges.length; i++) {
+        var r = ranges[i].getRow();
+        var rowVals = sheet.getRange(r, 1, 1, 7).getDisplayValues()[0];
+        result.push({ 
+          nip: rowVals[1] || "", 
+          nama: rowVals[2] || "", 
+          unit: rowVals[3] || "", 
+          status: rowVals[4] || "Diproses",
+          keterangan: rowVals[5] || "",
+          waktuInput: rowVals[6] || ""
+        });
       }
       return JSON.stringify(result);
   } catch(e) { return JSON.stringify([]); }
@@ -404,7 +413,9 @@ function verifikasiDataDinas(payload) {
   try {
     lock.waitLock(10000);
     var sheet = getDinasSheet_(KONFIG_DINAS.SHEET_MAIN);
-    var row = parseInt(payload.recId);
+    if (!sheet) return "Error: Sheet Perjalanan Dinas tidak ditemukan.";
+    var row = parseInt(payload.recId, 10);
+    if (!row || row < 2) return "Error: ID baris tidak valid.";
     var verifikator = payload.user_verif || "Admin";
     var now = new Date();
     var sysDateStr = "'" + Utilities.formatDate(now, Session.getScriptTimeZone(), "dd-MM-yyyy HH:mm");
