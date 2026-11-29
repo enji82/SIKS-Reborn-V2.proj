@@ -667,6 +667,7 @@ function verifikasiEfileData(rowId, status, catatan, adminName, idPtk) {
         onEfileDataChange(npsn);
     } catch(err) {}
 
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("efile", "", "");
     return JSON.stringify({ success: true, message: "Berkas berhasil di-" + status });
   } catch(e) { return JSON.stringify({ success: false, message: e.message }); } finally { 
     try { lock.releaseLock(); } catch(lockErr) {} 
@@ -707,6 +708,7 @@ function hapusEfileData(rowId, securityCode, idPtk) {
         try { onEfileDataChange(npsn); } catch(err) {}
     }
 
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("efile", "", "");
     return JSON.stringify({ success: true, message: "Berkas berhasil dihapus permanen." });
   } catch(e) { return JSON.stringify({ success: false, message: e.message }); } finally { lock.releaseLock(); }
 }

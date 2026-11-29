@@ -151,6 +151,7 @@ function invalidateNotifCacheForModule(moduleName, role, unit) {
     var units = [String(unit || "").toUpperCase(), ""];
     
     var keysToRemove = [
+      "NOTIF_GLOBAL_" + String(role || "").toLowerCase() + "_" + String(unit || "").toUpperCase(),
       // Hapus global cache untuk semua role admin
       "NOTIF_GLOBAL_admin_",
       "NOTIF_GLOBAL_verifikator_",

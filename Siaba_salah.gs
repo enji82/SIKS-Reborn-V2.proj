@@ -163,6 +163,7 @@ function simpanSalahAbsen(form) {
     ];
 
     sheet.appendRow(barisBaru);
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("salah", "", "");
     return "Sukses Data Berhasil Disimpan";
     
   } catch (e) {
@@ -220,6 +221,7 @@ function updateSalahAbsen(form) {
     sheet.getRange(barisKetemu, 15).setValue(form.npsn); 
     sheet.getRange(barisKetemu, 16).setValue(""); // Wajib Reset Read Status agar notif muncul kembali
 
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("salah", "", "");
     return "Sukses Data Berhasil Diupdate";
   } catch (e) {
     return (e.message.includes("lock")) ? "Error: Sistem sibuk." : "Error: " + e.message;
@@ -252,6 +254,7 @@ function hapusSalahAbsen(dataKirim) {
     }
 
     sheetMain.deleteRow(rowIdx);
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("salah", "", "");
     return "Sukses";
 
   } catch (e) {
@@ -276,6 +279,7 @@ function verifikasiSalahAbsen(form) {
     sheet.getRange(baris, 13).setValue("'" + now);
     sheet.getRange(baris, 14).setValue(form.user_verif);
 
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("salah", "", "");
     return "Sukses";
   } catch (e) {
     return (e.message.includes("lock")) ? "Sistem sibuk, coba lagi." : "Gagal Verifikasi: " + e.message;

@@ -176,6 +176,7 @@ function simpanLokasiUpacara(form) {
     ];
 
     sheet.appendRow(barisBaru);
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("lokupa", "", "");
     return "Sukses: Data Lokasi Upacara berhasil disimpan.";
 
   } catch (e) {
@@ -260,6 +261,7 @@ function updateLokasiUpacara(form) {
     sheet.getRange(baris, 15).setValue(form.npsn || "");
     sheet.getRange(baris, 16).setValue("");        // Reset read status
 
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("lokupa", "", "");
     return "Sukses: Data Lokasi Upacara berhasil diperbarui.";
 
   } catch (e) {
@@ -297,6 +299,7 @@ function hapusLokasiUpacara(dataKirim) {
     }
 
     sheet.deleteRow(rowIdx);
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("lokupa", "", "");
     return "Sukses";
 
   } catch (e) {
@@ -327,6 +330,7 @@ function verifikasiLokasiUpacara(form) {
     sheet.getRange(baris, 13).setValue("'" + now);
     sheet.getRange(baris, 14).setValue(form.user_verif || "Admin");
 
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("lokupa", "", "");
     return "Sukses";
   } catch (e) {
     return e.message.includes("lock") ? "Sistem sibuk, coba lagi." : "Gagal Verifikasi: " + e.message;

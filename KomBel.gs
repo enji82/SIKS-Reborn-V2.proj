@@ -261,6 +261,7 @@ function verifikasiKombelDokumen(rowId, statusBaru, catatan) {
     }
 
     SpreadsheetApp.flush(); invalidateKombelDashboardCache();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("kombel", "", "");
     return JSON.stringify({ success: true, message: "Verifikasi berhasil." });
   } catch(e) { return JSON.stringify({ success: false, message: e.message }); }
   finally { lock.releaseLock(); }
@@ -296,6 +297,7 @@ function perbaikiKombelDokumen(rowId, tahun, periode, fileDataBase64, fileName, 
     }
 
     SpreadsheetApp.flush(); invalidateKombelDashboardCache();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("kombel", "", "");
     return JSON.stringify({ success: true, message: "Dokumen berhasil diperbarui." });
   } catch(e) { return JSON.stringify({ success: false, message: e.message }); }
   finally { lock.releaseLock(); }
@@ -310,6 +312,7 @@ function hapusKombelDokumen(rowId) {
     var row = sheet.getRange(rowId,1,1,18).getValues()[0];
     try { var fid=String(row[10]||"").trim(); if(fid) DriveApp.getFileById(fid).setTrashed(true); } catch(e2) {}
     sheet.deleteRow(rowId); SpreadsheetApp.flush(); invalidateKombelDashboardCache();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("kombel", "", "");
     return JSON.stringify({ success: true, message: "Dokumen berhasil dihapus." });
   } catch(e) { return JSON.stringify({ success: false, message: e.message }); }
   finally { lock.releaseLock(); }

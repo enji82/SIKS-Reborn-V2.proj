@@ -191,6 +191,7 @@ function simpanLupaPresensi(dataKirim) {
       dataKirim.npsn, "" // Kolom 18: readBy (Index 17)
     ];
     sheet.appendRow(rowData);
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("lupa", "", "");
     return "Sukses Data Berhasil Disimpan";
     
   } catch (e) { 
@@ -272,6 +273,7 @@ function updateLupaPresensi(form, fileData) {
     sheet.getRange(baris, 13).setValue(form.user_login);
     sheet.getRange(baris, 17).setValue(form.npsn); 
 
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("lupa", "", "");
     return "Sukses Data Berhasil Diupdate";
   } catch(e) { 
       return (e.message.includes("lock")) ? "Error: Sistem sedang sibuk. Silakan coba lagi." : "Error: " + e.message; 
@@ -315,6 +317,7 @@ function hapusLupaPresensi(dataKirim) {
     }
 
     sheetMain.deleteRow(rowIdx);
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("lupa", "", "");
     return "Sukses";
 
   } catch (e) {
@@ -338,6 +341,7 @@ function verifikasiLupaPresensi(form) {
     sheet.getRange(baris, 15).setValue(form.user_verif);
     sheet.getRange(baris, 16).setValue(form.keterangan);
 
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("lupa", "", "");
     return "Sukses";
   } catch (e) {
     return (e.message.includes("lock")) ? "Sistem sibuk, coba lagi." : "Gagal Verifikasi: " + e.message;

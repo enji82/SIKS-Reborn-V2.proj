@@ -246,6 +246,7 @@ function simpanPengajuanCuti(payload) {
 
     sheet.appendRow(rowData);
     SpreadsheetApp.flush();
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("cuti", "", ""); invalidateNotifCacheForModule("surat_cuti", "", ""); }
     return "Sukses";
   } catch (e) { return (e.message.includes("lock")) ? "Sistem sibuk memproses dokumen. Coba sebentar lagi." : "Error: " + e.message; } finally { lock.releaseLock(); }
 }
@@ -293,6 +294,7 @@ function updatePengajuanCuti(payload) {
 
     sheet.getRange(rowIndex, 51).setValue(payload.npsn);
     SpreadsheetApp.flush();
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("cuti", "", ""); invalidateNotifCacheForModule("surat_cuti", "", ""); }
     return "Sukses";
   } catch (e) { return (e.message.includes("lock")) ? "Sistem sibuk memproses PDF." : "Error: " + e.message; } finally { lock.releaseLock(); }
 }
@@ -307,6 +309,7 @@ function hapusPengajuanCuti(rowBaris, kodeInput, userDelete) {
     var sheet = getCutiSheet_(KONFIG_CUTI.SHEET_MAIN);
     sheet.deleteRow(parseInt(rowBaris));
     SpreadsheetApp.flush();
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("cuti", "", ""); invalidateNotifCacheForModule("surat_cuti", "", ""); }
     return "Sukses";
   } catch (e) { return (e.message.includes("lock")) ? "Sistem sibuk." : "Error: " + e.message; } finally { lock.releaseLock(); }
 }
@@ -331,6 +334,7 @@ function ajukanBatalCuti(rowBaris, alasan, userName) {
     sheet.getRange(row, 19).setValue(userName || "User");
 
     SpreadsheetApp.flush();
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("cuti", "", ""); invalidateNotifCacheForModule("surat_cuti", "", ""); }
     return "Sukses";
   } catch (e) { return (e.message.includes("lock")) ? "Sistem sibuk." : "Error: " + e.message; } finally { lock.releaseLock(); }
 }
@@ -414,6 +418,7 @@ function verifikasiPengajuan(rowBaris, status, catatan, adminName) {
     sheet.getRange(row, 19).setValue(adminName || "Admin");
     SpreadsheetApp.flush();
     
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("cuti", "", ""); invalidateNotifCacheForModule("surat_cuti", "", ""); }
     return "Sukses";
   } catch (e) { 
     return "Error: " + e.message; 
@@ -983,6 +988,7 @@ function simpanUnggahSurat(form, fileData) {
 
     SpreadsheetApp.flush();
     sheet.getRange(row, 52).setValue(""); 
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("surat_cuti", "", "");
     return JSON.stringify({ status: "Sukses", url: fileUrl }); 
   } catch (e) { throw new Error("Gagal Unggah: " + e.message); }
 }
@@ -1001,6 +1007,7 @@ function verifikasiUnggahSurat(form) {
     sheet.getRange(row, 50).setValue("'" + form.ket);        
 
     SpreadsheetApp.flush(); // VAKSIN MUTLAK: Sinkronisasi database
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("cuti", "", ""); invalidateNotifCacheForModule("surat_cuti", "", ""); }
     return "Sukses";
   } catch (e) { throw new Error("Gagal Verifikasi: " + e.message); }
 }

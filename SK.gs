@@ -1039,8 +1039,8 @@ function tandaiSemuaNotifGlobalDibaca(role, unit) {
  */
 function invalidateNotifCache(role, unit) {
   try {
-    if (typeof invalidateNotifCachesFor === "function") {
-      invalidateNotifCachesFor(role, unit);
+    if (typeof invalidateNotifCacheForModule === "function") {
+      invalidateNotifCacheForModule("sk", role, unit);
     }
     var cache = CacheService.getScriptCache();
 

@@ -788,14 +788,21 @@
     sultan_initDarkMode();
     $(document).on('change', '#sultan_darkModeToggle', sultan_toggleDarkMode);
 
-    // Refresh notifikasi saat kembali ke tab aktif
+    // Refresh notifikasi saat kembali ke tab aktif (dengan debounce agar tidak double-call)
+    var sultan_notifFocusTimer = null;
+    function sultan_debouncedFetchNotif() {
+      if (sultan_notifFocusTimer) clearTimeout(sultan_notifFocusTimer);
+      sultan_notifFocusTimer = setTimeout(function () {
+        sultan_fetchNotifikasi();
+      }, 1000);
+    }
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') {
-        sultan_fetchNotifikasi();
+        sultan_debouncedFetchNotif();
       }
     });
     window.addEventListener('focus', function () {
-      sultan_fetchNotifikasi();
+      sultan_debouncedFetchNotif();
     });
 
     // GLOBAL SAFETY: Mencegah Ghost / Stuck Tooltip di pojok layar

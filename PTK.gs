@@ -960,6 +960,7 @@ function updateDataPTK(form, base64Data, fileName, jenisDokumen) {
     SpreadsheetApp.flush();
     invalidatePtkSdnDataCache_();
 
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch(e) { return "Error: " + e.message; }
   finally { lock.releaseLock(); }
@@ -1084,6 +1085,7 @@ function insertDataPTK(form, base64Data, fileName, jenisDokumen, userPengusul) {
     SpreadsheetApp.flush();
     invalidatePtkSdnDataCache_();
 
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch(e) { return "Error: " + e.message; }
   finally { lock.releaseLock(); }
@@ -1172,6 +1174,7 @@ function revisiUsulanPTKBaru(form, base64Data, fileName, jenisDokumen, userPengu
 
     SpreadsheetApp.flush();
     invalidatePtkSdnDataCache_();
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch(e) { return "Error: " + e.message; }
   finally { lock.releaseLock(); }
@@ -1367,7 +1370,8 @@ function reactivatePtkSDN(form) {
       applyPtkMasterRowUpdate_(ctx.sheet, rowIdx, form, {});
       SpreadsheetApp.flush();
       invalidatePtkSdnDataCache_();
-      return "Sukses";
+      if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
+    return "Sukses";
     }
 
     var sheetNonAktif = getSheet(KONFIG_PTK.DB_KEY, "gtk_non_aktif");
@@ -1444,6 +1448,7 @@ function reactivatePtkSDN(form) {
     sheetNonAktif.deleteRow(rowIdx);
     SpreadsheetApp.flush();
     invalidatePtkSdnDataCache_();
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch(e) { return "Error: " + e.message; }
 }
@@ -1512,6 +1517,7 @@ function moveDataPTKToNonAktif(id, reason, userLogin) {
     var rowData = data[rowIndex]; var deleteTime = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd-MM-yyyy HH:mm:ss");
     rowData.push(reason, deleteTime, userLogin); sheetTarget.appendRow(rowData); sheetSource.deleteRow(rowIndex + 1);
     SpreadsheetApp.flush();
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch (e) { return "Error: " + e.message; }
   finally { lock.releaseLock(); }
@@ -2785,7 +2791,8 @@ function reactivatePtkSDS(form) {
 
       ctx.sheet.getRange(rowIdx, 1, 1, rowArr.length).setValues([rowArr]);
       SpreadsheetApp.flush();
-      return "Sukses";
+      if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
+    return "Sukses";
     }
 
     var sheetNonAktif = getSheet(KONFIG_PTK.DB_KEY, "gtk_non_aktif_sds");
@@ -2856,6 +2863,7 @@ function reactivatePtkSDS(form) {
     sheetAktif.appendRow(activeRowData);
     sheetNonAktif.deleteRow(rowIdx);
     SpreadsheetApp.flush();
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch(e) { return "Error: " + e.message; }
 }
@@ -2930,6 +2938,7 @@ function insertDataPTKSDS(form) {
     if (c.email > -1) rowArr[c.email] = form.email || "";
 
     ctx.sheet.appendRow(rowArr);
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   }
 
@@ -3047,6 +3056,7 @@ function updateDataPTKSDS(form) {
     }
 
     ctx.sheet.getRange(rowIdx, 1, 1, rowArr.length).setValues([rowArr]);
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   }
 
@@ -3113,6 +3123,7 @@ function deleteDataPTKSDS(id, alasan, userLogin) {
     if (c.alasan_hapus > -1) ctx.sheet.getRange(rowIdx, c.alasan_hapus + 1).setValue(alasan || "");
     if (c.tgl_hapus > -1) ctx.sheet.getRange(rowIdx, c.tgl_hapus + 1).setValue(tglHapus);
     if (c.user_hapus > -1) ctx.sheet.getRange(rowIdx, c.user_hapus + 1).setValue(userLogin || "");
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   }
 
@@ -3150,7 +3161,8 @@ function hapusPermanenPTKPAUD(id) {
         var statusAktif = c.status_aktif > -1 ? String(data[i][c.status_aktif] || "").trim().toUpperCase() : "";
         if (jenjang !== "" && jenjang.toUpperCase().indexOf("SD") === -1 && statusAktif === "NON_AKTIF" && c.id > -1 && String(data[i][c.id]).trim() === idStr) {
           ctx.sheet.deleteRow(i + 1);
-          return "Sukses";
+          if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
+    return "Sukses";
         }
       }
       return "Error: Data PTK non-aktif tidak ditemukan.";
@@ -3179,7 +3191,8 @@ function hapusPermanenPTKSDS(id) {
         var statusAktif = c.status_aktif > -1 ? String(data[i][c.status_aktif] || "").trim().toUpperCase() : "";
         if (jenjang === "SD Swasta" && statusAktif === "NON_AKTIF" && c.id > -1 && String(data[i][c.id]).trim() === idStr) {
           ctx.sheet.deleteRow(i + 1);
-          return "Sukses";
+          if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
+    return "Sukses";
         }
       }
       return "Error: Data PTK non-aktif tidak ditemukan.";
@@ -3808,7 +3821,8 @@ function reactivatePtkPAUD(form) {
 
       ctx.sheet.getRange(rowIdx, 1, 1, rowArr.length).setValues([rowArr]);
       SpreadsheetApp.flush();
-      return "Sukses";
+      if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
+    return "Sukses";
     }
 
     var sheetNonAktif = getSheet(KONFIG_PTK_PAUD.DB_KEY, "gtk_non_aktif_paud");
@@ -3881,6 +3895,7 @@ function reactivatePtkPAUD(form) {
 
     sheetAktif.appendRow(activeRowData);
     sheetNonAktif.deleteRow(rowIdx);
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch(e) { return "Error: " + e.message; }
 }
@@ -3970,7 +3985,8 @@ function insertDataPTKPAUD(form, base64Data, fileName, jenisDokumen, userPengusu
       }
 
       ctx.sheet.appendRow(rowArr);
-      return "Sukses";
+      if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
+    return "Sukses";
     }
 
     var sheet = getSheet(KONFIG_PTK_PAUD.DB_KEY, KONFIG_PTK_PAUD.SHEET_PTK);
@@ -4021,6 +4037,7 @@ function insertDataPTKPAUD(form, base64Data, fileName, jenisDokumen, userPengusu
       }
     }
 
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch(e) { return "Error: " + e.message; }
 }
@@ -4109,6 +4126,7 @@ function updateDataPTKPAUD(form) {
     }
 
     ctx.sheet.getRange(rowIdx, 1, 1, rowArr.length).setValues([rowArr]);
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   }
 
@@ -4176,6 +4194,7 @@ function deleteDataPTKPAUD(id, alasan, userLogin) {
     if (c.alasan_hapus > -1) ctx.sheet.getRange(rowIdx, c.alasan_hapus + 1).setValue(alasan || "");
     if (c.tgl_hapus > -1) ctx.sheet.getRange(rowIdx, c.tgl_hapus + 1).setValue(tglHapus);
     if (c.user_hapus > -1) ctx.sheet.getRange(rowIdx, c.user_hapus + 1).setValue(userLogin || "");
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   }
 
@@ -4622,7 +4641,8 @@ function ajukanMutasiPTKPAUD(idPtk, jenis, tujuan, tanggal, base64Data, fileName
       sheetUsulan.getRange(usulanRowIdx, 8).setValue("Pending");
       sheetUsulan.getRange(usulanRowIdx, 13).setValue(tanggal || "-");
       
-      return "Sukses";
+      if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
+    return "Sukses";
     } else {
       // Tambah usulan baru
       var newIdUsulan = "USUL-" + new Date().getTime();
@@ -4645,7 +4665,8 @@ function ajukanMutasiPTKPAUD(idPtk, jenis, tujuan, tanggal, base64Data, fileName
       ];
       
       sheetUsulan.appendRow(rowData);
-      return "Sukses";
+      if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
+    return "Sukses";
     }
   } catch (e) {
     return "Error: " + e.message;
@@ -4787,6 +4808,7 @@ function eksekusiMutasiPTKPAUD(idUsulan, keputusan, userEksekutor) {
     sheetUsulan.getRange(usulanRowIdx, 12).setValue(userEksekutor);
     sheetUsulan.getRange(usulanRowIdx, 13).setValue(catatan);
     
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch (e) {
     return "Error: " + e.message;
@@ -4831,6 +4853,7 @@ function hapusUsulanPTKPAUD(dataKirim) {
     }
 
     sheetUsulan.deleteRow(rowIdx);
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
 
   } catch (e) {
@@ -5005,6 +5028,7 @@ function ajukanMutasiPTKSDN(idPtk, jenis, tujuan, tanggal, base64Data, fileName,
     ];
     
     sheetUsulan.appendRow(rowData);
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch (e) {
     return "Error: " + e.message;
@@ -5130,6 +5154,7 @@ function eksekusiMutasiPTKSDN(idUsulan, keputusan, userEksekutor) {
     sheetUsulan.getRange(usulanRowIdx, 13).setValue(userEksekutor);
     sheetUsulan.getRange(usulanRowIdx, 14).setValue(catatan);
     
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch (e) {
     return "Error: " + e.message;
@@ -5174,6 +5199,7 @@ function hapusUsulanPTKSDN(dataKirim) {
     }
 
     sheetUsulan.deleteRow(rowIdx);
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
 
   } catch (e) {
@@ -5359,6 +5385,7 @@ function ajukanMutasiPTKSDS(idPtk, jenis, tujuan, tanggal, base64Data, fileName,
     ];
     
     sheetUsulan.appendRow(rowData);
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch (e) {
     return "Error: " + e.message;
@@ -5447,6 +5474,7 @@ function updateUsulanMutasiPTKSDN(idUsulan, idPtk, jenis, tujuan, tanggal, base6
     sheetUsulan.getRange(rowIdx, 13).setValue(""); // User Eksekutor
     sheetUsulan.getRange(rowIdx, 14).setValue(""); // Catatan
     
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch (e) {
     return "Error: " + e.message;
@@ -5499,6 +5527,7 @@ function updateUsulanMutasiPTKSDS(idUsulan, idPtk, jenis, tujuan, tanggal, base6
     sheetUsulan.getRange(rowIdx, 13).setValue(""); // User Eksekutor
     sheetUsulan.getRange(rowIdx, 14).setValue(""); // Catatan
     
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch (e) {
     return "Error: " + e.message;
@@ -5606,6 +5635,7 @@ function eksekusiMutasiPTKSDS(idUsulan, keputusan, userEksekutor) {
     sheetUsulan.getRange(usulanRowIdx, 13).setValue(userEksekutor);
     sheetUsulan.getRange(usulanRowIdx, 14).setValue(catatan);
     
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch (e) {
     return "Error: " + e.message;
@@ -5650,6 +5680,7 @@ function hapusUsulanPTKSDS(dataKirim) {
     }
 
     sheetUsulan.deleteRow(rowIdx);
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
 
   } catch (e) {
@@ -5906,6 +5937,7 @@ function kirimAjuanKoreksiKtp(form, base64Data, fileName, userPengusul) {
     ];
     
     sheet.appendRow(rowData);
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch (e) {
     return "Error Server: " + e.message;
@@ -6491,6 +6523,7 @@ function prosesUsulanKoreksiKtp(idAjuan, status, catatan, userExecutor) {
     SpreadsheetApp.flush();
     invalidatePtkSdnDataCache_();
     Logger.log("prosesUsulanKoreksiKtp: Selesai proses, status sukses");
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch (e) {
     Logger.log("Error prosesUsulanKoreksiKtp: " + e.message);
@@ -6593,6 +6626,7 @@ function tandaiNotifKoreksiKtpDibaca(rowIdOrIdAjuan, role) {
       sheet.getRange(idx, colReadStatus).setValue(newReadStatus);
       SpreadsheetApp.flush();
     }
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch(e) {
     return "Error: " + e.message;
@@ -6619,6 +6653,7 @@ function tandaiSemuaNotifKoreksiKtpDibaca(role, unit) {
       }
     }
     if (isChanged) SpreadsheetApp.flush();
+    if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("mutasi_paud", "", ""); invalidateNotifCacheForModule("mutasi_sdn", "", ""); invalidateNotifCacheForModule("mutasi_sds", "", ""); invalidateNotifCacheForModule("koreksi_ktp", "", ""); }
     return "Sukses";
   } catch(e) {
     return "Error: " + e.message;

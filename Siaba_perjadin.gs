@@ -264,6 +264,7 @@ function simpanSptUnified(payload) {
   removeDetailPesertaBySpt_(sheetDetail, targetSptLookup, rowsPeserta);
 
     SpreadsheetApp.flush();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("perdin", "", "");
     return "Sukses";
   } catch (e) { 
     return (e.message.includes("lock")) ? "Error: Sistem sibuk." : "Error: " + e.toString(); 
@@ -431,6 +432,7 @@ function verifikasiDataDinas(payload) {
     }
     
     SpreadsheetApp.flush();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("perdin", "", "");
     return "Sukses";
   } catch(e) { 
     return (e.message.includes("lock")) ? "Error: Sistem sibuk." : "Error: " + e.toString(); 
@@ -484,6 +486,7 @@ function hapusDataDinas(payload) {
     // Hapus seluruh 1 baris penuh di Sheet Utama (Perjalanan_Dinas)
     sheetMaster.deleteRow(rowId);
     SpreadsheetApp.flush();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("perdin", "", "");
     return "Sukses";
   } catch(e) { 
     return (e.message.includes("lock")) ? "Error: Sistem sibuk." : "Error: " + e.toString(); 

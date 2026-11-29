@@ -438,6 +438,7 @@ function simpanAdmPtkBatch(batchData) {
       msg = "Tidak ada dokumen yang berhasil diunggah. " + skipCount + " dokumen dilewati.";
     }
 
+    if (berhasilCount > 0 && typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("adm_ptk", "", "");
     return JSON.stringify({ success: berhasilCount > 0, message: msg, berhasil: berhasilCount, skip: skipCount, laporan: laporan });
   } catch(e) {
     return JSON.stringify({ success: false, message: e.message });
@@ -501,6 +502,7 @@ function perbaikiAdmPtkData(payload, fileData) {
 
     SpreadsheetApp.flush();
     invalidateAdmPtkDashboardCache();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("adm_ptk", "", "");
     return JSON.stringify({ success: true, message: "Perbaikan dokumen berhasil disimpan." });
   } catch(e) { return JSON.stringify({ success: false, message: e.message }); } finally { lock.releaseLock(); }
 }
@@ -524,6 +526,7 @@ function hapusAdmPtk(rowId, securityCode) {
     sheet.deleteRow(r);
     SpreadsheetApp.flush();
     invalidateAdmPtkDashboardCache();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("adm_ptk", "", "");
     return JSON.stringify({ success: true, message: "Dokumen berhasil dihapus permanen." });
   } catch(e) { return JSON.stringify({ success: false, message: e.message }); } finally { lock.releaseLock(); }
 }
@@ -548,6 +551,7 @@ function verifikasiAdmPtk(payload) {
 
     SpreadsheetApp.flush();
     invalidateAdmPtkDashboardCache();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("adm_ptk", "", "");
     return JSON.stringify({ success: true, message: "Dokumen berhasil di-" + payload.status });
   } catch(e) { return JSON.stringify({ success: false, message: e.message }); } finally { lock.releaseLock(); }
 }

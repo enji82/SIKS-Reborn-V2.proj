@@ -449,6 +449,7 @@ function perbaikiAdmSekolahData(payload, fileData) {
     SpreadsheetApp.flush();
     invalidateAdmSekolahDashboardCache();
 
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("adm_sekolah", "", "");
     return JSON.stringify({ success: true, message: "Perbaikan dokumen berhasil disimpan." });
   } catch(e) { return JSON.stringify({ success: false, message: e.message }); } finally { lock.releaseLock(); }
 }
@@ -481,6 +482,7 @@ function hapusAdmSekolahData(rowId, securityCode) {
     SpreadsheetApp.flush();
     invalidateAdmSekolahDashboardCache();
 
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("adm_sekolah", "", "");
     return JSON.stringify({ success: true, message: "Dokumen berhasil dihapus permanen." });
   } catch(e) { return JSON.stringify({ success: false, message: e.message }); } finally { lock.releaseLock(); }
 }
@@ -505,6 +507,7 @@ function verifikasiAdmSekolahData(rowId, status, catatan, adminName) {
     SpreadsheetApp.flush();
     invalidateAdmSekolahDashboardCache();
 
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("adm_sekolah", "", "");
     return JSON.stringify({ success: true, message: "Dokumen berhasil di-" + status });
   } catch(e) { return JSON.stringify({ success: false, message: e.message }); } finally { lock.releaseLock(); }
 }

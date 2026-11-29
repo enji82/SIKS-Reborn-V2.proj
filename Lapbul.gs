@@ -1320,6 +1320,7 @@ function processDeleteData(source, rowId, inputCode, userLogin) {
         invalidateNotifCache("User", schoolName);
     }
 
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("lapbul", "", "");
     return { success: true, message: "Data terhapus permanen." };
   } catch (e) { return { success: false, message: "Error System: " + e.toString() }; }
 }

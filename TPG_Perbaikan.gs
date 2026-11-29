@@ -306,6 +306,7 @@ function tpg_savePerbaikan(formData) {
     };
     
     SpreadsheetApp.flush();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("perbaikan_gaji", "", "");
     return { status: 'success', message: 'Data berhasil disimpan.', data: savedData };
   } catch (e) {
     return { status: 'error', message: e.message };
@@ -415,6 +416,7 @@ function tpg_updatePerbaikan(formData) {
     };
 
     SpreadsheetApp.flush();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("perbaikan_gaji", "", "");
     return { status: 'success', message: 'Data berhasil diperbarui.', data: updatedData };
   } catch (e) {
     return { status: 'error', message: e.message };
@@ -440,6 +442,7 @@ function tpg_deletePerbaikan(id) {
     if (rowIndex !== -1) {
       sheet.deleteRow(rowIndex);
       SpreadsheetApp.flush();
+      if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("perbaikan_gaji", "", "");
       return { status: 'success', message: 'Data berhasil dihapus.' };
     } else {
       return { status: 'error', message: 'Data tidak ditemukan.' };
@@ -474,6 +477,7 @@ function tpg_verifikasiPerbaikan(id, status, notes, userLogin) {
     sheet.getRange(rowIndex, 17).setValue(notes);
     
     SpreadsheetApp.flush();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("perbaikan_gaji", "", "");
     return { status: 'success', message: 'Verifikasi berhasil.', data: { status: status, keterangan: notes, verifikasiOleh: verifikator, waktuVerifikasi: Utilities.formatDate(now, Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm:ss") } };
   } catch (e) {
     return { status: 'error', message: e.message };

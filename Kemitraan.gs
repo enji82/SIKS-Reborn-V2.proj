@@ -301,6 +301,7 @@ function verifikasiKemitraanDokumen(rowId, statusBaru, catatan, verifikator) {
     }
 
     SpreadsheetApp.flush(); invalidateKemitraanDashboardCache();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("kemitraan", "", "");
     return JSON.stringify({ success: true, message: "Verifikasi berhasil." });
   } catch(e) { return JSON.stringify({ success: false, message: e.message }); }
   finally { lock.releaseLock(); }
@@ -337,6 +338,7 @@ function perbaikiKemitraanDokumen(rowId, tahun, fileDataBase64, fileName, mimeTy
     }
 
     SpreadsheetApp.flush(); invalidateKemitraanDashboardCache();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("kemitraan", "", "");
     return JSON.stringify({ success: true, message: "Dokumen berhasil diperbarui." });
   } catch(e) { return JSON.stringify({ success: false, message: e.message }); }
   finally { lock.releaseLock(); }
@@ -365,6 +367,7 @@ function hapusKemitraanDokumen(rowId) {
     sheet.deleteRow(rIdx);
     SpreadsheetApp.flush();
     invalidateKemitraanDashboardCache();
+    if (typeof invalidateNotifCacheForModule === 'function') invalidateNotifCacheForModule("kemitraan", "", "");
     return JSON.stringify({ success: true, message: "Dokumen berhasil dihapus." });
   } catch(e) {
     return JSON.stringify({ success: false, message: e.message || "Gagal menghapus dokumen." });
