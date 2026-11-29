@@ -3740,6 +3740,30 @@
         $('#lapbulkelola_val_nama_paud').val(nama); if (!$('#lapbulkelola_val_nama_paud').val()) $('#lapbulkelola_formPAUD input[name="nama_sekolah"]').val(nama);
         if (npsnTarget && nama) $('input[id*="Search"]').val(npsnTarget + " - " + nama);
 
+        // Load Data PTK PAUD pada Mode Edit
+        var rawPtkPaud = cariData(["data_ptk", "data ptk"]);
+        LAPBULKELOLA_DATA_PTK_INDUK = [];
+        LAPBULKELOLA_DATA_PTK_NONINDUK = [];
+        if (rawPtkPaud && String(rawPtkPaud).trim().startsWith('[')) {
+            try {
+                LAPBULKELOLA_DATA_PTK_INDUK = JSON.parse(rawPtkPaud);
+            } catch (e) {}
+        }
+        if (LAPBULKELOLA_DATA_PTK_INDUK.length > 0) {
+            if (typeof lapbulkelola_renderPtkMatrix === 'function') lapbulkelola_renderPtkMatrix();
+        } else if (npsnTarget) {
+            LAPBULKELOLA_IS_LOADING_PTK = true;
+            $('#lapbulkelola_tbodyPTKIndukPAUD').html('<tr><td colspan="29" class="text-center font-italic text-muted py-4">Memuat data PTK dari Server... <i class="fas fa-circle-notch fa-spin"></i></td></tr>');
+            google.script.run.withSuccessHandler(function (ptkInduk) {
+                LAPBULKELOLA_IS_LOADING_PTK = false;
+                LAPBULKELOLA_DATA_PTK_INDUK = Array.isArray(ptkInduk) ? ptkInduk : [];
+                if (typeof lapbulkelola_renderPtkMatrix === 'function') lapbulkelola_renderPtkMatrix();
+            }).withFailureHandler(function (e) {
+                LAPBULKELOLA_IS_LOADING_PTK = false;
+                $('#lapbulkelola_tbodyPTKIndukPAUD').html('<tr><td colspan="29" class="text-center font-italic text-danger py-4">Gagal memuat PTK: ' + e.message + '</td></tr>');
+            }).getPTKSekolahByNpsnLapbul(npsnTarget, 'PAUD');
+        }
+
         var masterData = (LAPBULKELOLA_MASTER_SEKOLAH || []).find(s => s && String(s.npsn) === String(npsnTarget));
         var fId = '#lapbulkelola_formPAUD';
 
