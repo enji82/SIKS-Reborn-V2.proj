@@ -105,6 +105,10 @@ function getSiabaMetric(type) {
 function dashGetMyUnit() {
   try {
     var email = Session.getActiveUser().getEmail();
+    if (typeof getMasterUserByUsername === "function") {
+      var u = getMasterUserByUsername(email);
+      if (u && (u.npsn || u.unit)) return String(u.npsn || u.unit).trim();
+    }
     var sheet = getSheet("USER_DB", SPREADSHEET_IDS.SHEET_USER_NAME);
     var data = sheet.getDataRange().getValues();
     

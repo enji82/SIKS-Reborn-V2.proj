@@ -830,26 +830,24 @@ function getInfografisPublicData() {
     var namaBulanLalu = listBulanIndo[blnLaluIdx];
     result.periodeLaporan = namaBulanLalu + " " + thnLalu;
 
-    // 2. AMBIL BASELINE JUMLAH LEMBAGA DARI Data_Sekolah (USER_DB)
+    // 2. AMBIL BASELINE JUMLAH LEMBAGA DARI SIKS_DB_MASTER (tbl_sekolah)
     var masterSekolahMap = {}; // key: NPSN atau nama sekolah -> { jenjang, status, indexTableData }
     try {
-      var shSekolah = getSheet("USER_DB", "Data_Sekolah");
-      if (shSekolah) {
-        var dSek = shSekolah.getDataRange().getDisplayValues();
-        var cntSDN = 0, cntSDS = 0, cntTK = 0, cntKB = 0, cntSPS = 0;
-        for (var s = 1; s < dSek.length; s++) {
-          var npsnSek = String(dSek[s][0] || "").trim();
-          var jnj = String(dSek[s][1] || "").trim().toUpperCase();
-          var namaSek = String(dSek[s][2] || "").trim().toUpperCase();
-          var stt = String(dSek[s][3] || "").trim().toUpperCase();
-          
-          if (stt.indexOf("TUTUP") > -1 || stt.indexOf("NON") > -1) continue;
+      var listSek = getMasterSekolah();
+      var cntSDN = 0, cntSDS = 0, cntTK = 0, cntKB = 0, cntSPS = 0;
+      for (var s = 0; s < listSek.length; s++) {
+        var npsnSek = String(listSek[s].npsn || "").trim();
+        var jnj = String(listSek[s].jenjang || "").trim().toUpperCase();
+        var namaSek = String(listSek[s].nama || listSek[s].nama_sekolah || "").trim().toUpperCase();
+        var stt = String(listSek[s].status || "").trim().toUpperCase();
+        
+        if (stt.indexOf("TUTUP") > -1 || stt.indexOf("NON") > -1) continue;
 
-          var targetIdx = -1;
-          if (jnj === "SD") {
-            if (stt.indexOf("NEGERI") > -1) {
-              cntSDN++;
-              targetIdx = 0;
+        var targetIdx = -1;
+        if (jnj === "SD" || jnj === "SD NEGERI" || jnj === "SDN" || jnj === "SD SWASTA" || jnj === "SDS") {
+          if (jnj === "SD NEGERI" || jnj === "SDN" || stt.indexOf("NEGERI") > -1) {
+            cntSDN++;
+            targetIdx = 0;
             } else {
               cntSDS++;
               targetIdx = 1;
@@ -882,7 +880,6 @@ function getInfografisPublicData() {
         result.tableData[2].sekolah = cntTK;
         result.tableData[3].sekolah = cntKB;
         result.tableData[4].sekolah = cntSPS;
-      }
     } catch (eSek) {
       Logger.log("Err Baseline Sekolah: " + eSek.message);
       result.tableData[0].sekolah = 22;

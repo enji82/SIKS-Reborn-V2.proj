@@ -554,6 +554,17 @@ function parseSiabaDateTime(val) {
  */
 function getDaftarUnit() {
   try {
+    if (typeof getMasterSekolah === "function") {
+      var list = getMasterSekolah();
+      if (Array.isArray(list) && list.length > 0) {
+        var uniqueM = new Set();
+        list.forEach(function(s) {
+          var nm = String(s.nama || s.nama_sekolah || "").trim();
+          if (nm) uniqueM.add(nm);
+        });
+        return Array.from(uniqueM).sort();
+      }
+    }
     const sheet = getSheet("SIABA_CUTI_DB", "Database_Sekolah");
     const data = sheet.getDataRange().getDisplayValues();
     let unique = new Set();

@@ -783,7 +783,7 @@ function simpanLapbulPAUD(form, fileData) {
 
 function prosesSimpanLengkap(dbKey, namaSheet, source, form, fileData) {
   try {
-    var sheet = getSheet(dbKey, namaSheet);
+    var sheet = getLapbulSheet_(dbKey, namaSheet);
     var userLogin = form.user_login || "System";
     
     var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(function(h) { 
@@ -1042,7 +1042,7 @@ function getDetailRowPAUD(rowId) { return getDetailGeneral(KONFIG_LAPBUL.PAUD_DB
 function getDetailGeneral(dbKey, namaSheet, rowId) {
   var result = {};
   try {
-    var sheet = getSheet(dbKey, namaSheet);
+    var sheet = getLapbulSheet_(dbKey, namaSheet);
     if (!sheet) return { error: "Sheet tidak ditemukan!" };
 
     var lastCol = sheet.getLastColumn();
@@ -1128,7 +1128,7 @@ function updateLapbulSD(form, fileData) { return prosesUpdateLengkap(KONFIG_LAPB
 function updateLapbulPAUD(form, fileData) { return prosesUpdateLengkap(KONFIG_LAPBUL.PAUD_DB, "Input PAUD", form, fileData); }
 function prosesUpdateLengkap(dbKey, namaSheet, form, fileData) {
   try {
-    var sheet = getSheet(dbKey, namaSheet);
+    var sheet = getLapbulSheet_(dbKey, namaSheet);
     var rowId = parseInt(form.EDIT_ROW_ID);
     
     var fileUrl = form.file_url_lama || ""; 
@@ -1273,7 +1273,7 @@ function processDeleteData(source, rowId, inputCode, userLogin) {
       ? { dbKey: KONFIG_LAPBUL.SD_DB, sheetName: "Input SD", trashName: "Trash", folderId: "1MpEgpCDrTX-SHjdNIa3aUpKUyYZpejrb" }
       : { dbKey: KONFIG_LAPBUL.PAUD_DB, sheetName: "Input PAUD", trashName: "Trash", folderId: "1EUIOthRbotJQlSphxVZ-QAdewe17UCOU" };
  
-    var sheetMain = getSheet(config.dbKey, config.sheetName);
+    var sheetMain = getLapbulSheet_(config.dbKey, config.sheetName);
     var sheetTrash = getSheet(config.dbKey, config.trashName);
     if (!sheetTrash) {
       var ss = getDB(config.dbKey);
@@ -1331,7 +1331,7 @@ function processVerifikasiLapbul(source, rowId, status, keterangan, userLogin) {
       ? { dbKey: KONFIG_LAPBUL.SD_DB, sheetName: "Input SD", colStatus: 219, colKet: 225, colTglVerif: 223, colUserVerif: 224 }
       : { dbKey: KONFIG_LAPBUL.PAUD_DB, sheetName: "Input PAUD", colStatus: 49, colKet: 50, colTglVerif: 47, colUserVerif: 48 };
  
-    var sheet = getSheet(config.dbKey, config.sheetName);
+    var sheet = getLapbulSheet_(config.dbKey, config.sheetName);
     var r = parseInt(rowId);
 
     var now = new Date();
@@ -1377,7 +1377,7 @@ function getRekapLapbulStatus(filterTahun) {
   var fetchData = function(dbKey, sheetName, defaultJenjang) {
     var temp = [];
     try {
-      var sheet = getSheet(dbKey, sheetName);
+      var sheet = getLapbulSheet_(dbKey, sheetName);
       if (!sheet) return [];
       
       var data = sheet.getDataRange().getDisplayValues();
@@ -1464,7 +1464,7 @@ function processSheetDashboardCore_(dbKey, sheetName, tahun, bulan, targetJenjan
     } catch(em) { Logger.log("Gagal muat Master Sekolah: " + em.toString()); }
 
     // VAKSIN 2: TARIK DATA TRANSAKSI & TIMPA STATUSNYA
-    var sheet = getSheet(dbKey, sheetName);
+    var sheet = getLapbulSheet_(dbKey, sheetName);
     
     if (sheet) {
         var data = sheet.getDataRange().getDisplayValues();
@@ -1560,7 +1560,7 @@ function getNotifikasiLapbul(role, unit) {
 
     var fetchNotifSource = function(dbKey, sheetName, sourceLabel) {
       try {
-        var sheet = getSheet(dbKey, sheetName);
+        var sheet = getLapbulSheet_(dbKey, sheetName);
         if (!sheet) return;
 
         var lastRow = sheet.getLastRow();
@@ -1684,7 +1684,7 @@ function tandaiNotifLapbulDibaca(rowId, source, role) {
     var dbKey = (source === "SD") ? KONFIG_LAPBUL.SD_DB : KONFIG_LAPBUL.PAUD_DB;
     var sheetName = (source === "SD") ? "Input SD" : "Input PAUD";
     
-    var sheet = getSheet(dbKey, sheetName);
+    var sheet = getLapbulSheet_(dbKey, sheetName);
     var rIdx = parseInt(rowId);
     
     var lastCol = sheet.getLastColumn();
@@ -1722,7 +1722,7 @@ function tandaiSemuaNotifLapbulDibaca(role, unit) {
     var readMark = isAdmin ? "Admin" : "User";
 
     var processSheet = function(dbKey, sheetName) {
-      var sheet = getSheet(dbKey, sheetName);
+      var sheet = getLapbulSheet_(dbKey, sheetName);
       var lastRow = sheet.getLastRow();
       if (lastRow < 2) return;
 

@@ -87,16 +87,18 @@ function getDaftarDinas(tahun, bulan, status) {
       Logger.log("Info mapUnitSpt: " + errP.message);
     }
 
-    // Mapping User -> Unit Kerja dari Database User (Fallback pengunggah)
+    // Mapping User -> Unit Kerja dari SIKS_DB_MASTER (tbl_users) dengan fallback USER_DB
     var mapUserUnit = {};
     try {
-      var sheetUser = getSheet("USER_DB", "Data User");
+      var sheetUser = (typeof USE_CENTRAL_USERS_DB !== "undefined" && USE_CENTRAL_USERS_DB && typeof getMasterSpreadsheet_ === "function")
+        ? getMasterSpreadsheet_().getSheetByName("tbl_users")
+        : getSheet("USER_DB", "Data User");
       if (sheetUser) {
         var dUser = sheetUser.getDataRange().getValues();
         for (var u = 1; u < dUser.length; u++) {
           var uName = String(dUser[u][0] || "").trim().toLowerCase();
           var uFull = String(dUser[u][2] || "").trim().toLowerCase();
-          var uUnit = String(dUser[u][5] || "").trim();
+          var uUnit = String(dUser[u][4] || dUser[u][5] || "").trim();
           if (uUnit) {
             if (uName) mapUserUnit[uName] = uUnit;
             if (uFull) mapUserUnit[uFull] = uUnit;
