@@ -1659,8 +1659,8 @@ function getNotifikasiLapbul(role, unit) {
       } catch (e) { Logger.log("Lapbul fetchNotifSource error [" + sourceLabel + "]: " + e.message); }
     };
 
-    fetchNotifSource(KONFIG_LAPBUL.SD_DB, "Input SD", "SD");
-    fetchNotifSource(KONFIG_LAPBUL.PAUD_DB, "Input PAUD", "PAUD");
+    fetchNotifSource("1D_i4CH23wtXWWS9jhtKDRxeQkebqsw8jGT4Lqi_120U", "tbl_lapbul_sd", "SD");
+    fetchNotifSource("1D_i4CH23wtXWWS9jhtKDRxeQkebqsw8jGT4Lqi_120U", "tbl_lapbul_paud", "PAUD");
 
     // Urutkan (Paling baru dulu)
     try {
