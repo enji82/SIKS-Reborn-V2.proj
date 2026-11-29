@@ -1599,7 +1599,8 @@ function getNotifikasiLapbul(role, unit) {
 
         var readByMissing = false;
 
-        var data = sheet.getRange(2, 1, lastRow - 1, lastCol).getDisplayValues();
+        var maxColNeeded = Math.max(idx.nama, idx.bulan, idx.tahun, idx.status, idx.tglKirim, idx.tglVerif, idx.readBy) + 1;
+        var data = sheet.getRange(2, 1, lastRow - 1, maxColNeeded).getDisplayValues();
         
         data.forEach(function(row, i) {
           var rowNum = i + 2;
@@ -1655,22 +1656,25 @@ function getNotifikasiLapbul(role, unit) {
             }
           }
         });
-      } catch (e) {}
+      } catch (e) { Logger.log("Lapbul fetchNotifSource error [" + sourceLabel + "]: " + e.message); }
     };
 
     fetchNotifSource(KONFIG_LAPBUL.SD_DB, "Input SD", "SD");
     fetchNotifSource(KONFIG_LAPBUL.PAUD_DB, "Input PAUD", "PAUD");
 
     // Urutkan (Paling baru dulu)
-    notifList.sort(function(a, b) {
-        return parseSiabaDateTime(b.waktu) - parseSiabaDateTime(a.waktu);
-    });
+    try {
+      notifList.sort(function(a, b) {
+          return parseSiabaDateTime(b.waktu) - parseSiabaDateTime(a.waktu);
+      });
+    } catch (e) { Logger.log("Lapbul sort error: " + e.message); }
 
     return {
       count: unreadCount,
       recent: notifList
     };
   } catch (e) {
+    Logger.log("Lapbul getNotifikasiLapbul error: " + e.message);
     return { count: 0, recent: [] };
   }
 }
