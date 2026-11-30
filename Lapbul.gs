@@ -362,9 +362,10 @@ function getLapbulKelolaData(filterJenjang, filterBulan, filterTahun, filterStat
                   rGuru = sumCols(row, "AE", "AL") + sumCols(row, "BB", "BI");
                   rTendik = sumCols(row, "AM", "AP") + sumCols(row, "BJ", "BU");
                   rPTK = rKS + rGuru + rTendik;
-                  if (rPTK === 0 && rowDataObj["data ptk"]) {
+                  var rawPtkPaudStr = rowDataObj["data ptk"] || rowDataObj["data_ptk"] || "";
+                  if (rPTK === 0 && rawPtkPaudStr) {
                       try {
-                          var arrPtkPaud = JSON.parse(rowDataObj["data ptk"]);
+                          var arrPtkPaud = JSON.parse(rawPtkPaudStr);
                           if (Array.isArray(arrPtkPaud)) rPTK = arrPtkPaud.length;
                       } catch (ePtk) {}
                   }
