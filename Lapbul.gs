@@ -84,7 +84,8 @@ function searchLapbulPtkGlobal(keyword) {
     
     var dataSDN = JSON.parse(getDataPTKSD());
     var dataSDS = JSON.parse(getDataPTKSDS());
-    var allData = dataSDN.concat(dataSDS);
+    var dataPAUD = (typeof getDataPTKPAUD === "function") ? JSON.parse(getDataPTKPAUD()) : [];
+    var allData = dataSDN.concat(dataSDS).concat(dataPAUD);
     
     var matched = allData.filter(function(item) {
       var n = String(item.nama_lengkap || "").toLowerCase();
