@@ -346,10 +346,28 @@ function getLapbulKelolaData(filterJenjang, filterBulan, filterTahun, filterStat
 
               if (sourceLabel === 'PAUD') {
                   rMurid = parseFloat(String(row[letterToColIndex("AZ")] || "").replace(/,/g, "")) || 0;
+                  if (rMurid === 0) {
+                      var usiaPfx = ["u01","u12","u23","u34","u45","u56","u6"];
+                      var sumM = 0;
+                      for (var ui = 0; ui < usiaPfx.length; ui++) {
+                          var px = usiaPfx[ui];
+                          var aw = (parseFloat(rowDataObj[px + "_awal_l"] || 0) + parseFloat(rowDataObj[px + "_awal_p"] || 0));
+                          var ms = (parseFloat(rowDataObj[px + "_masuk_l"] || 0) + parseFloat(rowDataObj[px + "_masuk_p"] || 0));
+                          var kl = (parseFloat(rowDataObj[px + "_keluar_l"] || 0) + parseFloat(rowDataObj[px + "_keluar_p"] || 0));
+                          sumM += (aw + ms - kl);
+                      }
+                      if (sumM > 0) rMurid = sumM;
+                  }
                   rKS = sumCols(row, "AA", "AD");
                   rGuru = sumCols(row, "AE", "AL") + sumCols(row, "BB", "BI");
                   rTendik = sumCols(row, "AM", "AP") + sumCols(row, "BJ", "BU");
                   rPTK = rKS + rGuru + rTendik;
+                  if (rPTK === 0 && rowDataObj["data ptk"]) {
+                      try {
+                          var arrPtkPaud = JSON.parse(rowDataObj["data ptk"]);
+                          if (Array.isArray(arrPtkPaud)) rPTK = arrPtkPaud.length;
+                      } catch (ePtk) {}
+                  }
                   
                   rPns = sumArr(["AC","AG","AK","BD","BH","BK","BN","BQ","BT"]);
                   rPppk = sumArr(["AD","AH","AL","BE","BI","BL","BO","BR","BU"]);
