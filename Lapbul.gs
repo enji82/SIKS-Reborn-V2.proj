@@ -1138,6 +1138,11 @@ function prosesUpdateLengkap(dbKey, namaSheet, form, fileData) {
     }
 
     if (namaSheet === "Input PAUD") {
+      if (form.data_ptk) {
+        var hdrsP = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+        var hasDptk = hdrsP.some(function(h) { return String(h).toLowerCase().trim() === "data ptk"; });
+        if (!hasDptk) sheet.getRange(1, hdrsP.length + 1).setValue("Data PTK");
+      }
         checkAndCreateColumnsPAUD(sheet, form);
     }
 
@@ -1238,6 +1243,11 @@ function prosesUpdateLengkap(dbKey, namaSheet, form, fileData) {
     }
 
     if (namaSheet === "Input PAUD") {
+      if (form.data_ptk) {
+        var hdrsP = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+        var hasDptk = hdrsP.some(function(h) { return String(h).toLowerCase().trim() === "data ptk"; });
+        if (!hasDptk) sheet.getRange(1, hdrsP.length + 1).setValue("Data PTK");
+      }
         // Tulis part 1 (kolom 1 s/d 50, index 0 s/d 49)
         var part1 = newRowData.slice(0, 50);
         sheet.getRange(rowId, 1, 1, part1.length).setValues([part1]);
