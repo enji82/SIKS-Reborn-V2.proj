@@ -180,46 +180,47 @@ function buildPtkListSdn_() {
     return defaultIdx;
   };
 
+  var off = useCentral ? 3 : 0;
   var colMap = {
     id: findCol(["id_ptk", "id", "id ptk"], 0),
-    npsn: findCol(["npsn"], 1),
-    unit: findCol(["unit kerja", "unit_kerja", "unit", "nama_sekolah", "sekolah", "satuan pendidikan"], 2),
-    gelar_depan: findCol(["gelar_depan", "gelar depan"], 3),
-    nama_no_gelar: findCol(["nama_no_gelar", "nama tanpa gelar"], 4),
-    gelar_belakang: findCol(["gelar_belakang", "gelar belakang"], 5),
-    nama_lengkap: findCol(["nama_lengkap", "nama lengkap", "nama"], 6),
-    nip: findCol(["nip"], 7),
-    tmp_lahir: findCol(["tmp_lahir", "tempat lahir"], 8),
-    tgl_lahir: findCol(["tgl_lahir", "tanggal lahir"], 9),
-    nik: findCol(["nik"], 10),
-    lp: findCol(["l/p", "lp", "jenis kelamin", "jenis_kelamin", "jk"], 11),
-    agama: findCol(["agama"], 12),
-    pendidikan: findCol(["pendidikan"], 13),
-    jurusan: findCol(["jurusan"], 14),
-    thn_lulus: findCol(["thn_lulus", "tahun lulus"], 15),
-    alamat_ktp: findCol(["alamat_ktp", "alamat ktp"], 16),
-    alamat_domisili: findCol(["alamat_domisili", "alamat domisili"], 17),
-    hp: findCol(["hp", "no hp", "telepon"], 18),
-    status_peg: findCol(["status kepegawaian", "status_kepegawaian", "status_peg", "status pegawai", "status"], 19),
-    jabatan: findCol(["jabatan"], 20),
-    tmt_jabatan: findCol(["tmt_jabatan", "tmt jabatan"], 21),
-    pangkat: findCol(["pangkat, gol/ruang", "pangkat/golongan", "pangkat / golongan", "pangkat golongan", "pangkat_golongan", "golongan", "pangkat", "pangkat_gol", "pangkat/gol"], 22),
-    tmt_gol: findCol(["tmt_gol", "tmt gol", "tmt golongan"], 23),
-    mkg: findCol(["mkg", "misa kerja"], 24),
-    tugas: findCol(["tugas", "tugas utama"], 25),
+    npsn: findCol(["npsn"], 1 + off),
+    unit: findCol(["unit kerja", "unit_kerja", "unit", "nama_sekolah", "sekolah", "satuan pendidikan"], 2 + off),
+    gelar_depan: findCol(["gelar_depan", "gelar depan"], 3 + off),
+    nama_no_gelar: findCol(["nama_no_gelar", "nama tanpa gelar"], 4 + off),
+    gelar_belakang: findCol(["gelar_belakang", "gelar belakang"], 5 + off),
+    nama_lengkap: findCol(["nama_lengkap", "nama lengkap", "nama"], 6 + off),
+    nip: findCol(["nip"], 7 + off),
+    tmp_lahir: findCol(["tmp_lahir", "tempat lahir"], 8 + off),
+    tgl_lahir: findCol(["tgl_lahir", "tanggal lahir"], 9 + off),
+    nik: findCol(["nik"], 10 + off),
+    lp: findCol(["l/p", "lp", "jenis kelamin", "jenis_kelamin", "jk"], 11 + off),
+    agama: findCol(["agama"], 12 + off),
+    pendidikan: findCol(["pendidikan"], 13 + off),
+    jurusan: findCol(["jurusan"], 14 + off),
+    thn_lulus: findCol(["thn_lulus", "tahun lulus"], 15 + off),
+    alamat_ktp: findCol(["alamat_ktp", "alamat ktp"], 16 + off),
+    alamat_domisili: findCol(["alamat_domisili", "alamat domisili"], 17 + off),
+    hp: findCol(["hp", "no hp", "telepon"], 18 + off),
+    status_peg: findCol(["status kepegawaian", "status_kepegawaian", "status_peg", "status pegawai", "status"], 19 + off),
+    jabatan: findCol(["jabatan"], 20 + off),
+    tmt_jabatan: findCol(["tmt_jabatan", "tmt jabatan"], 21 + off),
+    pangkat: findCol(["pangkat, gol/ruang", "pangkat/golongan", "pangkat / golongan", "pangkat golongan", "pangkat_golongan", "golongan", "pangkat", "pangkat_gol", "pangkat/gol"], 22 + off),
+    tmt_gol: findCol(["tmt_gol", "tmt gol", "tmt golongan"], 23 + off),
+    mkg: findCol(["mkg", "masa kerja", "masa_kerja", "misa kerja"], 24 + off),
+    tugas: findCol(["tugas", "tugas utama"], 25 + off),
     mengajar_kelas: findCol(["mengajar_kelas", "mengajar kelas"], -1),
-    nuptk: findCol(["nuptk"], 26),
-    serdik: findCol(["serdik"], 27),
-    dapodik: findCol(["dapodik"], 28),
-    tugtam: findCol(["tugtam", "tugas tambahan"], 29),
-    email: findCol(["email"], 30),
-    diinput: findCol(["diinput", "tgl input"], 31),
-    user_input: findCol(["user_input", "penginput"], 32),
-    diedit: findCol(["diedit", "tgl edit"], 33),
-    user_edit: findCol(["user edit", "user_edit", "pengedit"], 34),
-    status_aktif: findCol(["status_aktif"], 2),
-    jenis_dok: findCol(["jenis_dok", "jenis dokumen"], 35),
-    file_url: findCol(["file_url", "url", "file"], 36)
+    nuptk: findCol(["nuptk"], 26 + off),
+    serdik: findCol(["serdik"], 27 + off),
+    dapodik: findCol(["dapodik"], 28 + off),
+    tugtam: findCol(["tugtam", "tugas tambahan"], 29 + off),
+    email: findCol(["email"], 30 + off),
+    diinput: findCol(["diinput", "tgl input"], 31 + off),
+    user_input: findCol(["user_input", "penginput"], 32 + off),
+    diedit: findCol(["diedit", "tgl edit"], 33 + off),
+    user_edit: findCol(["user edit", "user_edit", "pengedit"], 34 + off),
+    status_aktif: findCol(["status_aktif"], useCentral ? 2 : -1),
+    jenis_dok: findCol(["jenis_dok", "jenis dokumen"], 35 + off),
+    file_url: findCol(["file_url", "url", "file"], 36 + off)
   };
 
   var data = allData.slice(1);
@@ -241,6 +242,10 @@ function buildPtkListSdn_() {
 
     var valDiinput = row[colMap.diinput];
     var valDiedit = row[colMap.diedit];
+    var valHp = String(row[colMap.hp] || "").trim();
+    if (/^8\d{7,13}$/.test(valHp)) valHp = "0" + valHp;
+    var valMkg = row[colMap.mkg];
+    var strMkg = (valMkg instanceof Date) ? "" : String(valMkg || "").trim();
 
     result.push({
       id: rowId,
@@ -261,13 +266,13 @@ function buildPtkListSdn_() {
       thn_lulus: row[colMap.thn_lulus],
       alamat_ktp: row[colMap.alamat_ktp],
       alamat_domisili: row[colMap.alamat_domisili],
-      hp: row[colMap.hp],
+      hp: valHp,
       status_peg: row[colMap.status_peg],
       jabatan: row[colMap.jabatan],
       tmt_jabatan: parseIndoDate(row[colMap.tmt_jabatan]),
       pangkat: row[colMap.pangkat],
       tmt_gol: parseIndoDate(row[colMap.tmt_gol]),
-      mkg: row[colMap.mkg],
+      mkg: strMkg,
       tugas: row[colMap.tugas],
       mengajar_kelas: colMap.mengajar_kelas > -1 ? String(row[colMap.mengajar_kelas] || "").trim() : "",
       nuptk: row[colMap.nuptk],
