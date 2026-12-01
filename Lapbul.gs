@@ -366,7 +366,30 @@ function getLapbulKelolaData(filterJenjang, filterBulan, filterTahun, filterStat
                   if (rPTK === 0 && rawPtkPaudStr) {
                       try {
                           var arrPtkPaud = JSON.parse(rawPtkPaudStr);
-                          if (Array.isArray(arrPtkPaud)) rPTK = arrPtkPaud.length;
+                          if (Array.isArray(arrPtkPaud)) {
+                              rPTK = arrPtkPaud.length;
+                              for (var pi = 0; pi < arrPtkPaud.length; pi++) {
+                                  var pItem = arrPtkPaud[pi] || {};
+                                  var pJab = String(pItem.jabatan || "").toLowerCase();
+                                  var pSt = String(pItem.status || "").toUpperCase();
+                                  var isKsP = pJab.indexOf("kepala") > -1 || pJab === "ks" || pJab === "kepsek";
+                                  var isGuruP = !isKsP && pJab.indexOf("guru") > -1;
+                                  if (isKsP) rKS++;
+                                  else if (isGuruP) rGuru++;
+                                  else rTendik++;
+
+                                  if (pSt.indexOf("CPNS") > -1) rCpns++;
+                                  else if (pSt.indexOf("PNS") > -1) rPns++;
+                                  else if (pSt.indexOf("PPPK") > -1 && (pSt.indexOf("PARUH") > -1 || pSt.indexOf("PW") > -1)) rPppkPw++;
+                                  else if (pSt.indexOf("PPPK") > -1) rPppk++;
+                                  else if (pSt.indexOf("GTY") > -1) rGty++;
+                                  else if (pSt.indexOf("PTY") > -1) rPty++;
+                                  else if (pSt.indexOf("GTT") > -1) rGtt++;
+                                  else if (pSt.indexOf("PTT") > -1) rPtt++;
+                                  else if (isKsP || isGuruP) rGtt++;
+                                  else rPtt++;
+                              }
+                          }
                       } catch (ePtk) {}
                   }
                   
