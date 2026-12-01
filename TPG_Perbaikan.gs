@@ -570,13 +570,16 @@ function getNotifikasiPerbaikanGaji(role, unit) {
     }
     
     // Sort
-    notifList.sort(function(a, b) {
-        if (a.isRead !== b.isRead) return a.isRead ? 1 : -1;
-        return parseSiabaDateTime(b.waktu) - parseSiabaDateTime(a.waktu);
-    });
+    try {
+      notifList.sort(function(a, b) {
+          if (a.isRead !== b.isRead) return a.isRead ? 1 : -1;
+          return parseSiabaDateTime(b.waktu) - parseSiabaDateTime(a.waktu);
+      });
+    } catch (e) { Logger.log("TPG_PG sort error: " + e.message); }
     
     return { count: unreadCount, recent: notifList.slice(0, 5) };
   } catch (e) {
+    Logger.log("TPG_PG getNotifikasiPerbaikanGaji error: " + e.message);
     return { count: 0, recent: [] };
   }
 }
