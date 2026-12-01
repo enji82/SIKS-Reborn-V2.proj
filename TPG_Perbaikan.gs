@@ -19,6 +19,10 @@ function getTpgPgSheet_() {
 
 // 1. Setup Sheet
 function tpgPg_ensureSheet() {
+  if (typeof USE_CENTRAL_LAYANAN_DB !== "undefined" && USE_CENTRAL_LAYANAN_DB) {
+    var central = getLayananCentralSheet("tbl_tpg_perbaikan");
+    if (central) return central;
+  }
   var ss = SpreadsheetApp.openById(SPREADSHEET_IDS[TPG_PG_CONFIG.DB_KEY]);
   var sheet = ss.getSheetByName(TPG_PG_CONFIG.SHEET_NAME);
   if (!sheet) {
