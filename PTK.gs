@@ -5313,11 +5313,11 @@ function tandaiNotifMutasiSDNDibaca(rowId, role) {
 
 function ajukanMutasiPTKSDS(idPtk, jenis, tujuan, tanggal, base64Data, fileName, userPengusul) {
   try {
-    var sheetUsulan = getSheet("PTK_DB", "usul_mutasi_sds");
+    var sheetUsulan = getSheet(KONFIG_PTK.DB_KEY, "usul_mutasi_sds");
     
     // Buat sheet usulan jika belum ada
     if (!sheetUsulan) {
-      var ss = getDB("PTK_DB");
+      var ss = getDB(KONFIG_PTK.DB_KEY);
       sheetUsulan = ss.insertSheet("usul_mutasi_sds");
       var headers = ["ID Usulan", "ID PTK", "Nama PTK", "Jenis Mutasi", "Lembaga Asal", "Lembaga Tujuan", "TMT/Tanggal", "File SK", "Status", "Tanggal Usulan", "User Pengusul", "Tanggal Eksekusi", "User Eksekutor", "Catatan"];
       sheetUsulan.getRange(1, 1, 1, headers.length).setValues([headers]);
@@ -5490,7 +5490,7 @@ function updateUsulanMutasiPTKSDN(idUsulan, idPtk, jenis, tujuan, tanggal, base6
 
 function updateUsulanMutasiPTKSDS(idUsulan, idPtk, jenis, tujuan, tanggal, base64Data, fileName, userPengusul) {
   try {
-    var sheetUsulan = getSheet("PTK_DB", "usul_mutasi_sds");
+    var sheetUsulan = getSheet(KONFIG_PTK.DB_KEY, "usul_mutasi_sds");
     if (!sheetUsulan) return "Error: Sheet usulan tidak ditemukan.";
     
     var lastRow = sheetUsulan.getLastRow();
@@ -5541,9 +5541,9 @@ function updateUsulanMutasiPTKSDS(idUsulan, idPtk, jenis, tujuan, tanggal, base6
 
 function eksekusiMutasiPTKSDS(idUsulan, keputusan, userEksekutor) {
   try {
-    var ss = getDB("PTK_DB");
-    var sheetUsulan = getSheet("PTK_DB", "usul_mutasi_sds");
-    var sheetSource = getSheet("PTK_DB", "Master Data GTK SDS");
+    var ss = getDB(KONFIG_PTK.DB_KEY);
+    var sheetUsulan = getSheet(KONFIG_PTK.DB_KEY, "usul_mutasi_sds");
+    var sheetSource = getSheet(KONFIG_PTK.DB_KEY, "Master Data GTK SDS");
     
     if (!sheetUsulan) return "Error: Sheet usulan tidak ditemukan.";
     
@@ -5651,7 +5651,7 @@ function hapusUsulanPTKSDS(dataKirim) {
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(10000);
-    var sheetUsulan = getSheet("PTK_DB", "usul_mutasi_sds");
+    var sheetUsulan = getSheet(KONFIG_PTK.DB_KEY, "usul_mutasi_sds");
 
     if (!sheetUsulan) throw new Error("Sheet usulan tidak ditemukan.");
 
@@ -5699,7 +5699,7 @@ function hapusUsulanPTKSDS(dataKirim) {
 // =============================================================
 function getNotifikasiMutasiSDS(role, unit) {
   try {
-    var sheet = getSheet("PTK_DB", "usul_mutasi_sds");
+    var sheet = getSheet(KONFIG_PTK.DB_KEY, "usul_mutasi_sds");
     if (!sheet) return { count: 0, recent: [] };
     
     var data = sheet.getDataRange().getValues();
@@ -5773,7 +5773,7 @@ function getNotifikasiMutasiSDS(role, unit) {
 
 function tandaiNotifMutasiSDSDibaca(rowId, role) {
   try {
-    var sheet = getSheet("PTK_DB", "usul_mutasi_sds");
+    var sheet = getSheet(KONFIG_PTK.DB_KEY, "usul_mutasi_sds");
     if (!sheet) return;
     
     var currentRead = String(sheet.getRange(rowId, 15).getValue() || "").trim(); // Kolom O
