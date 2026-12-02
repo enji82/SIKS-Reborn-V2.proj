@@ -133,4 +133,5 @@ Catat setiap perbaikan yang sudah selesai di tabel ini agar mudah ditelusuri:
 | 2026-11-26 | Fase 5 (Modal, Form, Tombol, Badge) | `css_sultan.html`, `page_ui_kit.html` | Audit seluruh komponen global selesai & terverifikasi di Light/Dark Mode | Selesai |
 | 2026-11-26 | Fase 5 (Halaman Utama) | `page_login.html`, `page_landing.html`, `page_home.html` | Audit Halaman Utama selesai & terverifikasi konsisten | Selesai |
 | 2026-11-26 | Fase 5 (Modul) | `page_*.html` | Audit seluruh modul (`Lapbul`, `SK`, `PTK`, `Siaba`, `TPG`, `PPPK PW`, `Murid`, `Setting`) selesai; seluruh Fase 1–5 tuntas | Selesai |
+| 2026-12-02 | Fase 4.2 (Responsive Table) | `css_sultan.html`, `ui_helpers.html`, `page_ui_kit.html` | Tambah sistem tabel responsif 5 langkah: sticky scroll shadow (`.is-scrolled-x`), prioritas kolom (`.col-hide-mobile`, `.col-hide-tablet`), mode kartu adaptif (`.table-mobile-card`), expand detail (`.mobile-card-detail`), tap target 44px, serta helper `SultanUI.initResponsiveTables()` | Selesai |
 | | | | | |

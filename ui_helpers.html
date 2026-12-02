@@ -1718,5 +1718,84 @@ SultanUI.setRefreshLoading = function(btnSelector, isLoading) {
         }
     }
 };
+
+/**
+ * Inisialisasi Tabel Responsif (5-Step Adaptive Pattern):
+ * 1. Deteksi scroll horizontal pada .table-responsive -> tambah class .is-scrolled-x untuk bayangan sticky
+ * 2. Isi atribut data-label otomatis pada table.table-mobile-card dari teks <thead> <th>
+ * 3. Suntikkan tombol expand (.mobile-card-toggle) jika baris memiliki .mobile-card-detail
+ *
+ * @param {string|HTMLElement} [scope] - Root container opsional (default: document)
+ */
+SultanUI.initResponsiveTables = function(scope) {
+    var root = scope ? (typeof scope === 'string' ? document.querySelector(scope) : scope) : document;
+    if (!root) return;
+
+    // 1. Sticky horizontal scroll shadow detector
+    var wrappers = root.querySelectorAll('.table-responsive');
+    wrappers.forEach(function(wrap) {
+        if (!wrap.dataset.sultanScrollBound) {
+            wrap.dataset.sultanScrollBound = '1';
+            var updateShadow = function() {
+                if (wrap.scrollLeft > 4) {
+                    wrap.classList.add('is-scrolled-x');
+                } else {
+                    wrap.classList.remove('is-scrolled-x');
+                }
+            };
+            wrap.addEventListener('scroll', updateShadow, { passive: true });
+            updateShadow();
+        }
+    });
+
+    // 2. Auto data-label & progressive disclosure toggle for .table-mobile-card
+    var cardTables = root.querySelectorAll('table.table-mobile-card');
+    cardTables.forEach(function(table) {
+        var headers = Array.from(table.querySelectorAll('thead th')).map(function(th) {
+            return (th.textContent || '').trim();
+        });
+
+        var rows = table.querySelectorAll('tbody tr');
+        rows.forEach(function(tr) {
+            var cells = tr.querySelectorAll('td');
+            cells.forEach(function(td, idx) {
+                if (!td.hasAttribute('data-label') && headers[idx]) {
+                    td.setAttribute('data-label', headers[idx]);
+                }
+            });
+
+            var hasDetail = tr.querySelector('td.mobile-card-detail') !== null;
+            var actionsCell = tr.querySelector('td.mobile-card-actions');
+            if (hasDetail && actionsCell && !actionsCell.querySelector('.mobile-card-toggle')) {
+                var toggleBtn = document.createElement('button');
+                toggleBtn.type = 'button';
+                toggleBtn.className = 'mobile-card-toggle';
+                toggleBtn.setAttribute('aria-expanded', 'false');
+                toggleBtn.innerHTML = '<span>Detail</span><i class="fas fa-chevron-down"></i>';
+                actionsCell.insertBefore(toggleBtn, actionsCell.firstChild);
+            }
+        });
+    });
+};
+
+// Delegated click handler for mobile card accordion (aman untuk SPA & DataTables)
+if (!window.__sultanMobileCardBound) {
+    window.__sultanMobileCardBound = true;
+    document.addEventListener('click', function(e) {
+        var toggle = e.target.closest('.mobile-card-toggle');
+        if (!toggle) return;
+        var row = toggle.closest('tr');
+        if (!row) return;
+        var expanded = row.classList.toggle('is-expanded');
+        toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        var label = toggle.querySelector('span');
+        if (label) {
+            label.textContent = expanded ? 'Tutup' : 'Detail';
+        }
+    });
+    document.addEventListener('DOMContentLoaded', function() {
+        SultanUI.initResponsiveTables();
+    });
+}
 </script>
 
