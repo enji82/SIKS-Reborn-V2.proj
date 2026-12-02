@@ -1761,9 +1761,42 @@ SultanUI.initResponsiveTables = function(scope) {
     // 2. Auto data-label & progressive disclosure toggle for .table-mobile-card
     var cardTables = root.querySelectorAll('table.table-mobile-card');
     cardTables.forEach(function(table) {
-        var headers = Array.from(table.querySelectorAll('thead th')).map(function(th) {
-            return (th.textContent || '').trim();
-        });
+        var headRows = Array.from(table.querySelectorAll('thead tr'));
+        var headers = [];
+        if (headRows.length <= 1) {
+            headers = Array.from(table.querySelectorAll('thead th')).map(function(th) {
+                return (th.textContent || '').trim();
+            });
+        } else {
+            // Support multi-row (tiered) thead with rowspan/colspan
+            var grid = [];
+            headRows.forEach(function(tr, rIdx) {
+                if (!grid[rIdx]) grid[rIdx] = [];
+                var cIdx = 0;
+                Array.from(tr.children).forEach(function(th) {
+                    while (grid[rIdx][cIdx] !== undefined) cIdx++;
+                    var rs = parseInt(th.getAttribute('rowspan') || '1', 10);
+                    var cs = parseInt(th.getAttribute('colspan') || '1', 10);
+                    var txt = (th.textContent || '').trim();
+                    for (var r = 0; r < rs; r++) {
+                        for (var c = 0; c < cs; c++) {
+                            if (!grid[rIdx + r]) grid[rIdx + r] = [];
+                            grid[rIdx + r][cIdx + c] = txt;
+                        }
+                    }
+                    cIdx += cs;
+                });
+            });
+            var colCount = grid[0] ? grid[0].length : 0;
+            for (var c = 0; c < colCount; c++) {
+                var parts = [];
+                for (var r = 0; r < headRows.length; r++) {
+                    var val = grid[r] && grid[r][c] ? grid[r][c] : '';
+                    if (val && parts.indexOf(val) === -1) parts.push(val);
+                }
+                headers[c] = parts.join(' • ');
+            }
+        }
 
         var rows = table.querySelectorAll('tbody tr');
         rows.forEach(function(tr) {
