@@ -950,50 +950,99 @@ function pppkpw_getEMeteraiExplorer(targetFolderId, forceRefresh) {
       }
     }
 
-    var currentFolder = DriveApp.getFolderById(currentId);
     var isRoot = (currentId === rootId);
-
-    // Ambil subfolder di current folder (hemat RPC: hanya id & name)
-    var subfolderIter = currentFolder.getFolders();
     var folders = [];
-    while (subfolderIter.hasNext()) {
-      var sub = subfolderIter.next();
-      folders.push({
-        id: sub.getId(),
-        name: sub.getName()
-      });
-    }
-    folders.sort(function(a, b) { return b.name.localeCompare(a.name); });
-
-    // Ambil files di current folder (hemat RPC: hanya id & nama, URL dirakit di client)
-    var fileIter = currentFolder.getFiles();
     var files = [];
-    while (fileIter.hasNext()) {
-      var f = fileIter.next();
-      files.push({
-        id: f.getId(),
-        nama: f.getName()
-      });
-    }
-    files.sort(function(a, b) { return a.nama.localeCompare(b.nama); });
-
-    // Parent ID jika bukan root
     var parentId = null;
     var parentName = null;
-    if (!isRoot) {
-      var parents = currentFolder.getParents();
-      if (parents.hasNext()) {
-        var p = parents.next();
-        parentId = p.getId();
-        parentName = p.getName();
+    var currentName = isRoot ? "Draft E-meterai" : "";
+    var usedFastApi = false;
+
+    // Fast path: Drive v3 Advanced Service (1 batch request per 1000 items)
+    if (typeof Drive !== 'undefined' && Drive.Files && Drive.Files.list) {
+      try {
+        if (!isRoot) {
+          var meta = Drive.Files.get(currentId, {
+            fields: "id, name, parents",
+            supportsAllDrives: true
+          });
+          currentName = (meta && meta.name) ? meta.name : "Folder";
+          if (meta && meta.parents && meta.parents.length > 0) {
+            parentId = meta.parents[0];
+          }
+        }
+
+        var pageToken = null;
+        do {
+          var listRes = Drive.Files.list({
+            q: "'" + currentId + "' in parents and trashed = false",
+            fields: "nextPageToken, files(id, name, mimeType)",
+            pageSize: 1000,
+            pageToken: pageToken,
+            supportsAllDrives: true,
+            includeItemsFromAllDrives: true
+          });
+          var items = (listRes && listRes.files) ? listRes.files : [];
+          for (var idx = 0; idx < items.length; idx++) {
+            var it = items[idx];
+            if (it.mimeType === "application/vnd.google-apps.folder") {
+              folders.push({ id: it.id, name: it.name });
+            } else {
+              files.push({ id: it.id, nama: it.name });
+            }
+          }
+          pageToken = listRes ? listRes.nextPageToken : null;
+        } while (pageToken);
+
+        usedFastApi = true;
+      } catch (fastErr) {
+        folders = [];
+        files = [];
+        usedFastApi = false;
       }
     }
+
+    // Fallback path: DriveApp
+    if (!usedFastApi) {
+      var currentFolder = DriveApp.getFolderById(currentId);
+      currentName = isRoot ? "Draft E-meterai" : currentFolder.getName();
+
+      var subfolderIter = currentFolder.getFolders();
+      while (subfolderIter.hasNext()) {
+        var sub = subfolderIter.next();
+        folders.push({
+          id: sub.getId(),
+          name: sub.getName()
+        });
+      }
+
+      var fileIter = currentFolder.getFiles();
+      while (fileIter.hasNext()) {
+        var f = fileIter.next();
+        files.push({
+          id: f.getId(),
+          nama: f.getName()
+        });
+      }
+
+      if (!isRoot) {
+        var parents = currentFolder.getParents();
+        if (parents.hasNext()) {
+          var p = parents.next();
+          parentId = p.getId();
+          parentName = p.getName();
+        }
+      }
+    }
+
+    folders.sort(function(a, b) { return b.name.localeCompare(a.name); });
+    files.sort(function(a, b) { return a.nama.localeCompare(b.nama); });
 
     var resultObj = {
       success: true,
       currentFolder: {
         id: currentId,
-        name: isRoot ? "Draft E-meterai" : currentFolder.getName(),
+        name: currentName || "Draft E-meterai",
         isRoot: isRoot,
         parentId: parentId,
         parentName: parentName
