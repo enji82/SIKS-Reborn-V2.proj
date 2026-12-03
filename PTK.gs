@@ -2997,9 +2997,15 @@ function updateDataPTKSDS(form) {
     }
     if (rowIdx == -1) return "Error: ID tidak ditemukan.";
 
+    var editedJenjang = c.jenjang > -1 ? String(data[rowIdx - 1][c.jenjang] || "").trim() : "";
+    var isEditedPaud = editedJenjang !== "" && editedJenjang.toUpperCase().indexOf("SD") === -1;
     var inputNik = String(form.nik || "").replace(/'/g, "").trim();
     if (inputNik !== "") {
       for (var i = 1; i < data.length; i++) {
+        var rStatus = c.status_aktif > -1 ? String(data[i][c.status_aktif] || "AKTIF").trim().toUpperCase() : "AKTIF";
+        if (rStatus === "NON_AKTIF") continue;
+        var rJenjang = c.jenjang > -1 ? String(data[i][c.jenjang] || "").trim() : "";
+        if (isEditedPaud ? (rJenjang.toUpperCase().indexOf("SD") > -1) : (rJenjang && rJenjang !== editedJenjang)) continue;
         var rowNik = c.nik > -1 ? String(data[i][c.nik] || "").replace(/'/g, '').trim() : "";
         var rowId = c.id > -1 ? String(data[i][c.id]).trim() : "";
         if (rowNik === inputNik && rowId !== idStr) {
@@ -4068,9 +4074,15 @@ function updateDataPTKPAUD(form) {
     }
     if (rowIdx == -1) return "Error: ID tidak ditemukan.";
 
+    var editedJenjang = c.jenjang > -1 ? String(data[rowIdx - 1][c.jenjang] || "").trim() : "";
+    var isEditedPaud = editedJenjang !== "" && editedJenjang.toUpperCase().indexOf("SD") === -1;
     var inputNik = String(form.nik || "").replace(/'/g, "").trim();
     if (inputNik !== "") {
       for (var i = 1; i < data.length; i++) {
+        var rStatus = c.status_aktif > -1 ? String(data[i][c.status_aktif] || "AKTIF").trim().toUpperCase() : "AKTIF";
+        if (rStatus === "NON_AKTIF") continue;
+        var rJenjang = c.jenjang > -1 ? String(data[i][c.jenjang] || "").trim() : "";
+        if (isEditedPaud ? (rJenjang.toUpperCase().indexOf("SD") > -1) : (rJenjang && rJenjang !== editedJenjang)) continue;
         var rowNik = c.nik > -1 ? String(data[i][c.nik] || "").replace(/'/g, '').trim() : "";
         var rowId = c.id > -1 ? String(data[i][c.id]).trim() : "";
         if (rowNik === inputNik && rowId !== idStr) {
