@@ -1970,6 +1970,31 @@ function getDataBezettingSDNMaster() {
 function getRombelMuridFromLapbulSd_() {
   var map = {};
   try {
+    if (typeof getDataMuridSDKelas === "function") {
+      var rowsMurid = getDataMuridSDKelas();
+      if (Array.isArray(rowsMurid) && rowsMurid.length > 0) {
+        for (var m = 0; m < rowsMurid.length; m++) {
+          var rm = rowsMurid[m];
+          var mUnit = String(rm[0] || "").trim();
+          var mNpsn = String(rm[1] || "").replace(/'/g, "").trim();
+          var mRombel = parseInt(String(rm[5] || "0").replace(/[^0-9]/g, ""), 10) || 0;
+          var mMurid = parseInt(String(rm[rm.length - 1] || "0").replace(/[^0-9]/g, ""), 10) || 0;
+          if (!mNpsn && !mUnit) continue;
+          var infoM = { rombel: mRombel, murid: mMurid, unit: mUnit, npsn: mNpsn };
+          if (mNpsn) map[mNpsn] = infoM;
+          if (mUnit) {
+            map[mUnit] = infoM;
+            map[mUnit.toUpperCase()] = infoM;
+          }
+        }
+        return map;
+      }
+    }
+  } catch (eMurid) {
+    Logger.log("getRombelMuridFromLapbulSd_ (getDataMuridSDKelas) error: " + eMurid.message);
+  }
+
+  try {
     var lapbulSheet = (typeof USE_CENTRAL_LAYANAN_DB !== "undefined" && USE_CENTRAL_LAYANAN_DB && typeof getLayananCentralSheet === "function")
       ? getLayananCentralSheet("tbl_lapbul_sd")
       : getSheet("LAPBUL_SD_DB", "Input SD");
