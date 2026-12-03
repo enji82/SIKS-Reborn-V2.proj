@@ -1990,11 +1990,12 @@ function getRombelMuridFromLapbulSd_() {
       var idxUnit = findIdx(["nama_sekolah", "nama sekolah", "unit_kerja", "unit kerja", "sekolah"]);
       var idxTahun = findIdx(["tahun"]);
       var idxBulan = findIdx(["bulan"]);
-      var idxRombel = findIdx(["total_rombel", "total rombel", "jumlah_rombel", "jumlah rombel", "jml_rombel", "jml rombel", "rombel"]);
-      var idxMurid = findIdx(["jumlah_murid_akhir", "jumlah murid akhir", "total_murid", "total murid", "jumlah_murid", "jumlah murid", "jml_murid", "jml murid", "jumlah_akhir", "jml_akhir", "akhir bulan"]);
-      if (idxMurid === -1 && hdrs.length > 226) {
-        idxMurid = 226; // Kolom HS di Input SD / tbl_lapbul_sd
-      }
+      var idxRombel = hdrs.findIndex(function(h) {
+        return h.indexOf("rombel") !== -1 || h.indexOf("jml") !== -1 || h.indexOf("total") !== -1;
+      });
+      var idxMurid = (hdrs.length > 226)
+        ? 226 // Kolom HS di Input SD / tbl_lapbul_sd (sama dengan Lapbul.gs)
+        : findIdx(["jumlah_murid_akhir", "jumlah murid akhir", "total_murid", "total murid", "jumlah_murid", "jumlah murid", "jml_murid", "jml murid", "jumlah_akhir", "jml_akhir", "akhir bulan"]);
 
       var bulanOrder = {
         "januari": 1, "februari": 2, "maret": 3, "april": 4, "mei": 5, "juni": 6,
@@ -2010,10 +2011,6 @@ function getRombelMuridFromLapbulSd_() {
 
         var rombel = idxRombel > -1 ? (parseInt(String(r[idxRombel] || "").replace(/,/g, ""), 10) || 0) : 0;
         var murid = idxMurid > -1 ? (parseInt(String(r[idxMurid] || "").replace(/,/g, ""), 10) || 0) : 0;
-        if (rombel === 0 && murid === 0 && r.length > 226) {
-          var fallbackHs = parseInt(String(r[226] || "").replace(/,/g, ""), 10) || 0;
-          if (fallbackHs > 0) murid = fallbackHs;
-        }
         if (rombel === 0 && murid === 0) continue;
 
         var thn = idxTahun > -1 ? (parseInt(r[idxTahun], 10) || 0) : 0;
