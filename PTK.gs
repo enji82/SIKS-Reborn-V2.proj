@@ -1987,11 +1987,11 @@ function getRombelMuridFromLapbulSd_() {
       };
 
       var idxNpsn = findIdx(["npsn"]);
-      var idxUnit = findIdx(["nama sekolah", "nama_sekolah", "unit kerja", "sekolah"]);
+      var idxUnit = findIdx(["nama_sekolah", "nama sekolah", "unit_kerja", "unit kerja", "sekolah"]);
       var idxTahun = findIdx(["tahun"]);
       var idxBulan = findIdx(["bulan"]);
-      var idxRombel = findIdx(["total rombel", "jumlah rombel", "jml rombel", "rombel"]);
-      var idxMurid = findIdx(["jumlah murid akhir", "total murid", "jumlah murid", "jml murid", "jumlah_akhir", "jml_akhir", "akhir bulan", "murid"]);
+      var idxRombel = findIdx(["total_rombel", "total rombel", "jumlah_rombel", "jumlah rombel", "jml_rombel", "jml rombel", "rombel"]);
+      var idxMurid = findIdx(["jumlah_murid_akhir", "jumlah murid akhir", "total_murid", "total murid", "jumlah_murid", "jumlah murid", "jml_murid", "jml murid", "jumlah_akhir", "jml_akhir", "akhir bulan"]);
       if (idxMurid === -1 && hdrs.length > 226) {
         idxMurid = 226; // Kolom HS di Input SD / tbl_lapbul_sd
       }
@@ -2004,9 +2004,17 @@ function getRombelMuridFromLapbulSd_() {
       var bestScore = {};
       for (var i = 1; i < data.length; i++) {
         var r = data[i];
-        var npsn = idxNpsn > -1 ? String(r[idxNpsn] || "").trim() : "";
+        var npsn = idxNpsn > -1 ? String(r[idxNpsn] || "").replace(/'/g, "").trim() : "";
         var unit = idxUnit > -1 ? String(r[idxUnit] || "").trim() : "";
         if (!npsn && !unit) continue;
+
+        var rombel = idxRombel > -1 ? (parseInt(String(r[idxRombel] || "").replace(/,/g, ""), 10) || 0) : 0;
+        var murid = idxMurid > -1 ? (parseInt(String(r[idxMurid] || "").replace(/,/g, ""), 10) || 0) : 0;
+        if (rombel === 0 && murid === 0 && r.length > 226) {
+          var fallbackHs = parseInt(String(r[226] || "").replace(/,/g, ""), 10) || 0;
+          if (fallbackHs > 0) murid = fallbackHs;
+        }
+        if (rombel === 0 && murid === 0) continue;
 
         var thn = idxTahun > -1 ? (parseInt(r[idxTahun], 10) || 0) : 0;
         var blnRaw = idxBulan > -1 ? String(r[idxBulan] || "").trim().toLowerCase() : "";
@@ -2016,11 +2024,12 @@ function getRombelMuridFromLapbulSd_() {
         var key = npsn || unit.toUpperCase();
         if (bestScore[key] === undefined || score >= bestScore[key]) {
           bestScore[key] = score;
-          var rombel = idxRombel > -1 ? (parseInt(r[idxRombel], 10) || 0) : 0;
-          var murid = idxMurid > -1 ? (parseInt(r[idxMurid], 10) || 0) : 0;
           var info = { rombel: rombel, murid: murid, unit: unit, npsn: npsn };
           if (npsn) map[npsn] = info;
-          if (unit) map[unit] = info;
+          if (unit) {
+            map[unit] = info;
+            map[unit.toUpperCase()] = info;
+          }
         }
       }
     }
@@ -3308,7 +3317,7 @@ function getDataKebutuhanGuruSDS() {
         var jenjang = sIdxJenjang > -1 ? String(row[sIdxJenjang] || "").trim().toUpperCase() : "";
         var status = sIdxStatus > -1 ? String(row[sIdxStatus] || "").trim().toUpperCase() : "";
         if (!(jenjang === "SD SWASTA" || jenjang === "SDS" || (jenjang === "SD" && status === "SWASTA"))) continue;
-        var npsn = sIdxNpsn > -1 ? String(row[sIdxNpsn] || "").trim() : "";
+        var npsn = sIdxNpsn > -1 ? String(row[sIdxNpsn] || "").replace(/'/g, "").trim() : "";
         var unit = sIdxNama > -1 ? String(row[sIdxNama] || "").trim() : "";
         if (npsn && unit) {
           schoolMap[npsn] = { unit: unit, npsn: npsn, rombel: 0, murid: 0 };
@@ -4349,7 +4358,7 @@ function getDataValidasiPTKSDS() {
         var jenjang = sIdxJenjang > -1 ? String(row[sIdxJenjang] || "").trim().toUpperCase() : "";
         var status = sIdxStatus > -1 ? String(row[sIdxStatus] || "").trim().toUpperCase() : "";
         if (!(jenjang === "SD SWASTA" || jenjang === "SDS" || (jenjang === "SD" && status === "SWASTA"))) continue;
-        var npsn = sIdxNpsn > -1 ? String(row[sIdxNpsn] || "").trim() : "";
+        var npsn = sIdxNpsn > -1 ? String(row[sIdxNpsn] || "").replace(/'/g, "").trim() : "";
         var unit = sIdxNama > -1 ? String(row[sIdxNama] || "").trim() : "";
         if (npsn && unit) schoolMap[npsn] = unit;
       }
@@ -4471,7 +4480,7 @@ function getDataValidasiPTKPAUD() {
         var row = sData[i];
         var jenjang = sIdxJenjang > -1 ? String(row[sIdxJenjang] || "").trim().toUpperCase() : "";
         if (!jenjang || jenjang.indexOf("SD") > -1) continue;
-        var npsn = sIdxNpsn > -1 ? String(row[sIdxNpsn] || "").trim() : "";
+        var npsn = sIdxNpsn > -1 ? String(row[sIdxNpsn] || "").replace(/'/g, "").trim() : "";
         var unit = sIdxNama > -1 ? String(row[sIdxNama] || "").trim() : "";
         if (npsn && unit) schoolMap[npsn] = unit;
       }
