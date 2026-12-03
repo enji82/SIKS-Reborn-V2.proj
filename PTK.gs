@@ -3332,6 +3332,7 @@ function getDataKebutuhanGuruSDS() {
       var sIdxNpsn = sHead.indexOf("npsn");
       var sIdxNama = sHead.indexOf("nama_sekolah");
       if (sIdxNama === -1) sIdxNama = sHead.indexOf("unit");
+      if (sIdxNama === -1) sIdxNama = sHead.indexOf("nama");
       var sIdxJenjang = sHead.indexOf("jenjang");
       var sIdxStatus = sHead.indexOf("status");
       for (var i = 1; i < sData.length; i++) {
@@ -3347,17 +3348,7 @@ function getDataKebutuhanGuruSDS() {
       }
     }
 
-    // 2. Ambil Rombel & Murid terbaru per NPSN dari tbl_lapbul_sd (SIKS_DB_LAYANAN)
-    var rombelMuridMap = getRombelMuridFromLapbulSd_();
-    Object.keys(schoolMap).forEach(function(npsn) {
-      var info = rombelMuridMap[npsn] || rombelMuridMap[String(schoolMap[npsn].unit || "").toUpperCase()];
-      if (info) {
-        if (info.rombel > 0) schoolMap[npsn].rombel = info.rombel;
-        if (info.murid > 0) schoolMap[npsn].murid = info.murid;
-      }
-    });
-
-    // 3. Hitung PTK aktif SD Swasta dari tbl_ptk
+    // 2. Hitung PTK aktif SD Swasta dari tbl_ptk
     var c = ctx.colMap;
     var pData = ctx.sheet.getDataRange().getDisplayValues();
     var nowYear = new Date().getFullYear();
@@ -3417,6 +3408,16 @@ function getDataKebutuhanGuruSDS() {
         agg.pai_p2 += p2;
       }
     }
+
+    // 3. Isi Rombel & Murid terbaru per NPSN dari tbl_lapbul_sd untuk seluruh sekolah di schoolMap
+    var rombelMuridMap = getRombelMuridFromLapbulSd_();
+    Object.keys(schoolMap).forEach(function(npsn) {
+      var info = rombelMuridMap[npsn] || rombelMuridMap[String(schoolMap[npsn].unit || "").toUpperCase()];
+      if (info) {
+        if (info.rombel > 0) schoolMap[npsn].rombel = info.rombel;
+        if (info.murid > 0) schoolMap[npsn].murid = info.murid;
+      }
+    });
 
     var result = [];
     Object.keys(schoolMap).sort(function(a, b) {
@@ -4373,6 +4374,7 @@ function getDataValidasiPTKSDS() {
       var sIdxNpsn = sHead.indexOf("npsn");
       var sIdxNama = sHead.indexOf("nama_sekolah");
       if (sIdxNama === -1) sIdxNama = sHead.indexOf("unit");
+      if (sIdxNama === -1) sIdxNama = sHead.indexOf("nama");
       var sIdxJenjang = sHead.indexOf("jenjang");
       var sIdxStatus = sHead.indexOf("status");
       for (var i = 1; i < sData.length; i++) {
@@ -4497,6 +4499,7 @@ function getDataValidasiPTKPAUD() {
       var sIdxNpsn = sHead.indexOf("npsn");
       var sIdxNama = sHead.indexOf("nama_sekolah");
       if (sIdxNama === -1) sIdxNama = sHead.indexOf("unit");
+      if (sIdxNama === -1) sIdxNama = sHead.indexOf("nama");
       var sIdxJenjang = sHead.indexOf("jenjang");
       for (var i = 1; i < sData.length; i++) {
         var row = sData[i];
