@@ -74,7 +74,7 @@
       display: none !important;
     }
     #unduh_tabelUtama th:nth-child(1),
-    #unduh_tabelUtama td:nth-child(1),
+    #unduh_tabelUtama td:nth-child(1):not(.dataTables_empty),
     #unduh_tabelUtama th:nth-child(3),
     #unduh_tabelUtama td:nth-child(3),
     #unduh_tabelUtama th:nth-child(4),
@@ -318,15 +318,8 @@
 
     $('#unduh_folderNameLabel').html('<i class="fas fa-spinner fa-spin mr-2"></i> MEMUAT...');
 
-    // VAKSIN BLINK: Jika tabel sudah ada, JANGAN SEMBUNYIKAN WADAHNYA. Cukup berikan info di dalam tabel
-    if ($.fn.DataTable.isDataTable('#unduh_tabelUtama')) {
-      UNDUH_TABEL_INSTANCE.clear().draw(false);
-      $('.dataTables_empty').html('<div class="py-5 text-center text-muted font-weight-bold"><i class="fas fa-circle-notch fa-spin fa-2x mb-3 text-maroon"></i><br>Membaca folder dari Server...</div>');
-    } else {
-      // Hanya saat pertama kali load SPA, tunjukkan loading state besar
-      $('#unduh_tableState').hide();
-      SultanUI.showLoading('#unduh_loadingState');
-    }
+    $('#unduh_tableState').hide();
+    SultanUI.showLoading('#unduh_loadingState', 'Membaca isi folder...');
 
     google.script.run
       .withSuccessHandler(function (res) {
@@ -335,10 +328,13 @@
       })
       .withFailureHandler(function (err) {
         UNDUH_IS_LOADING = false;
+        SultanUI.hideLoading('#unduh_loadingState');
+        $('#unduh_tableState').show();
         if ($.fn.DataTable.isDataTable('#unduh_tabelUtama')) {
+          UNDUH_TABEL_INSTANCE.clear().draw(false);
           $('.dataTables_empty').html(`<div class="py-5 text-center text-danger font-weight-bold"><i class="fas fa-wifi fa-2x mb-3"></i><br>Gagal memuat folder:<br>${unduh_escapeHtml(err.message)}</div>`);
         } else {
-          $('#unduh_loadingText').html(`<span class="text-danger"><i class="fas fa-wifi mb-2"></i><br>Koneksi Terputus: ${unduh_escapeHtml(err.message)}</span>`);
+          $('#unduh_loadingState').html(`<div class="py-5 text-center text-danger font-weight-bold"><i class="fas fa-wifi fa-2x mb-2"></i><br>Koneksi Terputus: ${unduh_escapeHtml(err.message)}</div>`);
         }
         $('#unduh_folderNameLabel').text('ERROR');
       })
@@ -350,10 +346,13 @@
   // =================================================================
   function unduh_renderArsipTable(data) {
     if (data.error) {
+      SultanUI.hideLoading('#unduh_loadingState');
       if ($.fn.DataTable.isDataTable('#unduh_tabelUtama')) {
+        $('#unduh_tableState').show();
+        UNDUH_TABEL_INSTANCE.clear().draw(false);
         $('.dataTables_empty').html(`<div class="py-5 text-center text-danger font-weight-bold"><i class="fas fa-exclamation-triangle fa-2x mb-3"></i><br>${unduh_escapeHtml(data.error)}</div>`);
       } else {
-        $('#unduh_loadingText').html(`<span class="text-danger"><i class="fas fa-exclamation-triangle mb-2"></i><br>${unduh_escapeHtml(data.error)}</span>`);
+        $('#unduh_loadingState').html(`<div class="py-5 text-center text-danger font-weight-bold"><i class="fas fa-exclamation-triangle fa-2x mb-2"></i><br>${unduh_escapeHtml(data.error)}</div>`);
       }
       $('#unduh_folderNameLabel').text('ERROR AKSES');
       return;
@@ -459,6 +458,8 @@
 
     } else {
       // VAKSIN ANTI-GLITZ: Murni update data tanpa adjust columns berulang-ulang
+      SultanUI.hideLoading('#unduh_loadingState');
+      $('#unduh_tableState').show();
       UNDUH_TABEL_INSTANCE.clear().rows.add(dtArray).draw(false);
 
       // Timpa teks kosong jika benar-benar tidak ada data
