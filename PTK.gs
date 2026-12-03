@@ -3290,7 +3290,6 @@ function getDataKebutuhanGuruSDS() {
   if (typeof USE_CENTRAL_PTK_DB !== "undefined" && USE_CENTRAL_PTK_DB) {
     var ssMaster = getDB("SIKS_DB_MASTER");
     var sheetSekolah = ssMaster ? ssMaster.getSheetByName("tbl_sekolah") : null;
-    var sheetLapbul = ssMaster ? ssMaster.getSheetByName("tbl_lapbul_sd") : null;
     var ctx = getTblPtkSdnContext_();
     if (!ctx) return [];
 
@@ -3317,24 +3316,15 @@ function getDataKebutuhanGuruSDS() {
       }
     }
 
-    // 2. Ambil Rombel & Murid terbaru per NPSN dari tbl_lapbul_sd
-    if (sheetLapbul) {
-      var lData = sheetLapbul.getDataRange().getDisplayValues();
-      var lHead = lData[0].map(function(h) { return String(h).toLowerCase().trim(); });
-      var lIdxNpsn = lHead.indexOf("npsn");
-      var lIdxRombel = lHead.indexOf("jml_rombel");
-      var lIdxMurid = lHead.indexOf("jml_murid");
-      for (var i = 1; i < lData.length; i++) {
-        var row = lData[i];
-        var npsn = lIdxNpsn > -1 ? String(row[lIdxNpsn] || "").trim() : "";
-        if (npsn && schoolMap[npsn]) {
-          var rmb = lIdxRombel > -1 ? (parseInt(row[lIdxRombel], 10) || 0) : 0;
-          var mrd = lIdxMurid > -1 ? (parseInt(row[lIdxMurid], 10) || 0) : 0;
-          if (rmb > 0) schoolMap[npsn].rombel = rmb;
-          if (mrd > 0) schoolMap[npsn].murid = mrd;
-        }
+    // 2. Ambil Rombel & Murid terbaru per NPSN dari tbl_lapbul_sd (SIKS_DB_LAYANAN)
+    var rombelMuridMap = getRombelMuridFromLapbulSd_();
+    Object.keys(schoolMap).forEach(function(npsn) {
+      var info = rombelMuridMap[npsn] || rombelMuridMap[String(schoolMap[npsn].unit || "").toUpperCase()];
+      if (info) {
+        if (info.rombel > 0) schoolMap[npsn].rombel = info.rombel;
+        if (info.murid > 0) schoolMap[npsn].murid = info.murid;
       }
-    }
+    });
 
     // 3. Hitung PTK aktif SD Swasta dari tbl_ptk
     var c = ctx.colMap;
@@ -4342,7 +4332,6 @@ function getDataValidasiPTKSDS() {
   if (typeof USE_CENTRAL_PTK_DB !== "undefined" && USE_CENTRAL_PTK_DB) {
     var ssMaster = getDB("SIKS_DB_MASTER");
     var sheetSekolah = ssMaster ? ssMaster.getSheetByName("tbl_sekolah") : null;
-    var sheetLapbul = ssMaster ? ssMaster.getSheetByName("tbl_lapbul_sd") : null;
     var ctx = getTblPtkSdnContext_();
     if (!ctx) return [];
 
