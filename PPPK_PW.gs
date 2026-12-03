@@ -1029,9 +1029,7 @@ function pppkpw_getEMeteraiExplorer(targetFolderId, forceRefresh) {
       if (!isRoot) {
         var parents = currentFolder.getParents();
         if (parents.hasNext()) {
-          var p = parents.next();
-          parentId = p.getId();
-          parentName = p.getName();
+          parentId = parents.next().getId();
         }
       }
     }
@@ -1061,7 +1059,7 @@ function pppkpw_getEMeteraiExplorer(targetFolderId, forceRefresh) {
       for (var i = 0; i < totalChunks; i++) {
         payloadMap[cacheKey + "_" + i] = jsonStr.substring(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
       }
-      cache.putAll(payloadMap, 900);
+      cache.putAll(payloadMap, 21600);
     } catch(ce) {}
     return jsonStr;
   } catch(e) {
