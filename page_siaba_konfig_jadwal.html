@@ -274,7 +274,7 @@
             <div class="card card-sultan shadow-sm border-0">
               <div class="card-body p-0">
                 <div class="table-responsive">
-                  <table id="konfigJadwal_tabelLibur" class="table table-bordered table-hover w-100 text-nowrap mb-0 sultan-table">
+                  <table id="konfigJadwal_tabelLibur" class="table table-bordered table-hover table-mobile-card w-100 text-nowrap mb-0 sultan-table">
                     <thead class="thead-sultan-premium text-maroon text-uppercase">
                       <tr>
                         <th class="text-center" style="width: 50px;">NO</th>
@@ -325,7 +325,7 @@
                   </div>
                 </div>
                 <div class="row mb-3 align-items-end">
-                  <div class="col-md-9 form-group mb-0">
+                  <div class="col-md-9 form-group mb-2 mb-md-0">
                     <label class="form-label-sultan">KETERANGAN (MISAL: RAMADAN / KEGIATAN KHUSUS)</label>
                     <input type="text" id="khusus_keterangan" class="form-control form-control-sultan" placeholder="Contoh: Jam Kerja Bulan Ramadan">
                   </div>
@@ -337,7 +337,7 @@
                 </div>
 
                 <div class="table-responsive mt-3">
-                  <table class="table table-hover table-premium table-sultan-compact mb-0 w-100">
+                  <table class="table table-hover table-premium table-sultan-compact table-mobile-card mb-0 w-100">
                     <thead class="thead-sultan-premium text-uppercase font-weight-bold">
                       <tr>
                         <th>Tanggal Mulai</th>
@@ -435,11 +435,14 @@ function konfigKhusus_load() {
         '<td>' + item.jamDatang + '</td>' +
         '<td>' + item.toleransi + '</td>' +
         '<td>' + item.jamPulang + '</td>' +
-        '<td>' + (item.keterangan || '-') + '</td>' +
-        '<td class="text-center"><button type="button" class="sultan-btn-aksi sultan-btn-aksi-maroon" onclick="konfigKhusus_hapus(' + item.rowIndex + ')" title="Hapus"><i class="fas fa-trash-alt"></i></button></td>' +
+        '<td class="mobile-card-title">' + (item.keterangan || '-') + '</td>' +
+        '<td class="text-center mobile-card-actions"><button type="button" class="sultan-btn-aksi sultan-btn-aksi-maroon" onclick="konfigKhusus_hapus(' + item.rowIndex + ')" title="Hapus"><i class="fas fa-trash-alt"></i></button></td>' +
       '</tr>';
     });
     tbody.innerHTML = html;
+    if (window.SultanUI && typeof SultanUI.initResponsiveTables === 'function') {
+      SultanUI.initResponsiveTables('#konfigJadwal_tabKhusus');
+    }
   }).getJadwalKhusus();
 }
 
@@ -637,6 +640,17 @@ $(document).ready(function() {
     });
 });
 
+function konfigJadwal_normalizeTime(val, fallback) {
+    var str = $.trim(String(val || ''));
+    if (!str) return fallback;
+    var match = str.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (!match) return fallback;
+    var hh = match[1].length === 1 ? '0' + match[1] : match[1];
+    var mm = match[2];
+    if (parseInt(hh, 10) > 23 || parseInt(mm, 10) > 59) return fallback;
+    return hh + ':' + mm;
+}
+
 function konfigJadwal_loadJamKerja() {
     var thn = $('#konfigJadwal_inputTahun').val();
     var bln = $('#konfigJadwal_inputBulan').val();
@@ -646,13 +660,15 @@ function konfigJadwal_loadJamKerja() {
             var json = JSON.parse(res);
             if (json.status === 'success' && json.jadwal) {
                 var j = json.jadwal;
-                $('#konfigJadwal_jamDatangSeninKamis').val(j.jamDatangSeninKamis || '07:00');
-                $('#konfigJadwal_toleransiSeninKamis').val(j.toleransiTerlambatSeninKamis || j.jamDatangSeninKamis || '07:00');
-                $('#konfigJadwal_jamPulangSeninKamis').val(j.jamPulangSeninKamis || '15:30');
+                var dSK = konfigJadwal_normalizeTime(j.jamDatangSeninKamis, '07:00');
+                var dJ  = konfigJadwal_normalizeTime(j.jamDatangJumat, '07:00');
+                $('#konfigJadwal_jamDatangSeninKamis').val(dSK);
+                $('#konfigJadwal_toleransiSeninKamis').val(konfigJadwal_normalizeTime(j.toleransiTerlambatSeninKamis, dSK));
+                $('#konfigJadwal_jamPulangSeninKamis').val(konfigJadwal_normalizeTime(j.jamPulangSeninKamis, '15:30'));
 
-                $('#konfigJadwal_jamDatangJumat').val(j.jamDatangJumat || '07:00');
-                $('#konfigJadwal_toleransiJumat').val(j.toleransiTerlambatJumat || j.jamDatangJumat || '07:00');
-                $('#konfigJadwal_jamPulangJumat').val(j.jamPulangJumat || '16:00');
+                $('#konfigJadwal_jamDatangJumat').val(dJ);
+                $('#konfigJadwal_toleransiJumat').val(konfigJadwal_normalizeTime(j.toleransiTerlambatJumat, dJ));
+                $('#konfigJadwal_jamPulangJumat').val(konfigJadwal_normalizeTime(j.jamPulangJumat, '16:00'));
 
                 var liburArr = j.hariLiburRutin || ["Sabtu", "Minggu"];
                 $('#cbLiburSabtu').prop('checked', liburArr.indexOf('Sabtu') !== -1);
@@ -711,14 +727,14 @@ function konfigJadwal_loadDaftarLibur(cb) {
 
                     html += `
                       <tr>
-                        <td class="text-center align-middle" style="font-size:12px;">${idx + 1}</td>
+                        <td class="text-center align-middle col-hide-mobile" style="font-size:12px;">${idx + 1}</td>
                         <td class="text-center font-weight-bold text-maroon-adaptive align-middle" style="font-size:12.5px;">${displayTgl}</td>
                         <td class="text-center align-middle font-weight-bold" style="font-size:12px;">${displayBulanTahun}</td>
-                        <td class="text-left font-weight-bold align-middle" style="font-size:12.5px;">${r.keterangan}</td>
-                        <td class="text-center align-middle">
+                        <td class="text-left font-weight-bold align-middle mobile-card-title" style="font-size:12.5px;">${r.keterangan}</td>
+                        <td class="text-center align-middle mobile-card-badge">
                           <span class="badge badge-sultan ${jenisBadgeClass}">${r.jenis || 'Nasional'}</span>
                         </td>
-                        <td class="text-center align-middle">
+                        <td class="text-center align-middle mobile-card-actions">
                           <button type="button" class="sultan-btn-aksi sultan-btn-aksi-hapus" onclick="konfigJadwal_hapusLibur('${r.tanggal}')" title="Hapus">
                             <i class="fas fa-trash-alt"></i>
                           </button>
@@ -728,6 +744,9 @@ function konfigJadwal_loadDaftarLibur(cb) {
                   });
                 }
                 $('#konfigJadwal_tbodyLibur').html(html);
+                if (window.SultanUI && typeof SultanUI.initResponsiveTables === 'function') {
+                  SultanUI.initResponsiveTables('#konfigJadwal_tabLibur');
+                }
             } else if (json.status !== 'success') {
                 Sultan.notif.gagal(json.message || 'Gagal memuat data hari libur.');
             }
