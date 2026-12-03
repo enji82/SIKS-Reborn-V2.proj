@@ -397,13 +397,16 @@
                         </div>
 
                         <div id="rp_rekapTableState" style="display:none;">
+                            <div class="sultan-swipe-hint">
+                                <span><i class="fas fa-arrows-alt-h mr-1 text-maroon"></i> Geser tabel ke samping untuk melihat rincian &amp; Capaian</span>
+                                <i class="fas fa-chevron-right opacity-75"></i>
+                            </div>
                             <div class="table-responsive">
                                 <table id="rp_tabelRekap"
-                                    class="table table-bordered table-hover table-premium table-sultan-compact rp-rekap-table mb-0 w-100 text-nowrap">
+                                    class="table table-bordered table-hover table-premium table-sultan-compact rp-rekap-table table-matrix-responsive mb-0 w-100 text-nowrap">
                                     <thead class="thead-sultan-premium text-uppercase font-weight-bold">
                                         <tr>
                                             <th class="col-sticky-left text-left align-middle" style="min-width:230px;"><span class="sultan-th-title">NAMA SEKOLAH</span></th>
-                                            <th class="text-center align-middle bg-soft-info text-info"><span class="sultan-th-title">JML PEGAWAI<br>LAPORAN BULAN</span></th>
                                             <th class="text-center align-middle"><span class="sultan-th-title">JML PEGAWAI<br>DATA PTK</span></th>
                                             <th class="text-center align-middle bg-soft-success"><span class="sultan-th-title">SUDAH<br>PERBARUI</span></th>
                                             <th class="text-center align-middle bg-soft-danger"><span class="sultan-th-title">BELUM<br>PERBARUI</span></th>
@@ -436,14 +439,14 @@
 
                         <div id="rp_rincianTableState" style="display:none;">
                             <table id="rp_tabelRincian"
-                                class="table table-premium table-sultan-compact mb-0 w-100 text-nowrap">
+                                class="table table-premium table-sultan-compact table-mobile-card mb-0 w-100 text-nowrap">
                                 <thead class="thead-sultan-premium text-uppercase font-weight-bold">
                                     <tr>
                                         <th class="col-sticky-left text-left align-middle" style="min-width:220px;"><span class="sultan-th-title">NAMA PTK</span></th>
                                         <th class="text-left align-middle"><span class="sultan-th-title">STATUS KEPEG.</span></th>
                                         <th class="text-left align-middle"><span class="sultan-th-title">JABATAN</span></th>
                                         <th class="text-center align-middle"><span class="sultan-th-title">STATUS</span></th>
-                                        <th class="text-left align-middle" style="min-width:180px;"><span class="sultan-th-title">AKTIVITAS</span></th>
+                                        <th class="text-left align-middle col-hide-tablet" style="min-width:180px;"><span class="sultan-th-title">AKTIVITAS</span></th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
@@ -543,10 +546,16 @@
                 "<'row'<'col-sm-12'<'rp-scroll-container sultan-scroll'tr>>>" +
                 "<'row mt-2'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
             "columnDefs": [
-                { "targets": 0, "className": "col-sticky-left text-left align-middle" },
-                { "targets": [1, 2, 4], "className": "text-left align-middle" },
-                { "targets": 3, "className": "text-center align-middle" }
+                { "targets": 0, "className": "col-sticky-left text-left align-middle mobile-card-title" },
+                { "targets": [1, 2], "className": "text-left align-middle" },
+                { "targets": 3, "className": "text-center align-middle mobile-card-badge" },
+                { "targets": 4, "className": "text-left align-middle col-hide-tablet mobile-card-detail" }
             ],
+            "drawCallback": function () {
+                if (window.SultanUI && typeof SultanUI.initResponsiveTables === 'function') {
+                    SultanUI.initResponsiveTables('#rp_rincianTableState');
+                }
+            },
             "language": {
                 "url": "https://cdn.datatables.net/plug-ins/1.10.21/i18n/Indonesian.json",
                 "emptyTable": "<div class='p-4 text-center text-muted'><i class='fas fa-inbox fa-3x mb-3 opacity-50'></i><br>Belum ada data untuk ditampilkan.</div>"
@@ -772,7 +781,7 @@
             }
             return a.localeCompare(b);
         });
-        var totalAll = 0, sudahAll = 0, belumAll = 0, lapbulTotalAll = 0;
+        var totalAll = 0, sudahAll = 0, belumAll = 0;
         var html = '';
 
         units.forEach(function (u) {
@@ -782,15 +791,6 @@
             totalAll += d.total;
             sudahAll += d.sudah;
             belumAll += d.belum;
-
-            var lapbulCountVal = (RP_CACHE_LAPBUL && d.npsn) ? (RP_CACHE_LAPBUL[d.npsn] ?? '-') : '-';
-            if (typeof lapbulCountVal === 'number') {
-                lapbulTotalAll += lapbulCountVal;
-            } else if (!isNaN(parseInt(lapbulCountVal))) {
-                lapbulTotalAll += parseInt(lapbulCountVal);
-            }
-
-            var lapbulCount = (lapbulCountVal === 0 || lapbulCountVal === '0') ? '-' : lapbulCountVal;
 
             var unitSekolahCell = (typeof SultanUI !== 'undefined' && SultanUI.renderUnitSekolah)
                 ? SultanUI.renderUnitSekolah(u, d.npsn)
@@ -807,7 +807,6 @@
 
             html += '<tr>' +
                 '<td class="col-sticky-left text-left">' + unitSekolahCell + '</td>' +
-                '<td class="text-center font-weight-bold text-info">' + lapbulCount + '</td>' +
                 '<td class="text-center font-weight-bold">' + d.total + '</td>' +
                 '<td class="text-center">' + sudahHtml + '</td>' +
                 '<td class="text-center">' + belumHtml + '</td>' +
@@ -829,7 +828,6 @@
 
         html += '<tr class="rp-total-row">' +
             '<td class="col-sticky-left text-left pl-3"><i class="fas fa-sigma mr-1"></i> TOTAL KESELURUHAN</td>' +
-            '<td class="text-center text-info">' + (lapbulTotalAll || '-') + '</td>' +
             '<td class="text-center">' + (totalAll || '-') + '</td>' +
             '<td class="text-center">' + totalSudahHtml + '</td>' +
             '<td class="text-center">' + totalBelumHtml + '</td>' +
@@ -839,6 +837,9 @@
         $('#rp_tbodyRekap').html(html);
         $('#rp_rekapTableState').show();
         $('#rp_rekapCutoffPrompt').hide();
+        if (window.SultanUI && typeof SultanUI.initResponsiveTables === 'function') {
+            SultanUI.initResponsiveTables('#rp_rekapTableState');
+        }
     }
 
     function rp_renderProgressBar(pct, color) {
@@ -1020,7 +1021,7 @@
         });
 
         var units = Object.keys(byUnit).sort();
-        var headers = ['NO', 'UNIT KERJA', 'NPSN', 'JUMLAH PEGAWAI DI LAPORAN BULAN', 'JUMLAH PEGAWAI DI DATA PTK', 'SUDAH PERBARUI', 'BELUM PERBARUI', 'CAPAIAN (%)'];
+        var headers = ['NO', 'UNIT KERJA', 'NPSN', 'JUMLAH PEGAWAI DI DATA PTK', 'SUDAH PERBARUI', 'BELUM PERBARUI', 'CAPAIAN (%)'];
         var wsData = [];
 
         var pageTitle = "REKAPITULASI PEMBARUAN DATA PTK " + RP_PAGE_TYPE_LABEL;
@@ -1030,7 +1031,7 @@
         wsData.push([]);
         wsData.push(headers);
 
-        var totalAll = 0, sudahAll = 0, belumAll = 0, lapbulTotalAll = 0;
+        var totalAll = 0, sudahAll = 0, belumAll = 0;
         units.forEach(function (u, idx) {
             var d = byUnit[u];
             var pct = d.total > 0 ? Math.round((d.sudah / d.total) * 100) : 0;
@@ -1038,20 +1039,10 @@
             sudahAll += d.sudah;
             belumAll += d.belum;
 
-            var lapbulCountVal = (RP_CACHE_LAPBUL && d.npsn) ? (RP_CACHE_LAPBUL[d.npsn] ?? '-') : '-';
-            if (typeof lapbulCountVal === 'number') {
-                lapbulTotalAll += lapbulCountVal;
-            } else if (!isNaN(parseInt(lapbulCountVal))) {
-                lapbulTotalAll += parseInt(lapbulCountVal);
-            }
-
-            var lapbulCount = (lapbulCountVal === 0 || lapbulCountVal === '0') ? '-' : lapbulCountVal;
-
             wsData.push([
                 idx + 1,
                 u,
                 d.npsn || '-',
-                lapbulCount,
                 d.total,
                 d.sudah || '-',
                 d.belum || '-',
@@ -1065,7 +1056,6 @@
             'TOTAL KESELURUHAN',
             '',
             '',
-            lapbulTotalAll || '-',
             totalAll || '-',
             sudahAll || '-',
             belumAll || '-',
@@ -1085,7 +1075,6 @@
             { wch: 5 },   // NO
             { wch: 35 },  // UNIT KERJA
             { wch: 15 },  // NPSN
-            { wch: 35 },  // JUMLAH PEGAWAI DI LAPORAN BULAN
             { wch: 30 },  // JUMLAH PEGAWAI DI DATA PTK
             { wch: 18 },  // SUDAH PERBARUI
             { wch: 18 },  // BELUM PERBARUI
