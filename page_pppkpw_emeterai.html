@@ -7,6 +7,47 @@
   .pppkpwem-row-folder:hover {
     background-color: #fef7ed !important;
   }
+  #pppkpwem_tabelUtama tbody tr {
+    cursor: pointer;
+  }
+  @media (max-width: 767.98px) {
+    #pppkpwem_tabelUtama {
+      border: none !important;
+    }
+    #pppkpwem_tabelUtama thead {
+      display: none !important;
+    }
+    #pppkpwem_tabelUtama th:nth-child(1),
+    #pppkpwem_tabelUtama td:nth-child(1):not(.dataTables_empty) {
+      display: none !important;
+    }
+    #pppkpwem_tabelUtama tbody td {
+      border: none !important;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.07) !important;
+      background: transparent !important;
+      padding: 12px 6px !important;
+      vertical-align: middle !important;
+    }
+    body.dark-mode #pppkpwem_tabelUtama tbody td {
+      border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    #pppkpwem_tabelUtama tbody tr:last-child td {
+      border-bottom: none !important;
+    }
+    #pppkpwem_tabelUtama td:nth-child(2) {
+      white-space: normal !important;
+      word-break: break-word !important;
+      width: auto !important;
+    }
+    #pppkpwem_tabelUtama td:nth-child(3) {
+      width: 1% !important;
+      white-space: nowrap !important;
+    }
+    #pppkpwem_tabelUtama .pppkpwem-btn-preview {
+      padding: 6px 10px !important;
+      font-size: 11.5px !important;
+    }
+  }
 </style>
 
 <section class="content sultan-page-transition text-sm">
@@ -90,10 +131,12 @@ $(document).ready(function () {
     pppkpwem_bukaFolder(folderId, folderName, false);
   });
 
-  $(document).off('click', 'tr.pppkpwem-row-folder').on('click', 'tr.pppkpwem-row-folder', function () {
-    var folderId = $(this).data('id');
-    var folderName = $(this).data('name');
-    if (folderId) pppkpwem_bukaFolder(folderId, folderName, false);
+  $(document).off('click', '#pppkpwem_tabelUtama tbody tr').on('click', '#pppkpwem_tabelUtama tbody tr', function (e) {
+    if ($(e.target).closest('a, button').length) return;
+    var $folderBtn = $(this).find('.pppkpwem-btn-buka-folder, .pppkpwem-btn-kembali').first();
+    if ($folderBtn.length) { $folderBtn.trigger('click'); return; }
+    var $previewBtn = $(this).find('.pppkpwem-btn-preview').first();
+    if ($previewBtn.length) { $previewBtn.trigger('click'); }
   });
 
   // Action Kembali ke Folder Induk
@@ -234,8 +277,8 @@ function pppkpwem_renderExplorerTable(res) {
       '</div>';
 
     var btnBuka = 
-      '<button type="button" class="sultan-btn-pdf pppkpwem-btn-buka-folder" data-id="' + f.id + '" data-name="' + (f.name.replace(/"/g, '&quot;')) + '" title="Buka Folder">' +
-        '<i class="fas fa-folder-open text-warning mr-1"></i> BUKA' +
+      '<button type="button" class="btn btn-sm btn-link text-muted p-1 pppkpwem-btn-buka-folder" data-id="' + f.id + '" data-name="' + (f.name.replace(/"/g, '&quot;')) + '" title="Buka Folder" style="box-shadow:none;">' +
+        '<i class="fas fa-chevron-right"></i>' +
       '</button>';
 
     dtArray.push([
@@ -276,22 +319,21 @@ function pppkpwem_renderExplorerTable(res) {
     ]);
   });
 
-  if ($.fn.DataTable.isDataTable('#pppkpwem_tabelUtama')) {
-    PPPKPWEM_TABLE_INSTANCE.destroy();
+  if (!$.fn.DataTable.isDataTable('#pppkpwem_tabelUtama')) {
+    PPPKPWEM_TABLE_INSTANCE = SultanTable.init('#pppkpwem_tabelUtama', {
+      destroy: true, ordering: false, pageLength: 25, autoWidth: false,
+      dom: "<'row mb-2'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
+           "<'row'<'col-sm-12'<'table-responsive sultan-scroll'tr>>>" +
+           "<'row mt-2'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+      columnDefs: [
+        { targets: 0, width: "50px", className: "text-center align-middle" },
+        { targets: 1, className: "text-left align-middle" },
+        { targets: 2, width: "1%", className: "text-center align-middle text-nowrap" }
+      ],
+      language: { url: '//cdn.datatables.net/plug-ins/1.10.25/i18n/Indonesian.json', emptyTable: 'Folder ini kosong (belum ada berkas).' }
+    });
   }
-  PPPKPWEM_TABLE_INSTANCE = SultanTable.init('#pppkpwem_tabelUtama', {
-    destroy: true, ordering: false, pageLength: 25, autoWidth: true,
-    dom: "<'row mb-2'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
-         "<'row'<'col-sm-12'<'table-responsive sultan-scroll'tr>>>" +
-         "<'row mt-2'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-    columnDefs: [
-      { targets: 0, width: "1%", className: "text-center align-middle" },
-      { targets: 1, className: "text-left align-middle" },
-      { targets: 2, width: "1%", className: "text-center align-middle text-nowrap" }
-    ],
-    language: { url: '//cdn.datatables.net/plug-ins/1.10.25/i18n/Indonesian.json', emptyTable: 'Folder ini kosong (belum ada berkas).' }
-  });
-  PPPKPWEM_TABLE_INSTANCE.clear().rows.add(dtArray).draw(false);
+  PPPKPWEM_TABLE_INSTANCE.clear().rows.add(dtArray).search('').draw(true);
   $('#pppkpwem_loadingState').hide();
   $('#pppkpwem_tableState').show();
   setTimeout(function () {
