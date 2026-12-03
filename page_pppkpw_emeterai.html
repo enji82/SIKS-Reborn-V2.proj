@@ -69,12 +69,40 @@
               <div class="info-body">
                 <ul class="mb-0 pl-3 sultan-list-info">
                   <li>Halaman ini menampilkan <b>Dokumen Draft E-meterai PPPK Paruh Waktu</b> dari Google Drive.</li>
-                  <li>Klik pada baris <b>📁 Folder Tahun</b> atau tombol <b>BUKA</b> untuk membuka isi berkas.</li>
+                  <li>Klik pada baris <b>📁 Folder</b> untuk membuka isi berkas, atau gunakan tombol <b>Home / Back / Refresh</b> di bar navigasi.</li>
                   <li>Klik tombol <span class="badge badge-outline-danger px-2"><i class="fas fa-file-pdf mr-1"></i>LIHAT</span> untuk melihat pratinjau dokumen.</li>
                   <li>Klik tombol <span class="badge badge-sultan-primary px-2"><i class="fas fa-download mr-1"></i>UNDUH</span> untuk mengunduh berkas ke perangkat Anda.</li>
                 </ul>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- FOLDER NAVIGATION BAR (SULTAN PILL STYLE) -->
+        <div id="pppkpwem_wadahFilter" class="sultan-filter-pill-container shadow-sm mb-4">
+          <div class="d-flex align-items-center flex-wrap" style="gap: 10px; min-width: 0; flex: 1 1 auto;">
+            <button type="button" id="pppkpwem_btnHome" class="sultan-btn-refresh" title="Folder Beranda (Root)">
+              <i class="fas fa-home"></i>
+            </button>
+
+            <button type="button" id="pppkpwem_btnBack" class="sultan-btn-refresh" style="display:none;" title="Naik Ke Folder Atas">
+              <i class="fas fa-level-up-alt"></i>
+            </button>
+
+            <button type="button" id="pppkpwem_btnRefresh" class="sultan-btn-refresh" title="Refresh Isi Folder">
+              <i class="fas fa-sync-alt"></i>
+            </button>
+
+            <div class="divider-vertical d-none d-md-block mx-1"></div>
+
+            <div class="d-flex align-items-center px-2" style="min-width: 0; flex: 1 1 auto;">
+              <i class="fas fa-folder-open text-maroon mr-2 flex-shrink-0"></i>
+              <span id="pppkpwem_folderNameLabel" class="font-weight-bold text-dark small text-uppercase text-truncate">DRAFT E-METERAI</span>
+            </div>
+          </div>
+
+          <div class="ml-auto text-muted small font-weight-bold mr-2 flex-shrink-0">
+            Total Item: <span id="pppkpwem_totalItemCount" class="badge badge-soft-primary px-2 py-1" style="font-size: 0.82rem;">0</span>
           </div>
         </div>
 
@@ -115,6 +143,18 @@ var PPPKPWEM_CACHE          = {}; // Instant client-side memory cache: { [folder
 
 $(document).ready(function () {
   pppkpwem_bukaFolder("ROOT", "Draft E-meterai", true);
+
+  $(document).off('click', '#pppkpwem_btnHome').on('click', '#pppkpwem_btnHome', function () {
+    pppkpwem_bukaFolder("ROOT", "Draft E-meterai", true);
+  });
+  $(document).off('click', '#pppkpwem_btnBack').on('click', '#pppkpwem_btnBack', function () {
+    pppkpwem_navigasiKembali();
+  });
+  $(document).off('click', '#pppkpwem_btnRefresh').on('click', '#pppkpwem_btnRefresh', function () {
+    var cur = PPPKPWEM_FOLDER_STACK[PPPKPWEM_FOLDER_STACK.length - 1] || { id: "ROOT", name: "Draft E-meterai" };
+    delete PPPKPWEM_CACHE[cur.id];
+    pppkpwem_fetchData(cur.id, true);
+  });
 
   // Action Buka Folder (Klik Tombol atau Baris)
   $(document).off('click', '.pppkpwem-btn-buka-folder').on('click', '.pppkpwem-btn-buka-folder', function (e) {
@@ -199,6 +239,7 @@ function pppkpwem_navigasiKembali(parentId) {
    2. MEMUAT DATA DARI SERVER
    ======================================================================= */
 function pppkpwem_fetchData(folderId, forceRefresh) {
+  $('#pppkpwem_folderNameLabel').html('<i class="fas fa-spinner fa-spin mr-2"></i> MEMUAT...');
   $('#pppkpwem_tableState').hide();
   SultanUI.showLoading('#pppkpwem_loadingState', 'Memuat Berkas dari Google Drive...');
 
@@ -235,28 +276,18 @@ function pppkpwem_fetchData(folderId, forceRefresh) {
    ======================================================================= */
 function pppkpwem_renderExplorerTable(res) {
   var dtArray = [];
-  var isRoot = res.currentFolder ? res.currentFolder.isRoot : true;
-  var parentId = res.currentFolder ? res.currentFolder.parentId : null;
+  var isRoot = res.currentFolder ? res.currentFolder.isRoot : (PPPKPWEM_CURRENT_FOLDER === "ROOT");
   var folders = res.folders || [];
   var files = res.files || [];
+  var activeStack = PPPKPWEM_FOLDER_STACK[PPPKPWEM_FOLDER_STACK.length - 1];
+  var activeName = (res.currentFolder && res.currentFolder.name) || (activeStack ? activeStack.name : "DRAFT E-METERAI");
 
-  // 1. Baris Navigasi "Kembali" jika bukan root
-  if (!isRoot) {
-    var upRowName = 
-      '<div class="d-flex align-items-center text-success font-weight-bold pppkpwem-btn-kembali" data-id="' + (parentId || 'ROOT') + '" style="cursor:pointer;">' +
-        '<i class="fas fa-level-up-alt fa-lg mr-3 text-success" style="transform:rotate(-90deg);"></i>' +
-        '<span>.. [Kembali ke Folder Sebelumnya]</span>' +
-      '</div>';
-    var upAction = 
-      '<button type="button" class="btn btn-sm btn-success pppkpwem-btn-kembali font-weight-bold px-3 py-1 shadow-sm" data-id="' + (parentId || 'ROOT') + '" title="Kembali ke Folder Sebelumnya" style="border-radius:6px; font-size:12px;">' +
-        '<i class="fas fa-arrow-left mr-1"></i> KEMBALI' +
-      '</button>';
-
-    dtArray.push([
-      '<span class="text-muted font-weight-bold">-</span>',
-      upRowName,
-      upAction
-    ]);
+  $('#pppkpwem_folderNameLabel').text(String(activeName || "DRAFT E-METERAI").toUpperCase());
+  $('#pppkpwem_totalItemCount').text(folders.length + files.length);
+  if (isRoot) {
+    $('#pppkpwem_btnBack').hide();
+  } else {
+    $('#pppkpwem_btnBack').show();
   }
 
   // 2. Baris Folder-Folder
