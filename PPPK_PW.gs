@@ -974,14 +974,15 @@ function pppkpw_getEMeteraiExplorer(targetFolderId, forceRefresh) {
 
         var pageToken = null;
         do {
-          var listRes = Drive.Files.list({
+          var listOpts = {
             q: "'" + currentId + "' in parents and trashed = false",
             fields: "nextPageToken, files(id, name, mimeType)",
             pageSize: 1000,
-            pageToken: pageToken,
             supportsAllDrives: true,
             includeItemsFromAllDrives: true
-          });
+          };
+          if (pageToken) listOpts.pageToken = pageToken;
+          var listRes = Drive.Files.list(listOpts);
           var items = (listRes && listRes.files) ? listRes.files : [];
           for (var idx = 0; idx < items.length; idx++) {
             var it = items[idx];
