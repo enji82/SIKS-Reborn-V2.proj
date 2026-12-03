@@ -929,39 +929,50 @@ function pppkpw_getEMeteraiExplorer(targetFolderId, forceRefresh) {
     var rootId = KONFIG_PPPK_PW.FOLDER_EMETERAI_ID;
     var currentId = (targetFolderId && String(targetFolderId).trim() !== "" && targetFolderId !== "ROOT") ? targetFolderId : rootId;
     
-    var cacheKey = "EMETERAI_FOLDER_" + currentId;
+    var cacheKey = "EMETERAI_FOLDER_V2_" + currentId;
     var cache = CacheService.getScriptCache();
     if (!forceRefresh) {
-      var cached = cache.get(cacheKey);
-      if (cached) return cached;
+      var metaRaw = cache.get(cacheKey + "_META");
+      if (metaRaw) {
+        var chunkCount = parseInt(metaRaw, 10) || 0;
+        if (chunkCount > 0) {
+          var keys = [];
+          for (var k = 0; k < chunkCount; k++) keys.push(cacheKey + "_" + k);
+          var chunkMap = cache.getAll(keys);
+          var assembled = "";
+          var complete = true;
+          for (var c = 0; c < chunkCount; c++) {
+            if (!chunkMap[cacheKey + "_" + c]) { complete = false; break; }
+            assembled += chunkMap[cacheKey + "_" + c];
+          }
+          if (complete && assembled) return assembled;
+        }
+      }
     }
 
     var currentFolder = DriveApp.getFolderById(currentId);
     var isRoot = (currentId === rootId);
 
-    // Ambil subfolder di current folder
+    // Ambil subfolder di current folder (hemat RPC: hanya id & name)
     var subfolderIter = currentFolder.getFolders();
     var folders = [];
     while (subfolderIter.hasNext()) {
       var sub = subfolderIter.next();
       folders.push({
         id: sub.getId(),
-        name: sub.getName(),
-        url: sub.getUrl()
+        name: sub.getName()
       });
     }
     folders.sort(function(a, b) { return b.name.localeCompare(a.name); });
 
-    // Ambil files di current folder
+    // Ambil files di current folder (hemat RPC: hanya id & nama, URL dirakit di client)
     var fileIter = currentFolder.getFiles();
     var files = [];
     while (fileIter.hasNext()) {
       var f = fileIter.next();
       files.push({
         id: f.getId(),
-        nama: f.getName(),
-        url: f.getUrl(),
-        downloadUrl: "https://drive.google.com/uc?export=download&id=" + f.getId()
+        nama: f.getName()
       });
     }
     files.sort(function(a, b) { return a.nama.localeCompare(b.nama); });
@@ -992,7 +1003,16 @@ function pppkpw_getEMeteraiExplorer(targetFolderId, forceRefresh) {
     };
 
     var jsonStr = JSON.stringify(resultObj);
-    try { cache.put(cacheKey, jsonStr, 900); } catch(ce) {}
+    try {
+      var CHUNK_SIZE = 90000;
+      var totalChunks = Math.ceil(jsonStr.length / CHUNK_SIZE) || 1;
+      var payloadMap = {};
+      payloadMap[cacheKey + "_META"] = String(totalChunks);
+      for (var i = 0; i < totalChunks; i++) {
+        payloadMap[cacheKey + "_" + i] = jsonStr.substring(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+      }
+      cache.putAll(payloadMap, 900);
+    } catch(ce) {}
     return jsonStr;
   } catch(e) {
     return JSON.stringify({ success: false, message: e.message });
