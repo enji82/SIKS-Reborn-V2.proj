@@ -927,143 +927,67 @@ function pppkpw_getEMeteraiFiles(folderId) {
 function pppkpw_getEMeteraiExplorer(targetFolderId, forceRefresh) {
   try {
     var rootId = KONFIG_PPPK_PW.FOLDER_EMETERAI_ID;
-    var currentId = (targetFolderId && String(targetFolderId).trim() !== "" && targetFolderId !== "ROOT") ? targetFolderId : rootId;
-    
-    var cacheKey = "EMETERAI_FOLDER_V2_" + currentId;
+    var currentId = (targetFolderId && String(targetFolderId).trim() !== "" && targetFolderId !== "ROOT") ? String(targetFolderId).trim() : rootId;
+    var isRoot = (currentId === rootId);
+
+    var cacheKey = "EMETERAI_EXPLORER_V3_" + currentId;
     var cache = CacheService.getScriptCache();
     if (!forceRefresh) {
-      var metaRaw = cache.get(cacheKey + "_META");
-      if (metaRaw) {
-        var chunkCount = parseInt(metaRaw, 10) || 0;
-        if (chunkCount > 0) {
-          var keys = [];
-          for (var k = 0; k < chunkCount; k++) keys.push(cacheKey + "_" + k);
-          var chunkMap = cache.getAll(keys);
-          var assembled = "";
-          var complete = true;
-          for (var c = 0; c < chunkCount; c++) {
-            if (!chunkMap[cacheKey + "_" + c]) { complete = false; break; }
-            assembled += chunkMap[cacheKey + "_" + c];
-          }
-          if (complete && assembled) return assembled;
-        }
-      }
+      var cached = cache.get(cacheKey);
+      if (cached) return cached;
     }
 
-    var isRoot = (currentId === rootId);
-    var folders = [];
-    var files = [];
+    var currentFolder = DriveApp.getFolderById(currentId);
+    var currentName = isRoot ? "Draft E-meterai" : currentFolder.getName();
+
     var parentId = null;
-    var parentName = null;
-    var currentName = isRoot ? "Draft E-meterai" : "";
-    var usedFastApi = false;
-
-    // Fast path: Drive v3 Advanced Service (1 batch request per 1000 items)
-    if (typeof Drive !== 'undefined' && Drive.Files && Drive.Files.list) {
-      try {
-        if (!isRoot) {
-          var meta = Drive.Files.get(currentId, {
-            fields: "id, name, parents",
-            supportsAllDrives: true
-          });
-          currentName = (meta && meta.name) ? meta.name : "Folder";
-          if (meta && meta.parents && meta.parents.length > 0) {
-            parentId = meta.parents[0];
-          }
-        }
-
-        var pageToken = null;
-        do {
-          var listOpts = {
-            q: "'" + currentId + "' in parents and trashed = false",
-            fields: "nextPageToken, files(id, name, mimeType)",
-            pageSize: 1000,
-            supportsAllDrives: true,
-            includeItemsFromAllDrives: true
-          };
-          if (pageToken) listOpts.pageToken = pageToken;
-          var listRes = Drive.Files.list(listOpts);
-          var items = (listRes && listRes.files) ? listRes.files : [];
-          for (var idx = 0; idx < items.length; idx++) {
-            var it = items[idx];
-            if (it.mimeType === "application/vnd.google-apps.folder") {
-              folders.push({ id: it.id, name: it.name });
-            } else {
-              files.push({ id: it.id, nama: it.name });
-            }
-          }
-          pageToken = listRes ? listRes.nextPageToken : null;
-        } while (pageToken);
-
-        usedFastApi = true;
-      } catch (fastErr) {
-        folders = [];
-        files = [];
-        usedFastApi = false;
+    if (!isRoot) {
+      var parents = currentFolder.getParents();
+      if (parents.hasNext()) {
+        parentId = parents.next().getId();
       }
     }
 
-    // Fallback path: DriveApp
-    if (!usedFastApi) {
-      var currentFolder = DriveApp.getFolderById(currentId);
-      currentName = isRoot ? "Draft E-meterai" : currentFolder.getName();
-
-      var subfolderIter = currentFolder.getFolders();
-      while (subfolderIter.hasNext()) {
-        var sub = subfolderIter.next();
-        folders.push({
-          id: sub.getId(),
-          name: sub.getName()
-        });
-      }
-
-      var fileIter = currentFolder.getFiles();
-      while (fileIter.hasNext()) {
-        var f = fileIter.next();
-        files.push({
-          id: f.getId(),
-          nama: f.getName()
-        });
-      }
-
-      if (!isRoot) {
-        var parents = currentFolder.getParents();
-        if (parents.hasNext()) {
-          parentId = parents.next().getId();
-        }
-      }
+    var folders = [];
+    var subfolderIter = currentFolder.getFolders();
+    while (subfolderIter.hasNext()) {
+      var sub = subfolderIter.next();
+      folders.push({
+        id: sub.getId(),
+        name: sub.getName()
+      });
     }
-
     folders.sort(function(a, b) { return b.name.localeCompare(a.name); });
+
+    var files = [];
+    var fileIter = currentFolder.getFiles();
+    while (fileIter.hasNext()) {
+      var f = fileIter.next();
+      files.push({
+        id: f.getId(),
+        nama: f.getName()
+      });
+    }
     files.sort(function(a, b) { return a.nama.localeCompare(b.nama); });
 
-    var resultObj = {
+    var jsonStr = JSON.stringify({
       success: true,
       currentFolder: {
         id: currentId,
         name: currentName || "Draft E-meterai",
         isRoot: isRoot,
-        parentId: parentId,
-        parentName: parentName
+        parentId: parentId
       },
       folders: folders,
       files: files
-    };
+    });
 
-    var jsonStr = JSON.stringify(resultObj);
-    try {
-      var CHUNK_SIZE = 90000;
-      var totalChunks = Math.ceil(jsonStr.length / CHUNK_SIZE) || 1;
-      var payloadMap = {};
-      payloadMap[cacheKey + "_META"] = String(totalChunks);
-      for (var i = 0; i < totalChunks; i++) {
-        payloadMap[cacheKey + "_" + i] = jsonStr.substring(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
-      }
-      cache.putAll(payloadMap, 21600);
-    } catch(ce) {}
+    if (jsonStr.length < 95000) {
+      try { cache.put(cacheKey, jsonStr, 3600); } catch (ce) {}
+    }
     return jsonStr;
-  } catch(e) {
-    return JSON.stringify({ success: false, message: e.message });
+  } catch (e) {
+    return JSON.stringify({ success: false, message: e.message || String(e) });
   }
 }
 

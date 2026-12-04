@@ -239,15 +239,19 @@ function pppkpwem_navigasiKembali(parentId) {
    2. MEMUAT DATA DARI SERVER
    ======================================================================= */
 function pppkpwem_fetchData(folderId, forceRefresh) {
+  var reqId = (window.__pppkpwemReqId = (window.__pppkpwemReqId || 0) + 1);
+
   $('#pppkpwem_folderNameLabel').html('<i class="fas fa-spinner fa-spin mr-2"></i> MEMUAT...');
   $('#pppkpwem_tableState').hide();
   SultanUI.showLoading('#pppkpwem_loadingState', 'Memuat Berkas dari Google Drive...');
   var t0 = Date.now();
-  console.log('[PPPKPWEM] Memuat folder:', folderId);
+  console.log('[PPPKPWEM] Memuat folder:', folderId, '(req #' + reqId + ')');
 
   google.script.run
     .withSuccessHandler(function (resRaw) {
+      if (reqId !== window.__pppkpwemReqId) return;
       console.log('[PPPKPWEM] Respon diterima dalam', (Date.now() - t0) + 'ms');
+      if (!$('#pppkpwem_tabelUtama').length) return;
       try {
         var res = (typeof resRaw === 'string') ? JSON.parse(resRaw) : resRaw;
         if (!res || !res.success) {
@@ -276,7 +280,9 @@ function pppkpwem_fetchData(folderId, forceRefresh) {
       }
     })
     .withFailureHandler(function (err) {
+      if (reqId !== window.__pppkpwemReqId) return;
       console.error('[PPPKPWEM] Server failure:', err);
+      if (!$('#pppkpwem_tabelUtama').length) return;
       Sultan.notif.gagal('Gagal menghubungi server: ' + (err && err.message ? err.message : err));
       SultanUI.hideLoading('#pppkpwem_loadingState');
       $('#pppkpwem_folderNameLabel').text('ERROR');
