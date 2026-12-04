@@ -94,7 +94,8 @@
 
         <div class="card-sultan w-100 overflow-hidden">
           <div class="card-body p-3 w-100">
-            
+            <div id="keadaanptksds_userHeaderArea"></div>
+
             <div id="keadaanptksds_loadingState">
                 <!-- Spinner Otomatis via SultanUI.showLoading -->
             </div>
@@ -192,21 +193,6 @@ var KEADAANPTKSDS_USER_NPSN = "";
     KEADAANPTKSDS_TABEL_INSTANCE = null;
     $('#keadaanptksds_tableState').hide();
 
-    // Render filter bar dinamis via SultanUI
-    var syncBtn = '<div class="divider-vertical d-none d-md-block mx-2"></div>' +
-        '<button type="button" id="keadaanptksds_btnSync" class="sultan-btn-refresh" title="Segarkan Data dari Server" disabled>' +
-        '<i class="fas fa-sync-alt"></i></button>';
-
-    $('#keadaanptksds_filterBarArea').html(
-        SultanUI.renderFilterBar([
-            {
-                id: 'keadaanptksds_filterUnit',
-                placeholder: 'Memvalidasi Akses...',
-                disabled: true
-            }
-        ], syncBtn)
-    );
-
     // Verifikasi Sesi
     try {
         var user = (typeof getSesiUser === 'function') ? getSesiUser() : {};
@@ -214,6 +200,27 @@ var KEADAANPTKSDS_USER_NPSN = "";
         KEADAANPTKSDS_IS_ADMIN = ((typeof checkUserRoleIsAdmin === "function" && checkUserRoleIsAdmin()) || (user.role || "").toLowerCase().includes("admin"));
         KEADAANPTKSDS_USER_NPSN = user.npsn || user.username || ""; 
     } catch(e) { KEADAANPTKSDS_USER_NPSN = ""; KEADAANPTKSDS_IS_ADMIN = false; }
+
+    if (KEADAANPTKSDS_IS_ADMIN) {
+        $('#keadaanptksds_userHeaderArea').empty();
+        $('#keadaanptksds_filterBarArea').html(
+            SultanUI.renderFilterBar([
+                { id: 'keadaanptksds_filterUnit', placeholder: 'Memvalidasi Akses...', disabled: true }
+            ], {
+                refresh: { id: 'keadaanptksds_btnSync', title: 'Segarkan Data dari Server', disabled: true }
+            })
+        );
+        $('#keadaanptksds_filterUnit_container').addClass('sultan-filter-unit-width');
+    } else {
+        $('#keadaanptksds_filterBarArea').empty();
+        $('#keadaanptksds_userHeaderArea').html(SultanUI.renderCardSectionHeader({
+            title: 'Rekapitulasi Keadaan PTK SD Swasta',
+            icon: 'fa-chart-bar',
+            extraHtml: SultanUI.renderHeaderActions({
+                refresh: { id: 'keadaanptksds_btnSync', title: 'Segarkan Data dari Server', disabled: true }
+            })
+        }));
+    }
 
     // Event binding dengan pembersihan sebelumnya (anti-memory leak)
     $(document).off('change', '#keadaanptksds_filterUnit').on('change', '#keadaanptksds_filterUnit', keadaanptksds_terapkanFilterLokal);

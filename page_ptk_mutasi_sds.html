@@ -25,6 +25,7 @@
 <!-- TABEL RIWAYAT USULAN MUTASI SDS -->
 <div class="card-sultan">
     <div class="card-body p-3">
+        <div id="ptksds_userHeaderArea"></div>
         <!-- Loading State Standar -->
         <div id="ptksds_loadingUsulan">
             <!-- Spinner Otomatis via SultanUI.showLoading -->
@@ -236,22 +237,6 @@
     var PTKSDS_CURRENT_VERIFIKASI_ROW = null;
 
     (function () {
-        // Render filter bar secara dinamis via SultanUI
-        var filtersConfig = [
-            { id: 'ptksds_filterUnit', placeholder: 'Memvalidasi Akses...', disabled: true }
-        ];
-        var extraButtons = `
-            <div class="divider-vertical d-none d-md-block mx-2"></div>
-            <button type="button" id="ptksds_btnSync" class="sultan-btn-refresh" title="Segarkan Data Server">
-                <i class="fas fa-sync-alt"></i>
-            </button>
-            <div class="ml-auto d-none d-md-block"></div>
-            <button type="button" id="ptksds_btnMutasiGlobal" class="sultan-btn-tambah shadow-sm ml-2">
-                <i class="fas fa-exchange-alt"></i> AJUKAN MUTASI
-            </button>
-        `;
-        $('#ptksds_filterBarArea').html(SultanUI.renderFilterBar(filtersConfig, extraButtons));
-
         try {
             var user = getSesiUser() || {};
             PTKSDS_USER_AKTIF = user.nama_lengkap || user.fullname || user.nama || user.username || "User Web";
@@ -260,6 +245,27 @@
                               (user.role || "").toLowerCase().includes("verifikator");
             PTKSDS_USER_NPSN = String(user.npsn || user.username || user.unit || "").trim();
         } catch (e) { PTKSDS_IS_ADMIN = false; }
+
+        if (PTKSDS_IS_ADMIN) {
+            $('#ptksds_userHeaderArea').empty();
+            $('#ptksds_filterBarArea').html(SultanUI.renderFilterBar([
+                { id: 'ptksds_filterUnit', placeholder: 'Memvalidasi Akses...', disabled: true }
+            ], {
+                refresh: { id: 'ptksds_btnSync', title: 'Segarkan Data Server' },
+                tambah: { id: 'ptksds_btnMutasiGlobal', label: 'Ajukan Mutasi', icon: 'fa-exchange-alt' }
+            }));
+            $('#ptksds_filterUnit_container').addClass('sultan-filter-unit-width');
+        } else {
+            $('#ptksds_filterBarArea').empty();
+            $('#ptksds_userHeaderArea').html(SultanUI.renderCardSectionHeader({
+                title: 'Riwayat Usulan Mutasi PTK SD Swasta',
+                icon: 'fa-exchange-alt',
+                extraHtml: SultanUI.renderHeaderActions({
+                    tambah: { id: 'ptksds_btnMutasiGlobal', label: 'Ajukan Mutasi', icon: 'fa-exchange-alt' },
+                    refresh: { id: 'ptksds_btnSync', title: 'Segarkan Data Server' }
+                })
+            }));
+        }
 
         ptksds_initDataTablesUsulan();
         ptksds_inisialisasiHalaman();

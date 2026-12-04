@@ -761,31 +761,6 @@
 
     // Jalankan inisialisasi secara langsung untuk menjamin keaktifan di SPA saat kembali dari menu lain
     (function () {
-        // Render filter bar secara dinamis
-        var filtersConfig = [
-            { id: 'ptksdn_filterUnit', placeholder: 'Memvalidasi Akses...', disabled: true },
-            { id: 'ptksdn_filterStatus', value: 'SEMUA', text: 'Semua Status' },
-            { id: 'ptksdn_filterJabatan', value: 'SEMUA', text: 'Semua Jabatan' },
-            { id: 'ptksdn_filterPangkatGol', value: 'SEMUA', text: 'Semua Pangkat/Gol' },
-            { id: 'ptksdn_filterTugas', value: 'SEMUA', text: 'Semua Tugas' },
-            { id: 'ptksdn_filterAktif', value: 'AKTIF', text: 'Aktif' }
-        ];
-        var extraButtons = `
-            <div class="divider-vertical d-none d-md-block mx-2"></div>
-            <button type="button" id="ptksdn_btnSync" class="sultan-btn-refresh" title="Segarkan Data Server" disabled>
-                <i class="fas fa-sync-alt"></i>
-            </button>
-             <div class="ml-auto d-none d-md-block"></div>
-             <button type="button" id="ptksdn_btnTambah" class="sultan-btn-tambah" disabled>
-                 <i class="fas fa-plus"></i> TAMBAH PTK
-             </button>
-             <button type="button" id="ptksdn_btnExcel" class="sultan-btn-excel shadow-sm" title="Unduh Excel" disabled>
-                 <i class="fas fa-file-excel"></i> UNDUH
-             </button>
-        `;
-        $('#ptksdn_filterBarArea').html(SultanUI.renderFilterBar(filtersConfig, extraButtons));
-        $('#ptksdn_filterAktif').html('<option value="AKTIF" selected>Aktif</option><option value="NON_AKTIF">Tidak Aktif</option><option value="SEMUA">Semua</option>');
-
         try {
             var user = getSesiUser() || {};
             PTKSDN_USER_AKTIF = user.nama_lengkap || user.fullname || user.nama || user.username || "User Web";
@@ -795,6 +770,31 @@
             PTKSDN_USER_NPSN = String(user.npsn || user.username || user.unit || "").trim();
             $('#ptksdn_inputUserLogin').val(PTKSDN_USER_AKTIF);
         } catch (e) { PTKSDN_USER_NPSN = ""; PTKSDN_IS_ADMIN = false; }
+
+        // Render filter bar secara dinamis sesuai role
+        var filtersConfig = PTKSDN_IS_ADMIN ? [
+            { id: 'ptksdn_filterUnit', placeholder: 'Memvalidasi Akses...', disabled: true },
+            { id: 'ptksdn_filterStatus', value: 'SEMUA', text: 'Semua Status' },
+            { id: 'ptksdn_filterJabatan', value: 'SEMUA', text: 'Semua Jabatan' },
+            { id: 'ptksdn_filterPangkatGol', value: 'SEMUA', text: 'Semua Pangkat/Gol' },
+            { id: 'ptksdn_filterTugas', value: 'SEMUA', text: 'Semua Tugas' },
+            { id: 'ptksdn_filterAktif', value: 'AKTIF', text: 'Aktif' }
+        ] : [
+            { id: 'ptksdn_filterStatus', value: 'SEMUA', text: 'Semua Status' },
+            { id: 'ptksdn_filterJabatan', value: 'SEMUA', text: 'Semua Jabatan' },
+            { id: 'ptksdn_filterPangkatGol', value: 'SEMUA', text: 'Semua Pangkat/Gol' },
+            { id: 'ptksdn_filterTugas', value: 'SEMUA', text: 'Semua Tugas' },
+            { id: 'ptksdn_filterAktif', value: 'AKTIF', text: 'Aktif' }
+        ];
+        $('#ptksdn_filterBarArea').html(SultanUI.renderFilterBar(filtersConfig, {
+            refresh: { id: 'ptksdn_btnSync', title: 'Segarkan Data Server', disabled: true },
+            excel: { id: 'ptksdn_btnExcel', label: 'Unduh Excel', title: 'Unduh Excel', disabled: true },
+            tambah: { id: 'ptksdn_btnTambah', label: 'Tambah Data', disabled: true }
+        }));
+        if (PTKSDN_IS_ADMIN) {
+            $('#ptksdn_filterUnit_container').addClass('sultan-filter-unit-width');
+        }
+        $('#ptksdn_filterAktif').html('<option value="AKTIF" selected>Aktif</option><option value="NON_AKTIF">Tidak Aktif</option><option value="SEMUA">Semua</option>');
 
         ptksdn_initDataTables(true);
         ptksdn_loadReferensiDropdowns();

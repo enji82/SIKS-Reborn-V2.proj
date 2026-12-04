@@ -23,7 +23,7 @@
                                     </li>
                                     <li class="mb-1">Perbaiki data pada Daftar Nama PTK apabila ada ketidaksesuaian
                                         jumlah matriks di bawah ini.</li>
-                                    <li>Gunakan Filter <b>Jenjang</b> untuk memfokuskan rekapitulasi pada tingkat TK,
+                                    <li id="keadaanptkpaud_infoFilterAdmin" style="display:none;">Gunakan Filter <b>Jenjang</b> untuk memfokuskan rekapitulasi pada tingkat TK,
                                         KB, SPS, atau TPA.</li>
                                 </ul>
                             </div>
@@ -31,32 +31,12 @@
                     </div>
                 </div>
 
-                <!-- SECTION: FILTER (DISAMAKAN JADI GAYA PILL SULTAN) -->
-                <div class="sultan-filter-pill-container shadow-sm mb-4">
-                    <div class="sultan-filter-item">
-                        <select id="keadaanptkpaud_filterJenjang">
-                            <option value="SEMUA">- Memuat Jenjang... -</option>
-                        </select>
-                        <i class="fas fa-chevron-down"></i>
-                    </div>
-
-                    <div class="sultan-filter-item min-w-250">
-                        <select id="keadaanptkpaud_filterUnit">
-                            <option value="SEMUA">- Memuat Lembaga... -</option>
-                        </select>
-                        <i class="fas fa-chevron-down"></i>
-                    </div>
-
-                    <div class="divider-vertical d-none d-md-block mx-2"></div>
-
-                    <button type="button" id="keadaanptkpaud_btnSync" class="sultan-btn-refresh"
-                        title="Segarkan Data dari Server" disabled>
-                        <i class="fas fa-sync-alt"></i>
-                    </button>
-                </div>
+                <!-- SECTION: FILTER (DINAMIS SESUAI ROLE) -->
+                <div id="keadaanptkpaud_filterBarArea"></div>
 
                 <div class="card-sultan w-100 overflow-hidden">
                     <div class="card-body p-3 w-100">
+                        <div id="keadaanptkpaud_userHeaderArea"></div>
 
                         <div id="keadaanptkpaud_loadingState">
                             <!-- Spinner Otomatis via SultanUI.showLoading -->
@@ -220,6 +200,8 @@
             KEADAANPTKPAUD_USER_NPSN = user.npsn || user.username || "";
         } catch (e) { KEADAANPTKPAUD_IS_ADMIN = false; KEADAANPTKPAUD_USER_NPSN = ""; }
 
+        keadaanptkpaud_renderToolbar();
+
         // VAKSIN DELEGASI EVENT JQUERY (Anti Memory Leak)
         $(document).off('change', '#keadaanptkpaud_filterJenjang').on('change', '#keadaanptkpaud_filterJenjang', keadaanptkpaud_updateFilterUnit);
         $(document).off('change', '#keadaanptkpaud_filterUnit').on('change', '#keadaanptkpaud_filterUnit', keadaanptkpaud_terapkanFilterLokal);
@@ -229,13 +211,37 @@
         keadaanptkpaud_validasiAksesUser();
     });
 
+    function keadaanptkpaud_renderToolbar() {
+        if (KEADAANPTKPAUD_IS_ADMIN) {
+            $('#keadaanptkpaud_infoFilterAdmin').show();
+            $('#keadaanptkpaud_userHeaderArea').empty();
+            var filtersConfig = [
+                { id: 'keadaanptkpaud_filterJenjang', value: 'SEMUA', text: 'Semua Jenjang' },
+                { id: 'keadaanptkpaud_filterUnit', value: 'SEMUA', text: 'Semua Lembaga' }
+            ];
+            $('#keadaanptkpaud_filterBarArea').html(SultanUI.renderFilterBar(filtersConfig, {
+                refresh: { id: 'keadaanptkpaud_btnSync', title: 'Segarkan Data dari Server', disabled: true }
+            }));
+            $('#keadaanptkpaud_filterUnit_container').addClass('sultan-filter-unit-width');
+        } else {
+            $('#keadaanptkpaud_infoFilterAdmin').hide();
+            $('#keadaanptkpaud_filterBarArea').empty();
+            $('#keadaanptkpaud_userHeaderArea').html(SultanUI.renderCardSectionHeader({
+                title: 'Rekapitulasi Keadaan PTK PAUD',
+                icon: 'fa-chart-bar',
+                extraHtml: SultanUI.renderHeaderActions({
+                    refresh: { id: 'keadaanptkpaud_btnSync', title: 'Segarkan Data dari Server', disabled: true }
+                })
+            }));
+        }
+    }
+
     function keadaanptkpaud_validasiAksesUser() {
         if (KEADAANPTKPAUD_IS_ADMIN) {
             $('#keadaanptkpaud_filterUnit').empty().append('<option value="SEMUA">- Semua Lembaga -</option>').prop('disabled', false);
             keadaanptkpaud_tarikDataServer();
         } else {
             if (!KEADAANPTKPAUD_USER_NPSN) {
-                $('#keadaanptkpaud_filterUnit').empty().append('<option value="">AKSES DITOLAK (NPSN KOSONG)</option>');
                 $('#keadaanptkpaud_loadingState').find('.sultan-loading-text').html('<span class="text-danger"><i class="fas fa-ban fa-2x mb-2"></i><br>Akses ditolak: Sesi login tidak valid.</span>');
                 return;
             }
@@ -243,15 +249,12 @@
             google.script.run.withSuccessHandler(function (resUnit) {
                 var dataUnit = JSON.parse(resUnit);
                 if (dataUnit.error) {
-                    $('#keadaanptkpaud_filterUnit').empty().append('<option value="">AKSES DITOLAK</option>');
                     $('#keadaanptkpaud_loadingState').find('.sultan-loading-text').html('<span class="text-danger"><i class="fas fa-exclamation-triangle fa-2x mb-2"></i><br>' + keadaanptkpaud_escapeHtml(dataUnit.error) + '</span>');
                     return;
                 }
                 KEADAANPTKPAUD_UNIT_TERKUNCI = dataUnit.unitKerja;
-                $('#keadaanptkpaud_filterUnit').empty().append('<option value="' + keadaanptkpaud_escapeHtml(KEADAANPTKPAUD_UNIT_TERKUNCI) + '">' + keadaanptkpaud_escapeHtml(KEADAANPTKPAUD_UNIT_TERKUNCI) + '</option>').prop('disabled', true);
                 keadaanptkpaud_tarikDataServer();
             }).withFailureHandler(function (err) {
-                $('#keadaanptkpaud_filterUnit').empty().append('<option value="">ERROR SERVER</option>');
                 $('#keadaanptkpaud_loadingState').find('.sultan-loading-text').html('<span class="text-danger"><i class="fas fa-wifi fa-2x mb-2"></i><br>Koneksi Terputus: ' + keadaanptkpaud_escapeHtml(err.message) + '</span>');
             }).getUnitKerjaByNpsnPTK(KEADAANPTKPAUD_USER_NPSN);
         }
@@ -279,7 +282,9 @@
                 $(document).off('change', '#keadaanptkpaud_filterJenjang');
                 $(document).off('change', '#keadaanptkpaud_filterUnit');
 
-                keadaanptkpaud_populateFilterAwal();
+                if (KEADAANPTKPAUD_IS_ADMIN) {
+                    keadaanptkpaud_populateFilterAwal();
+                }
                 keadaanptkpaud_terapkanFilterLokal();
 
                 // Hidupkan kembali event listener setelah inisialisasi selesai
@@ -343,8 +348,8 @@
     }
 
     function keadaanptkpaud_terapkanFilterLokal() {
-        var fJenjang = $('#keadaanptkpaud_filterJenjang').val() || "SEMUA";
-        var fUnit = $('#keadaanptkpaud_filterUnit').val() || "SEMUA";
+        var fJenjang = KEADAANPTKPAUD_IS_ADMIN ? ($('#keadaanptkpaud_filterJenjang').val() || "SEMUA") : "SEMUA";
+        var fUnit = KEADAANPTKPAUD_IS_ADMIN ? ($('#keadaanptkpaud_filterUnit').val() || "SEMUA") : "SEMUA";
 
         var filteredData = KEADAANPTKPAUD_CACHE_DATA.filter(function (row) {
             var rUnit = String(row[0] || "").trim();

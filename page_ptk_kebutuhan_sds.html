@@ -33,6 +33,7 @@
 
         <div class="card-sultan w-100 overflow-hidden">
           <div class="card-body p-3 w-100">
+            <div id="kebutuhanptksds_userHeaderArea"></div>
             
             <div id="kebutuhanptksds_loadingState">
                 <!-- Spinner Otomatis via SultanUI.showLoading -->
@@ -129,23 +130,6 @@ var KEBUTUHANPTKSDS_USER_NPSN = "";
     KEBUTUHANPTKSDS_TABEL_INSTANCE = null;
     $('#kebutuhanptksds_tableState').hide();
 
-    // Render Filter Bar Dinamis via SultanUI dengan Tombol Sync & Unduh Excel
-    var extraButtons = '<div class="divider-vertical d-none d-md-block mx-1"></div>' +
-        '<button type="button" id="kebutuhanptksds_btnSync" class="sultan-btn-refresh" title="Segarkan Data dari Server" disabled>' +
-        '<i class="fas fa-sync-alt"></i></button>' +
-        '<button type="button" id="kebutuhanptksds_btnExport" class="sultan-btn-excel shadow-sm ml-auto" title="Unduh Data ke Excel">' +
-        '<i class="fas fa-file-excel"></i> UNDUH EXCEL</button>';
-
-    $('#kebutuhanptksds_filterBarArea').html(
-        SultanUI.renderFilterBar([
-            {
-                id: 'kebutuhanptksds_filterUnit',
-                placeholder: 'Memvalidasi Akses...',
-                disabled: true
-            }
-        ], extraButtons)
-    );
-
     // Verifikasi Sesi Kepatuhan Sultan
     try {
         var user = (typeof getSesiUser === 'function') ? getSesiUser() : {};
@@ -153,6 +137,29 @@ var KEBUTUHANPTKSDS_USER_NPSN = "";
         KEBUTUHANPTKSDS_IS_ADMIN = ((typeof checkUserRoleIsAdmin === "function" && checkUserRoleIsAdmin()) || (user.role || "").toLowerCase().includes("admin"));
         KEBUTUHANPTKSDS_USER_NPSN = user.npsn || user.username || ""; 
     } catch(e) { KEBUTUHANPTKSDS_USER_NPSN = ""; KEBUTUHANPTKSDS_IS_ADMIN = false; }
+
+    if (KEBUTUHANPTKSDS_IS_ADMIN) {
+        $('#kebutuhanptksds_userHeaderArea').empty();
+        $('#kebutuhanptksds_filterBarArea').html(
+            SultanUI.renderFilterBar([
+                { id: 'kebutuhanptksds_filterUnit', placeholder: 'Memvalidasi Akses...', disabled: true }
+            ], {
+                refresh: { id: 'kebutuhanptksds_btnSync', title: 'Segarkan Data dari Server', disabled: true },
+                excel: { id: 'kebutuhanptksds_btnExport', title: 'Unduh Data ke Excel' }
+            })
+        );
+        $('#kebutuhanptksds_filterUnit_container').addClass('sultan-filter-unit-width');
+    } else {
+        $('#kebutuhanptksds_filterBarArea').empty();
+        $('#kebutuhanptksds_userHeaderArea').html(SultanUI.renderCardSectionHeader({
+            title: 'Rekapitulasi Kebutuhan Guru SD Swasta',
+            icon: 'fa-chart-pie',
+            extraHtml: SultanUI.renderHeaderActions({
+                excel: { id: 'kebutuhanptksds_btnExport', title: 'Unduh Data ke Excel' },
+                refresh: { id: 'kebutuhanptksds_btnSync', title: 'Segarkan Data dari Server', disabled: true }
+            })
+        }));
+    }
 
     // Event binding dengan pembersihan sebelumnya (anti-memory leak)
     $(document).off('change', '#kebutuhanptksds_filterUnit').on('change', '#kebutuhanptksds_filterUnit', kebutuhanptksds_terapkanFilterLokal);

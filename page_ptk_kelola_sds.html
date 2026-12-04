@@ -473,26 +473,6 @@
 
     // Jalankan inisialisasi secara langsung untuk menjamin keaktifan di SPA saat kembali dari menu lain
     (function () {
-        // Render filter bar secara dinamis
-        var filtersConfig = [
-            { id: 'ptksds_filterUnit', placeholder: 'Memvalidasi Akses...', disabled: true },
-            { id: 'ptksds_filterStatus', value: 'SEMUA', text: 'Semua Status' },
-            { id: 'ptksds_filterJabatan', value: 'SEMUA', text: 'Semua Jabatan' },
-            { id: 'ptksds_filterAktif', value: 'AKTIF', text: 'Aktif' }
-        ];
-        var extraButtons = `
-            <div class="divider-vertical d-none d-md-block mx-2"></div>
-            <button type="button" id="ptksds_btnSync" class="sultan-btn-refresh" title="Segarkan Data Server" disabled>
-                <i class="fas fa-sync-alt"></i>
-            </button>
-            <div class="ml-auto d-none d-md-block"></div>
-            <button type="button" id="ptksds_btnTambah" class="sultan-btn-tambah" disabled>
-                <i class="fas fa-plus"></i> TAMBAH DATA
-            </button>
-        `;
-        $('#ptksds_filterBarArea').html(SultanUI.renderFilterBar(filtersConfig, extraButtons));
-        $('#ptksds_filterAktif').html('<option value="AKTIF" selected>Aktif</option><option value="NON_AKTIF">Tidak Aktif</option><option value="SEMUA">Semua</option>');
-
         try {
             var user = getSesiUser() || {};
             PTKSDS_USER_AKTIF = user.nama_lengkap || user.fullname || user.nama || user.username || "User Web";
@@ -500,6 +480,26 @@
             PTKSDS_USER_NPSN = user.npsn || user.username || "";
             $('#ptksds_inputUserLogin').val(PTKSDS_USER_AKTIF);
         } catch (e) { PTKSDS_USER_NPSN = ""; PTKSDS_IS_ADMIN = false; }
+
+        // Render filter bar secara dinamis sesuai role
+        var filtersConfig = PTKSDS_IS_ADMIN ? [
+            { id: 'ptksds_filterUnit', placeholder: 'Memvalidasi Akses...', disabled: true },
+            { id: 'ptksds_filterStatus', value: 'SEMUA', text: 'Semua Status' },
+            { id: 'ptksds_filterJabatan', value: 'SEMUA', text: 'Semua Jabatan' },
+            { id: 'ptksds_filterAktif', value: 'AKTIF', text: 'Aktif' }
+        ] : [
+            { id: 'ptksds_filterStatus', value: 'SEMUA', text: 'Semua Status' },
+            { id: 'ptksds_filterJabatan', value: 'SEMUA', text: 'Semua Jabatan' },
+            { id: 'ptksds_filterAktif', value: 'AKTIF', text: 'Aktif' }
+        ];
+        $('#ptksds_filterBarArea').html(SultanUI.renderFilterBar(filtersConfig, {
+            refresh: { id: 'ptksds_btnSync', title: 'Segarkan Data Server', disabled: true },
+            tambah: { id: 'ptksds_btnTambah', label: 'Tambah Data', disabled: true }
+        }));
+        if (PTKSDS_IS_ADMIN) {
+            $('#ptksds_filterUnit_container').addClass('sultan-filter-unit-width');
+        }
+        $('#ptksds_filterAktif').html('<option value="AKTIF" selected>Aktif</option><option value="NON_AKTIF">Tidak Aktif</option><option value="SEMUA">Semua</option>');
 
         ptksds_initDataTables(true);
         ptksds_validasiAksesUser();

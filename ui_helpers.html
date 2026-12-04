@@ -276,11 +276,94 @@ var SultanUI = {
     },
 
     /**
+     * Merender tombol aksi standar (Refresh, Unduh Format, Unduh Excel, Tambah/Unggah Data)
+     * @param {Object} cfg - Konfigurasi tombol { refresh, format, excel, tambah, divider, extraHtml }
+     */
+    renderActionButtons: function(cfg) {
+        if (!cfg) return '';
+        if (typeof cfg === 'string') return cfg;
+
+        var leftHtml = '';
+        var rightHtml = '';
+
+        if (cfg.refresh) {
+            var r = cfg.refresh;
+            var rDis = r.disabled ? 'disabled' : '';
+            var rTitle = r.title || 'Segarkan Data';
+            if (cfg.divider !== false) {
+                leftHtml += '<div class="divider-vertical d-none d-md-block mx-2"></div>';
+            }
+            leftHtml += `
+                <button type="button" id="${r.id}" class="sultan-btn-refresh" title="${rTitle}" ${rDis}>
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            `;
+        }
+
+        if (cfg.format) {
+            var f = cfg.format;
+            var fLabel = f.label || 'Unduh Format';
+            var fTitle = f.title || 'Unduh Format (.xlsx)';
+            var fIcon = f.icon || 'fa-file-download';
+            if (f.href) {
+                var fTarget = f.target ? `target="${f.target}" rel="noopener"` : '';
+                rightHtml += `
+                    <a href="${f.href}" id="${f.id}" class="sultan-btn-outline-excel" style="text-decoration: none;" title="${fTitle}" ${fTarget}>
+                        <i class="fas ${fIcon}"></i> <span>${fLabel}</span>
+                    </a>
+                `;
+            } else {
+                var fDis = f.disabled ? 'disabled' : '';
+                rightHtml += `
+                    <button type="button" id="${f.id}" class="sultan-btn-outline-excel" title="${fTitle}" ${fDis}>
+                        <i class="fas ${fIcon}"></i> <span>${fLabel}</span>
+                    </button>
+                `;
+            }
+        }
+
+        if (cfg.excel) {
+            var e = cfg.excel;
+            var eDis = e.disabled ? 'disabled' : '';
+            var eLabel = e.label || 'Unduh Excel';
+            var eTitle = e.title || 'Unduh Data ke Excel';
+            rightHtml += `
+                <button type="button" id="${e.id}" class="sultan-btn-excel" title="${eTitle}" ${eDis}>
+                    <i class="fas fa-file-excel"></i> <span>${eLabel}</span>
+                </button>
+            `;
+        }
+
+        if (cfg.tambah) {
+            var t = cfg.tambah;
+            var tDis = t.disabled ? 'disabled' : '';
+            var tLabel = t.label || 'Tambah Data';
+            var tTitle = t.title || tLabel;
+            var tIcon = t.icon || 'fa-plus';
+            rightHtml += `
+                <button type="button" id="${t.id}" class="sultan-btn-tambah" title="${tTitle}" ${tDis}>
+                    <i class="fas ${tIcon}"></i> <span>${tLabel}</span>
+                </button>
+            `;
+        }
+
+        if (cfg.extraHtml) {
+            rightHtml += cfg.extraHtml;
+        }
+
+        var rightGroup = rightHtml
+            ? `<div class="ml-auto d-none d-md-block"></div><div class="sultan-action-group">${rightHtml}</div>`
+            : '';
+
+        return leftHtml + rightGroup;
+    },
+
+    /**
      * Merender Filter Bar Global secara Dinamis dan Seragam
      * @param {Array} filters - Konfigurasi dropdown filter
-     * @param {string} extraButtonsHtml - HTML tombol tambahan (misal: refresh/download)
+     * @param {string|Object} extraButtons - HTML tombol tambahan atau objek konfigurasi renderActionButtons
      */
-    renderFilterBar: function(filters = [], extraButtonsHtml = '') {
+    renderFilterBar: function(filters = [], extraButtons = '') {
         var itemsHtml = '';
         filters.forEach(function(f) {
             var displayStyle = f.visible === false ? 'style="display:none;"' : '';
@@ -295,11 +378,15 @@ var SultanUI = {
                 </div>
             `;
         });
-        
+
+        var extraHtml = typeof extraButtons === 'object' && extraButtons !== null
+            ? this.renderActionButtons(extraButtons)
+            : (extraButtons || '');
+
         return `
             <div class="sultan-filter-pill-container shadow-sm mb-4 sultan-page-transition">
                 ${itemsHtml}
-                ${extraButtonsHtml}
+                ${extraHtml}
             </div>
         `;
     },
@@ -341,6 +428,43 @@ var SultanUI = {
                 ${extraHtml ? `<div>${extraHtml}</div>` : ''}
             </div>
         `;
+    },
+
+    /**
+     * Merender grup tombol ringkas untuk header card tabel (digunakan saat filter bar tidak ditampilkan)
+     * @param {Object} cfg - Konfigurasi tombol { format, excel, tambah, refresh, extraHtml }
+     */
+    renderHeaderActions: function(cfg) {
+        if (!cfg) return '';
+        var html = '';
+        if (cfg.format) {
+            var f = cfg.format;
+            var fLabel = f.label || 'Unduh Format';
+            var fTitle = f.title || 'Unduh Format (.xlsx)';
+            var fIcon = f.icon || 'fa-file-download';
+            if (f.href) {
+                var fTarget = f.target ? `target="${f.target}" rel="noopener"` : '';
+                html += `<a href="${f.href}" id="${f.id}" class="sultan-btn-outline-excel" style="text-decoration: none;" title="${fTitle}" ${fTarget}><i class="fas ${fIcon}"></i> <span>${fLabel}</span></a>`;
+            } else {
+                html += `<button type="button" id="${f.id}" class="sultan-btn-outline-excel" title="${fTitle}" ${f.disabled ? 'disabled' : ''}><i class="fas ${fIcon}"></i> <span>${fLabel}</span></button>`;
+            }
+        }
+        if (cfg.excel) {
+            var e = cfg.excel;
+            html += `<button type="button" id="${e.id}" class="sultan-btn-excel" title="${e.title || 'Unduh Data ke Excel'}" ${e.disabled ? 'disabled' : ''}><i class="fas fa-file-excel"></i> <span>${e.label || 'Unduh Excel'}</span></button>`;
+        }
+        if (cfg.tambah) {
+            var t = cfg.tambah;
+            html += `<button type="button" id="${t.id}" class="sultan-btn-tambah" title="${t.title || (t.label || 'Tambah Data')}" ${t.disabled ? 'disabled' : ''}><i class="fas ${t.icon || 'fa-plus'}"></i> <span>${t.label || 'Tambah Data'}</span></button>`;
+        }
+        if (cfg.extraHtml) {
+            html += cfg.extraHtml;
+        }
+        if (cfg.refresh) {
+            var r = cfg.refresh;
+            html += `<button type="button" id="${r.id}" class="sultan-btn-refresh" title="${r.title || 'Segarkan Data'}" ${r.disabled ? 'disabled' : ''}><i class="fas fa-sync-alt"></i></button>`;
+        }
+        return html ? `<div class="sultan-action-group">${html}</div>` : '';
     },
 
     /**

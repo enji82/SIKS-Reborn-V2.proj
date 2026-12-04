@@ -654,30 +654,33 @@
 
     // Jalankan inisialisasi secara langsung untuk menjamin keaktifan di SPA saat kembali dari menu lain
     (function () {
-        // Render filter bar secara dinamis
-        var filtersConfig = [
+        try {
+            var user = getSesiUser() || {};
+            PTKPAUD_USER_AKTIF = user.nama_lengkap || user.fullname || user.nama || user.username || "User Web";
+            PTKPAUD_IS_ADMIN = ((typeof checkUserRoleIsAdmin === "function" && checkUserRoleIsAdmin()) || (user.role || "").toLowerCase().includes("admin"));
+            PTKPAUD_USER_NPSN = String(user.npsn || user.username || user.unit || "").trim();
+            $('#ptkpaud_inputUserLogin').val(PTKPAUD_USER_AKTIF);
+        } catch (e) { PTKPAUD_USER_NPSN = ""; PTKPAUD_IS_ADMIN = false; }
+
+        // Render filter bar secara dinamis sesuai role
+        var filtersConfig = PTKPAUD_IS_ADMIN ? [
             { id: 'ptkpaud_filterJenjang', value: 'SEMUA', text: 'Semua Jenjang' },
             { id: 'ptkpaud_filterUnit', placeholder: 'Memvalidasi Akses...', disabled: true },
             { id: 'ptkpaud_filterStatus', value: 'SEMUA', text: 'Semua Status' },
             { id: 'ptkpaud_filterJabatan', value: 'SEMUA', text: 'Semua Jabatan' },
             { id: 'ptkpaud_filterAktif', value: 'AKTIF', text: 'Aktif' }
+        ] : [
+            { id: 'ptkpaud_filterStatus', value: 'SEMUA', text: 'Semua Status' },
+            { id: 'ptkpaud_filterJabatan', value: 'SEMUA', text: 'Semua Jabatan' },
+            { id: 'ptkpaud_filterAktif', value: 'AKTIF', text: 'Aktif' }
         ];
-        var extraButtons = `
-            <div class="divider-vertical d-none d-md-block mx-2"></div>
-            <button type="button" id="ptkpaud_btnSync" class="sultan-btn-refresh" title="Segarkan Data Server" disabled>
-                <i class="fas fa-sync-alt"></i>
-            </button>
-            <div class="ml-auto d-none d-md-block"></div>
-            <button type="button" id="ptkpaud_btnTambah" class="sultan-btn-tambah" disabled>
-                <i class="fas fa-plus"></i> TAMBAH DATA
-            </button>
-        `;
-        $('#ptkpaud_filterBarArea').html(SultanUI.renderFilterBar(filtersConfig, extraButtons));
-
-        try {
-            var user = getSesiUser() || {};
-            PTKPAUD_USER_AKTIF = user.nama_lengkap || user.fullname || user.nama || user.username || "User Web";
-            PTKPAUD_IS_ADMIN = ((typeof checkUserRoleIsAdmin === "function" && checkUserRoleIsAdmin()) || (user.role || "").toLowerCase().includes("admin"));
+        $('#ptkpaud_filterBarArea').html(SultanUI.renderFilterBar(filtersConfig, {
+            refresh: { id: 'ptkpaud_btnSync', title: 'Segarkan Data Server', disabled: true },
+            tambah: { id: 'ptkpaud_btnTambah', label: 'Tambah Data', disabled: true }
+        }));
+        if (PTKPAUD_IS_ADMIN) {
+            $('#ptkpaud_filterUnit_container').addClass('sultan-filter-unit-width');
+        }
             PTKPAUD_USER_NPSN = user.npsn || user.username || "";
             $('#ptkpaud_inputUserLogin').val(PTKPAUD_USER_AKTIF);
         } catch (e) { PTKPAUD_USER_NPSN = ""; PTKPAUD_IS_ADMIN = false; }
