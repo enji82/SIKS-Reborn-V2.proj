@@ -379,6 +379,22 @@ function getDaftarUser() {
 
 function getDetailUser(username) {
   try {
+    if (typeof USE_CENTRAL_USERS_DB !== "undefined" && USE_CENTRAL_USERS_DB && typeof getMasterUserByUsername === "function") {
+      var u = getMasterUserByUsername(username);
+      if (u) {
+        var pw = String(u.password_hash || "").trim();
+        return JSON.stringify({
+          username: String(u.username || "").trim(),
+          password: "",
+          passwordIsHashed: isPasswordHashed(pw),
+          nama: String(u.nama_lengkap || "").trim(),
+          role: String(u.role || "user").trim(),
+          photo: "",
+          unit: String(u.npsn || "").trim(),
+          aksesMenu: getAksesMenuUser(username)
+        });
+      }
+    }
     var sheetUser = getSheet("USER_DB", SPREADSHEET_IDS.SHEET_USER_NAME);
     var data = sheetUser.getDataRange().getValues();
     for (var i = 1; i < data.length; i++) {
@@ -471,20 +487,6 @@ function simpanUser(payload) {
       simpanAksesMenuUser(username, payload.aksesMenu);
     }
 
-    // Hapus dari tbl_users (SIKS_DB_MASTER)
-    try {
-      var tblUsers = SpreadsheetApp.openById(SPREADSHEET_IDS.SIKS_DB_MASTER).getSheetByName("tbl_users");
-      if (tblUsers) {
-        var uData = tblUsers.getDataRange().getValues();
-        for (var ui = uData.length - 1; ui >= 1; ui--) {
-          if (String(uData[ui][0]).trim() === String(username).trim()) {
-            tblUsers.deleteRow(ui + 1); break;
-          }
-        }
-      }
-    } catch (eSyncDel) {
-      Logger.log("hapusUser sync tbl_users warning: " + eSyncDel.message);
-    }
     SpreadsheetApp.flush();
     return JSON.stringify({ status: "Sukses" });
   } catch (e) {
