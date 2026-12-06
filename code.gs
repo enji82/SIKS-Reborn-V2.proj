@@ -327,23 +327,62 @@ function processLogout() {
 // 4. MANAJEMEN USER & HAK AKSES
 // ==========================================
 
+function getHakAksesSheet_() {
+  var ss = typeof getMasterSpreadsheet_ === "function"
+    ? getMasterSpreadsheet_()
+    : SpreadsheetApp.openById(SPREADSHEET_IDS.SIKS_DB_MASTER);
+  var sheet = ss.getSheetByName("tbl_hak_akses");
+  if (!sheet) {
+    sheet = ss.insertSheet("tbl_hak_akses");
+    sheet.getRange(1, 1, 1, 3).setValues([["Username", "Menu_Diizinkan", "Diperbarui"]]).setFontWeight("bold");
+    try {
+      var oldSheet = getSheet("USER_DB", "Hak_Akses");
+      if (oldSheet && oldSheet.getLastRow() >= 2) {
+        var oldData = oldSheet.getRange(2, 1, oldSheet.getLastRow() - 1, 3).getValues();
+        if (oldData.length > 0) {
+          sheet.getRange(2, 1, oldData.length, 3).setValues(oldData);
+        }
+      }
+    } catch (eMig) { Logger.log("Auto-seed tbl_hak_akses warning: " + eMig.message); }
+  }
+  return sheet;
+}
+
+function getSettingSheet_() {
+  var ss = typeof getMasterSpreadsheet_ === "function"
+    ? getMasterSpreadsheet_()
+    : SpreadsheetApp.openById(SPREADSHEET_IDS.SIKS_DB_MASTER);
+  var sheet = ss.getSheetByName("tbl_setting");
+  if (!sheet) {
+    sheet = ss.insertSheet("tbl_setting");
+    var seeded = false;
+    try {
+      var oldSheet = getSheet("USER_DB", "SETTING");
+      if (oldSheet && oldSheet.getLastRow() >= 1) {
+        var oldData = oldSheet.getDataRange().getValues();
+        if (oldData.length > 0 && oldData[0].length > 0) {
+          sheet.getRange(1, 1, oldData.length, oldData[0].length).setValues(oldData);
+          seeded = true;
+        }
+      }
+    } catch (eMig) { Logger.log("Auto-seed tbl_setting warning: " + eMig.message); }
+    if (!seeded) {
+      sheet.getRange("A1:B2").setValues([["PENGUMUMAN_TEXT", ""], ["PENGUMUMAN_AKTIF", "1"]]);
+    }
+  }
+  return sheet;
+}
+
 function initSheetHakAkses() {
   try {
-    var ss = getDB("USER_DB");
-    var sheet = ss.getSheetByName("Hak_Akses");
-    if (!sheet) {
-      sheet = ss.insertSheet("Hak_Akses");
-      sheet.getRange(1, 1, 1, 3).setValues([["Username", "Menu_Diizinkan", "Diperbarui"]]);
-      sheet.getRange(1, 1, 1, 3).setFontWeight("bold");
-    }
-    return true;
+    return !!getHakAksesSheet_();
   } catch (e) { return false; }
 }
 
 function getAksesMenuUser(username) {
   try {
-    var sheet = getSheet("USER_DB", "Hak_Akses");
-    if (!sheet) return []; // Sheet belum ada = akses kosong
+    var sheet = getHakAksesSheet_();
+    if (!sheet) return [];
     var data = sheet.getDataRange().getValues();
     for (var i = 1; i < data.length; i++) {
       if (String(data[i][0]).trim() === String(username).trim()) {
@@ -351,7 +390,7 @@ function getAksesMenuUser(username) {
         return raw ? JSON.parse(raw) : [];
       }
     }
-    return []; // User belum diatur = hanya home yang tampil
+    return [];
   } catch (e) { return []; }
 }
 
@@ -496,8 +535,7 @@ function simpanUser(payload) {
 
 function simpanAksesMenuUser(username, arrayMenu) {
   try {
-    initSheetHakAkses();
-    var sheet = getSheet("USER_DB", "Hak_Akses");
+    var sheet = getHakAksesSheet_();
     var data = sheet.getDataRange().getValues();
     var now = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd-MM-yyyy HH:mm");
     var jsonMenu = JSON.stringify(arrayMenu || []);
@@ -526,7 +564,19 @@ function hapusUser(username) {
         sheetUser.deleteRow(i + 1); break;
       }
     }
-    // Hapus dari Hak_Akses
+    // Hapus dari tbl_hak_akses (SIKS_DB_MASTER)
+    try {
+      var sheetAksesCentral = getHakAksesSheet_();
+      if (sheetAksesCentral) {
+        var dataAksesC = sheetAksesCentral.getDataRange().getValues();
+        for (var jc = dataAksesC.length - 1; jc >= 1; jc--) {
+          if (String(dataAksesC[jc][0]).trim() === String(username).trim()) {
+            sheetAksesCentral.deleteRow(jc + 1); break;
+          }
+        }
+      }
+    } catch (eHakDel) {}
+    // Hapus dari Hak_Akses (USER_DB lama jika ada)
     var sheetAkses = ss.getSheetByName("Hak_Akses");
     if (sheetAkses) {
       var dataAkses = sheetAkses.getDataRange().getValues();
@@ -727,11 +777,13 @@ function getVisitorStats() {
     var ss = getDB("USER_DB");
 
     // Hitung User Terdaftar
-    var sheetUser = ss.getSheetByName(SPREADSHEET_IDS.SHEET_USER_NAME);
+    var sheetUser = (typeof USE_CENTRAL_USERS_DB !== "undefined" && USE_CENTRAL_USERS_DB && typeof getMasterSpreadsheet_ === "function")
+      ? getMasterSpreadsheet_().getSheetByName("tbl_users")
+      : ss.getSheetByName(SPREADSHEET_IDS.SHEET_USER_NAME);
     if(sheetUser) stats.users = sheetUser.getLastRow() - 1;
     
-    // Ambil Running Text
-    var sheetSetting = ss.getSheetByName("SETTING");
+    // Ambil Running Text dari tbl_setting (SIKS_DB_MASTER)
+    var sheetSetting = getSettingSheet_();
     if (sheetSetting) stats.info = sheetSetting.getRange("B1").getValue();
 
     // Hitung Kunjungan dari LOG_ACCESS
@@ -813,13 +865,7 @@ function getVisitorStats() {
 
 function saveRunningText(textBaru, statusAktif) {
   try {
-    var ss = getDB("USER_DB");
-    var sheet = ss.getSheetByName("SETTING");
-    if (!sheet) {
-      sheet = ss.insertSheet("SETTING");
-      sheet.getRange("A1").setValue("PENGUMUMAN_TEXT");
-      sheet.getRange("A2").setValue("PENGUMUMAN_AKTIF");
-    }
+    var sheet = getSettingSheet_();
     sheet.getRange("A1").setValue("PENGUMUMAN_TEXT");
     sheet.getRange("B1").setValue(textBaru || "");
     
@@ -852,7 +898,7 @@ function getPengumumanSetting() {
     var cached = cache.get("pengumuman_setting_cache");
     if (cached != null) return JSON.parse(cached);
 
-    var sheetSetting = getSheet("USER_DB", "SETTING");
+    var sheetSetting = getSettingSheet_();
     var info = "";
     var aktif = "1"; // Default aktif
 
@@ -883,7 +929,7 @@ function getPengumumanInfo() {
     var cached = cache.get("pengumuman_text_cache");
     if (cached != null) return JSON.parse(cached);
     
-    var sheetSetting = getSheet("USER_DB", "SETTING");
+    var sheetSetting = getSettingSheet_();
     var info = "";
     var aktif = "1";
     if (sheetSetting) {

@@ -1046,11 +1046,36 @@ function prosesSimpanLengkap(dbKey, namaSheet, source, form, fileData) {
 
 function updateDataSekolahMaster(form) {
   try {
+    var targetNpsn = String(form.npsn || "").trim();
+    if (!targetNpsn) return;
+
+    // 1. Update SIKS_DB_MASTER -> tbl_sekolah
+    try {
+      if (typeof getMasterSpreadsheet_ === "function") {
+        var shMaster = getMasterSpreadsheet_().getSheetByName("tbl_sekolah");
+        if (shMaster && shMaster.getLastRow() >= 2) {
+          var mData = shMaster.getDataRange().getValues();
+          for (var m = 1; m < mData.length; m++) {
+            if (String(mData[m][0] || "").trim() === targetNpsn) {
+              if (form.alamat !== undefined) shMaster.getRange(m + 1, 5).setValue(form.alamat || "");
+              if (form.telepon !== undefined) shMaster.getRange(m + 1, 9).setValue(form.telepon || "");
+              if (form.email !== undefined) shMaster.getRange(m + 1, 10).setValue(form.email || "");
+              shMaster.getRange(m + 1, 13).setValue(new Date());
+              if (typeof invalidateMasterCache === "function") invalidateMasterCache();
+              break;
+            }
+          }
+        }
+      }
+    } catch (eM) {}
+
+    // 2. Tetap update USER_DB -> Data_Sekolah untuk kompatibilitas kolom tambahan (yayasan/SK/akreditasi)
     const sheet = getSheet(KONFIG_LAPBUL.USER_DB, "Data_Sekolah");
+    if (!sheet) return;
     const data = sheet.getDataRange().getValues();
     
     for (var i = 1; i < data.length; i++) {
-      if (String(data[i][0]).trim() === String(form.npsn).trim()) {
+      if (String(data[i][0]).trim() === targetNpsn) {
         var updateRange = sheet.getRange(i + 1, 5, 1, 12); 
         var updateValues = [[
           form.yayasan, form.no_sk_pendirian, form.tgl_pendirian, 

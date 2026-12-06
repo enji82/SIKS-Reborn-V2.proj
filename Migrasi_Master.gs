@@ -636,3 +636,185 @@ function bersihkanKolomKosongTblPtk() {
   Logger.log("bersihkanKolomKosongTblPtk selesai: " + deleted + " kolom kosong dihapus.");
   return { deletedCols: deleted };
 }
+
+/**
+ * Melengkapi kolom-kolom kosong di tbl_sekolah (npsn, status_sekolah, alamat,
+ * kecamatan, kabupaten, telepon, email, kepala_sekolah, nip_kepsek)
+ * dari USER_DB (Data_Sekolah) dan SIKS_DB_MASTER (tbl_ptk).
+ * Aman dijalankan berkali-kali.
+ */
+function lengkapiKolomTblSekolah() {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_IDS.SIKS_DB_MASTER);
+  var dstSheet = ss.getSheetByName("tbl_sekolah");
+  if (!dstSheet || dstSheet.getLastRow() < 2) return { updated: 0 };
+
+  // 1. Peta dari USER_DB -> Data_Sekolah
+  var mapByNpsn = {};
+  var mapByNama = {};
+  try {
+    var userSs = SpreadsheetApp.openById(SPREADSHEET_IDS.USER_DB);
+    var shOld = userSs.getSheetByName("Data_Sekolah");
+    if (shOld && shOld.getLastRow() >= 2) {
+      var oldData = shOld.getDataRange().getDisplayValues();
+      for (var i = 1; i < oldData.length; i++) {
+        var oNpsn = String(oldData[i][0] || "").trim();
+        var oNama = String(oldData[i][2] || "").trim().toUpperCase();
+        var info = {
+          npsn: oNpsn,
+          status: String(oldData[i][3] || "").trim(),
+          alamat: String(oldData[i][13] || "").trim(),
+          telepon: String(oldData[i][14] || "").trim(),
+          email: String(oldData[i][15] || "").trim()
+        };
+        if (oNpsn) mapByNpsn[oNpsn] = info;
+        if (oNama) mapByNama[oNama] = info;
+      }
+    }
+  } catch (eU) {
+    Logger.log("lengkapiKolomTblSekolah USER_DB warning: " + eU.message);
+  }
+
+  // 2. Peta Kepala Sekolah dari SIKS_DB_MASTER -> tbl_ptk
+  var ksByNpsn = {};
+  try {
+    var ptkSheet = ss.getSheetByName("tbl_ptk");
+    if (ptkSheet && ptkSheet.getLastRow() >= 2) {
+      var ptkData = ptkSheet.getDataRange().getDisplayValues();
+      var pHdr = ptkData[0].map(function(h) { return String(h || "").trim().toLowerCase(); });
+      var iPtkNpsn = pHdr.indexOf("npsn");
+      var iPtkNama = pHdr.indexOf("nama_lengkap") > -1 ? pHdr.indexOf("nama_lengkap") : pHdr.indexOf("nama");
+      var iPtkNip  = pHdr.indexOf("nip");
+      var iPtkJab  = pHdr.indexOf("jabatan") > -1 ? pHdr.indexOf("jabatan") : pHdr.indexOf("tugas");
+      for (var p = 1; p < ptkData.length; p++) {
+        var jab = iPtkJab > -1 ? String(ptkData[p][iPtkJab] || "").toLowerCase() : "";
+        if (jab.indexOf("kepala sekolah") > -1 || jab === "ks") {
+          var pNpsn = iPtkNpsn > -1 ? String(ptkData[p][iPtkNpsn] || "").trim() : "";
+          if (pNpsn && !ksByNpsn[pNpsn]) {
+            ksByNpsn[pNpsn] = {
+              nama: iPtkNama > -1 ? String(ptkData[p][iPtkNama] || "").trim() : "",
+              nip: iPtkNip > -1 ? String(ptkData[p][iPtkNip] || "").trim() : ""
+            };
+          }
+        }
+      }
+    }
+  } catch (eP) {
+    Logger.log("lengkapiKolomTblSekolah tbl_ptk warning: " + eP.message);
+  }
+
+  // 3. Lengkapi baris-baris tbl_sekolah
+  var dstData = dstSheet.getDataRange().getValues();
+  var now = new Date();
+  var updated = 0;
+
+  for (var r = 1; r < dstData.length; r++) {
+    var row = dstData[r];
+    var rNpsn = String(row[0] || "").trim();
+    var rNama = String(row[1] || "").trim().toUpperCase();
+    if (!rNpsn && !rNama) continue;
+
+    var src = (rNpsn && mapByNpsn[rNpsn]) || (rNama && mapByNama[rNama]) || null;
+    var changed = false;
+
+    if (src) {
+      if (!rNpsn && src.npsn) { row[0] = src.npsn; rNpsn = src.npsn; changed = true; }
+      if (!String(row[3] || "").trim() && src.status) { row[3] = src.status; changed = true; }
+      if (!String(row[4] || "").trim() && src.alamat) { row[4] = src.alamat; changed = true; }
+      if (!String(row[8] || "").trim() && src.telepon) { row[8] = src.telepon; changed = true; }
+      if (!String(row[9] || "").trim() && src.email) { row[9] = src.email; changed = true; }
+    }
+    if (!String(row[5] || "").trim()) { row[5] = "Secang"; changed = true; }
+    if (!String(row[6] || "").trim()) { row[6] = "Magelang"; changed = true; }
+
+    var ks = rNpsn ? ksByNpsn[rNpsn] : null;
+    if (ks) {
+      if (!String(row[10] || "").trim() && ks.nama) { row[10] = ks.nama; changed = true; }
+      if (!String(row[11] || "").trim() && ks.nip) { row[11] = ks.nip; changed = true; }
+    }
+
+    if (changed) {
+      row[12] = now;
+      dstSheet.getRange(r + 1, 1, 1, 13).setValues([row]);
+      updated++;
+    }
+  }
+
+  if (typeof invalidateMasterCache === "function") invalidateMasterCache();
+  Logger.log("lengkapiKolomTblSekolah selesai: " + updated + " baris diperbarui.");
+  return { updated: updated };
+}
+
+/**
+ * Menyeragamkan nama_sekolah di tbl_sekolah (dan unit di tbl_ptk) agar mengikuti
+ * kolom nama_lengkap pada tbl_users untuk akun sekolah (username = nomor NPSN).
+ */
+function seragamkanNamaSekolahDariTblUsers() {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_IDS.SIKS_DB_MASTER);
+  var userSheet = ss.getSheetByName("tbl_users");
+  var sekSheet = ss.getSheetByName("tbl_sekolah");
+  if (!userSheet || !sekSheet) throw new Error("tbl_users atau tbl_sekolah tidak ditemukan.");
+
+  var userData = userSheet.getDataRange().getValues();
+  var namaResmiByNpsn = {};
+  for (var u = 1; u < userData.length; u++) {
+    var uname = String(userData[u][0] || "").trim();
+    var uNama = String(userData[u][2] || "").trim();
+    var uNpsn = String(userData[u][4] || "").trim();
+    if (/^\d{6,10}$/.test(uname) && uNama) {
+      namaResmiByNpsn[uname] = uNama;
+    } else if (uNpsn && /^\d{6,10}$/.test(uNpsn) && uNama && !namaResmiByNpsn[uNpsn]) {
+      namaResmiByNpsn[uNpsn] = uNama;
+    }
+  }
+
+  // 1. Update tbl_sekolah
+  var sekData = sekSheet.getDataRange().getValues();
+  var now = new Date();
+  var updatedSek = 0;
+  for (var s = 1; s < sekData.length; s++) {
+    var sNpsn = String(sekData[s][0] || "").trim();
+    var sNamaLama = String(sekData[s][1] || "").trim();
+    var namaResmi = namaResmiByNpsn[sNpsn];
+    if (namaResmi && sNamaLama !== namaResmi) {
+      sekSheet.getRange(s + 1, 2).setValue(namaResmi);
+      sekSheet.getRange(s + 1, 13).setValue(now);
+      updatedSek++;
+    }
+  }
+
+  // 2. Update kolom unit/Unit Kerja di tbl_ptk agar sinkron
+  var updatedPtk = 0;
+  var ptkSheet = ss.getSheetByName("tbl_ptk");
+  if (ptkSheet && ptkSheet.getLastRow() >= 2) {
+    var ptkHdr = ptkSheet.getRange(1, 1, 1, ptkSheet.getLastColumn()).getValues()[0].map(function(h) {
+      return String(h || "").trim().toLowerCase();
+    });
+    var iNpsn = ptkHdr.indexOf("npsn");
+    var iUnit = ptkHdr.indexOf("unit kerja");
+    if (iUnit === -1) iUnit = ptkHdr.indexOf("unit");
+    if (iUnit === -1) iUnit = ptkHdr.indexOf("nama sekolah");
+
+    if (iNpsn > -1 && iUnit > -1) {
+      var ptkRows = ptkSheet.getRange(2, 1, ptkSheet.getLastRow() - 1, ptkSheet.getLastColumn()).getValues();
+      var unitColVals = [];
+      for (var p = 0; p < ptkRows.length; p++) {
+        var pNpsn = String(ptkRows[p][iNpsn] || "").trim();
+        var curUnit = String(ptkRows[p][iUnit] || "").trim();
+        var resmi = namaResmiByNpsn[pNpsn];
+        if (resmi && curUnit !== resmi) {
+          unitColVals.push([resmi]);
+          updatedPtk++;
+        } else {
+          unitColVals.push([ptkRows[p][iUnit]]);
+        }
+      }
+      if (updatedPtk > 0) {
+        ptkSheet.getRange(2, iUnit + 1, unitColVals.length, 1).setValues(unitColVals);
+      }
+    }
+  }
+
+  if (typeof invalidateMasterCache === "function") invalidateMasterCache();
+  Logger.log("seragamkanNamaSekolahDariTblUsers selesai. tbl_sekolah: " + updatedSek + ", tbl_ptk: " + updatedPtk);
+  return { updatedSekolah: updatedSek, updatedPtk: updatedPtk };
+}
