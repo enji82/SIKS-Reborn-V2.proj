@@ -329,6 +329,17 @@ function getDataRiwayatPembaruan() {
     var tz = Session.getScriptTimeZone();
     var result = [];
 
+    var namaSekolahByNpsn = {};
+    try {
+      if (typeof getMasterSekolah === "function") {
+        getMasterSekolah().forEach(function(s) {
+          var sNpsn = String(s.npsn || "").trim();
+          var sNama = String(s.nama || s.nama_sekolah || "").trim();
+          if (sNpsn && sNama) namaSekolahByNpsn[sNpsn] = sNama;
+        });
+      }
+    } catch (eSek) {}
+
     var parseDateSafe = function(val) {
       if (!val || val === "" || val === "-") return null;
       if (val instanceof Date && !isNaN(val.getTime())) return val;
@@ -359,10 +370,12 @@ function getDataRiwayatPembaruan() {
       var tsDiperbarui = dEdit ? dEdit.getTime() : 0;
       var tsEfektif = Math.max(tsInputBaru, tsDiperbarui);
 
+      var rowNpsn = c.npsn > -1 ? String(row[c.npsn] || "").trim() : "";
+      var rowUnitRaw = c.unit > -1 ? String(row[c.unit] || "").trim() : "";
       result.push({
         id             : row[c.id],
-        npsn           : c.npsn > -1 ? row[c.npsn] : "",
-        unit           : c.unit > -1 ? row[c.unit] : "",
+        npsn           : rowNpsn,
+        unit           : (rowNpsn && namaSekolahByNpsn[rowNpsn]) ? namaSekolahByNpsn[rowNpsn] : rowUnitRaw,
         nama_lengkap   : c.nama_lengkap > -1 ? row[c.nama_lengkap] : "",
         nip            : c.nip > -1 ? row[c.nip] : "",
         status_peg     : c.status_peg > -1 ? row[c.status_peg] : "",
@@ -2313,6 +2326,17 @@ function getDataRekapKeadaanSDN() {
     var data = sheet.getRange(2, 1, lastRow - 1, ctx.totalCols).getValues();
     var schoolMap = {};
 
+    var namaSekolahByNpsn = {};
+    try {
+      if (typeof getMasterSekolah === "function") {
+        getMasterSekolah().forEach(function(s) {
+          var sNpsn = String(s.npsn || "").trim();
+          var sNama = String(s.nama || s.nama_sekolah || "").trim();
+          if (sNpsn && sNama) namaSekolahByNpsn[sNpsn] = sNama;
+        });
+      }
+    } catch (eSek) {}
+
     for (var i = 0; i < data.length; i++) {
       var row = data[i];
       if (!row[c.id]) continue;
@@ -2322,7 +2346,8 @@ function getDataRekapKeadaanSDN() {
       }
 
       var npsn = c.npsn > -1 ? String(row[c.npsn] || "").trim() : "";
-      var unit = c.unit > -1 ? String(row[c.unit] || "").trim() : "";
+      var unitRaw = c.unit > -1 ? String(row[c.unit] || "").trim() : "";
+      var unit = (npsn && namaSekolahByNpsn[npsn]) ? namaSekolahByNpsn[npsn] : unitRaw;
       if (!unit && !npsn) continue;
 
       var schoolKey = npsn || unit;
