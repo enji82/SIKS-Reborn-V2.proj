@@ -478,13 +478,77 @@ function getLapbulKelolaData(filterJenjang, filterBulan, filterTahun, filterStat
 /* ======================================================================
    2. MODUL: MASTER DATA & PENYIMPANAN
    ====================================================================== */
+function migrasiDataSekolahKeMasterBaru() {
+  try {
+    if (typeof getMasterSpreadsheet_ !== "function") return "getMasterSpreadsheet_ tidak ditemukan.";
+    var shMaster = getMasterSpreadsheet_().getSheetByName("tbl_sekolah");
+    var shOld = getSheet(KONFIG_LAPBUL.USER_DB, "Data_Sekolah");
+    if (!shMaster || !shOld) return "Sheet tbl_sekolah atau Data_Sekolah tidak ditemukan.";
+
+    var extraCols = ["yayasan", "no_sk_pendirian", "tgl_pendirian", "no_sk_ijin", "tgl_ijin", "akreditasi", "skor", "no_sertifikat", "tgl_sertifikat"];
+    var mHeaders = shMaster.getRange(1, 1, 1, shMaster.getLastColumn()).getValues()[0].map(function(h) { return String(h || "").toLowerCase().trim(); });
+    for (var c = 0; c < extraCols.length; c++) {
+      if (mHeaders.indexOf(extraCols[c]) === -1) {
+        shMaster.getRange(1, mHeaders.length + 1).setValue(extraCols[c]);
+        mHeaders.push(extraCols[c]);
+      }
+    }
+
+    var oldRows = shOld.getDataRange().getDisplayValues();
+    var oldMap = {};
+    for (var i = 1; i < oldRows.length; i++) {
+      var npsn = String(oldRows[i][0] || "").trim();
+      if (npsn) oldMap[npsn] = oldRows[i];
+    }
+
+    var mData = shMaster.getDataRange().getValues();
+    var updated = 0;
+    for (var m = 1; m < mData.length; m++) {
+      var mNpsn = String(mData[m][0] || "").trim();
+      var src = oldMap[mNpsn];
+      if (!src) continue;
+      if (!mData[m][4] && src[13]) shMaster.getRange(m + 1, 5).setValue(src[13]);
+      if (!mData[m][8] && src[14]) shMaster.getRange(m + 1, 9).setValue(src[14]);
+      if (!mData[m][9] && src[15]) shMaster.getRange(m + 1, 10).setValue(src[15]);
+      for (var k = 0; k < extraCols.length; k++) {
+        var colIdx = mHeaders.indexOf(extraCols[k]);
+        if (colIdx > -1 && src[4 + k]) {
+          shMaster.getRange(m + 1, colIdx + 1).setValue(src[4 + k]);
+        }
+      }
+      updated++;
+    }
+    if (typeof invalidateMasterCache === "function") invalidateMasterCache();
+    return "Migrasi selesai: " + updated + " sekolah diperbarui ke tbl_sekolah.";
+  } catch (e) {
+    return "Error migrasi: " + e.toString();
+  }
+}
+
 function getSekolahByNPSN(npsn) {
   try {
+    var targetNpsn = String(npsn).trim();
+    if (typeof getMasterSpreadsheet_ === "function") {
+      var shMaster = getMasterSpreadsheet_().getSheetByName("tbl_sekolah");
+      if (shMaster && shMaster.getLastRow() >= 2) {
+        var mData = shMaster.getDataRange().getDisplayValues();
+        for (var m = 1; m < mData.length; m++) {
+          if (String(mData[m][0]).trim() === targetNpsn) {
+            return {
+              found: true,
+              npsn: mData[m][0],
+              jenjang: mData[m][1],
+              nama_sekolah: mData[m][2],
+              status_sekolah: mData[m][3]
+            };
+          }
+        }
+      }
+    }
     const sheet = getSheet(KONFIG_LAPBUL.USER_DB, "Data_Sekolah");
     const data = sheet.getDataRange().getDisplayValues();
-    
     for (var i = 1; i < data.length; i++) {
-      if (String(data[i][0]).trim() === String(npsn).trim()) {
+      if (String(data[i][0]).trim() === targetNpsn) {
         return {
           found: true,
           npsn: data[i][0],
@@ -499,23 +563,13 @@ function getSekolahByNPSN(npsn) {
 }
 
 /* ======================================================================
-   MEMUAT MASTER SEKOLAH (DENGAN PELINDUNG FORMAT TANGGAL)
+   MEMUAT MASTER SEKOLAH (DARI SIKS_DB_MASTER -> tbl_sekolah)
    ====================================================================== */
 function getAllSchoolsList() {
   try {
-    const sheet = getSheet(KONFIG_LAPBUL.USER_DB, "Data_Sekolah");
-    const lastRow = sheet.getLastRow();
-    
-    if (lastRow < 2) return [];
-
-    // KITA KEMBALI MENGGUNAKAN getDisplayValues() AGAR AMAN DARI ERROR TANGGAL
-    // Mengambil dari Kolom A (1) sampai Kolom P (16)
-    const data = sheet.getRange(2, 1, lastRow - 1, 16).getDisplayValues(); 
-    
-    // Pelindung Format Tanggal
     const fmtDate = function(d) {
       if (!d) return "";
-      var strD = String(d).trim(); // Paksa jadi teks agar tidak error
+      var strD = String(d).trim();
       if (strD.includes("-")) {
          var p = strD.split("-");
          if(p[2] && p[2].length === 4) return p[2]+"-"+p[1]+"-"+p[0]; 
@@ -523,24 +577,61 @@ function getAllSchoolsList() {
       return strD;
     };
 
+    if (typeof getMasterSpreadsheet_ === "function") {
+      var shMaster = getMasterSpreadsheet_().getSheetByName("tbl_sekolah");
+      if (shMaster && shMaster.getLastRow() >= 2) {
+        var mHeaders = shMaster.getRange(1, 1, 1, shMaster.getLastColumn()).getValues()[0].map(function(h) { return String(h || "").toLowerCase().trim(); });
+        var idxOf = function(col) { return mHeaders.indexOf(col); };
+        var iYay = idxOf("yayasan"), iSkP = idxOf("no_sk_pendirian"), iTglP = idxOf("tgl_pendirian");
+        var iSkI = idxOf("no_sk_ijin"), iTglI = idxOf("tgl_ijin"), iAkr = idxOf("akreditasi");
+        var iSkor = idxOf("skor"), iSert = idxOf("no_sertifikat"), iTglS = idxOf("tgl_sertifikat");
+        var mRows = shMaster.getRange(2, 1, shMaster.getLastRow() - 1, shMaster.getLastColumn()).getDisplayValues();
+        return mRows.map(function(r) {
+          return {
+            npsn: String(r[0]).trim(),
+            jenjang: r[1] || "",
+            nama: r[2] || "",
+            status: r[3] || "",
+            yayasan: iYay > -1 ? (r[iYay] || "") : "",
+            no_sk_pendirian: iSkP > -1 ? (r[iSkP] || "") : "",
+            tgl_pendirian: iTglP > -1 ? fmtDate(r[iTglP]) : "",
+            no_sk_ijin: iSkI > -1 ? (r[iSkI] || "") : "",
+            tgl_ijin: iTglI > -1 ? fmtDate(r[iTglI]) : "",
+            akreditasi: iAkr > -1 ? (r[iAkr] || "") : "",
+            skor: iSkor > -1 ? (r[iSkor] || "") : "",
+            no_sertifikat: iSert > -1 ? (r[iSert] || "") : "",
+            tgl_sertifikat: iTglS > -1 ? fmtDate(r[iTglS]) : "",
+            alamat: r[4] || "",
+            telepon: r[8] || "",
+            email: r[9] || "",
+            search_key: (String(r[0]) + " " + String(r[2])).toLowerCase()
+          };
+        });
+      }
+    }
+
+    const sheet = getSheet(KONFIG_LAPBUL.USER_DB, "Data_Sekolah");
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return [];
+    const data = sheet.getRange(2, 1, lastRow - 1, 16).getDisplayValues();
     return data.map(function(r) {
       return {
         npsn: String(r[0]).trim(),
         jenjang: r[1],
         nama: r[2],
         status: r[3],
-        yayasan: r[4],             // Kolom E
-        no_sk_pendirian: r[5],     // Kolom F
-        tgl_pendirian: fmtDate(r[6]), // Kolom G
-        no_sk_ijin: r[7],          // Kolom H
-        tgl_ijin: fmtDate(r[8]),      // Kolom I
-        akreditasi: r[9],          // Kolom J
-        skor: r[10],               // Kolom K
-        no_sertifikat: r[11],      // Kolom L
-        tgl_sertifikat: fmtDate(r[12]), // Kolom M (Tgl Sertifikat)
-        alamat: r[13],             // Kolom N (Asumsi Alamat bergeser ke N)
-        telepon: r[14],            // Kolom O
-        email: r[15],              // Kolom P
+        yayasan: r[4],
+        no_sk_pendirian: r[5],
+        tgl_pendirian: fmtDate(r[6]),
+        no_sk_ijin: r[7],
+        tgl_ijin: fmtDate(r[8]),
+        akreditasi: r[9],
+        skor: r[10],
+        no_sertifikat: r[11],
+        tgl_sertifikat: fmtDate(r[12]),
+        alamat: r[13],
+        telepon: r[14],
+        email: r[15],
         search_key: (String(r[0]) + " " + String(r[2])).toLowerCase()
       };
     });
