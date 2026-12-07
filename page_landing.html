@@ -580,9 +580,8 @@
           <table class="table table-hover sultan-table-matrix text-center mb-0" id="table_landing_statistik">
             <thead>
               <tr>
-                <th class="text-left" style="min-width: 130px; padding-left: 20px !important;">JENJANG</th>
-                <th class="text-left" style="min-width: 110px;">STATUS</th>
-                <th class="text-center" style="min-width: 110px;">SATPEN</th>
+                <th class="text-left col-sticky-left" style="min-width: 155px; padding-left: 20px !important; position: sticky; left: 0; z-index: 15;">JENJANG</th>
+                <th class="text-center" style="min-width: 90px;">SATPEN</th>
                 <th class="text-center" style="min-width: 90px;">ROMBEL</th>
                 <th class="text-center" style="min-width: 100px;">MURID</th>
                 <th class="text-center" style="min-width: 90px;">GURU</th>
@@ -592,20 +591,29 @@
             </thead>
             <tbody id="lp_table_stat_body">
               <tr>
-                <td colspan="8" class="text-center py-4 text-muted">
+                <td colspan="7" class="text-center py-4 text-muted">
                   <i class="fas fa-circle-notch fa-spin mr-2"></i> Memuat agregasi data...
                 </td>
               </tr>
             </tbody>
             <tfoot id="lp_table_stat_foot" class="d-none">
               <tr class="sultan-total-row">
-                <td colspan="2" class="text-left font-weight-bold" style="padding-left: 20px !important;">TOTAL KESELURUHAN</td>
-                <td class="text-center font-weight-bold" id="lp_tot_sekolah">0</td>
-                <td class="text-center font-weight-bold" id="lp_tot_rombel">0</td>
-                <td class="text-center font-weight-bold" id="lp_tot_murid">0</td>
-                <td class="text-center font-weight-bold" id="lp_tot_guru">0</td>
-                <td class="text-center font-weight-bold" id="lp_tot_tendik">0</td>
-                <td class="text-center font-weight-bold" style="padding-right: 20px !important;" id="lp_tot_progress">-</td>
+                <td class="text-left font-weight-bold col-sticky-left" style="padding-left: 20px !important; position: sticky; left: 0; z-index: 10;">TOTAL SD</td>
+                <td class="text-center font-weight-bold" id="lp_tot_sd_sekolah">0</td>
+                <td class="text-center font-weight-bold" id="lp_tot_sd_rombel">0</td>
+                <td class="text-center font-weight-bold" id="lp_tot_sd_murid">0</td>
+                <td class="text-center font-weight-bold" id="lp_tot_sd_guru">0</td>
+                <td class="text-center font-weight-bold" id="lp_tot_sd_tendik">0</td>
+                <td class="text-center font-weight-bold" style="padding-right: 20px !important;" id="lp_tot_sd_progress">-</td>
+              </tr>
+              <tr class="sultan-total-row">
+                <td class="text-left font-weight-bold col-sticky-left" style="padding-left: 20px !important; position: sticky; left: 0; z-index: 10;">TOTAL PAUD</td>
+                <td class="text-center font-weight-bold" id="lp_tot_paud_sekolah">0</td>
+                <td class="text-center font-weight-bold" id="lp_tot_paud_rombel">0</td>
+                <td class="text-center font-weight-bold" id="lp_tot_paud_murid">0</td>
+                <td class="text-center font-weight-bold" id="lp_tot_paud_guru">0</td>
+                <td class="text-center font-weight-bold" id="lp_tot_paud_tendik">0</td>
+                <td class="text-center font-weight-bold" style="padding-right: 20px !important;" id="lp_tot_paud_progress">-</td>
               </tr>
             </tfoot>
           </table>
@@ -680,7 +688,7 @@
 
               // 0. Update Subtitle Dinamis Sesuai Periode Laporan
               if (d.periodeLaporan) {
-                $('#lp_stat_subtitle').text('Jumlah satuan pendidikan, pendidik, tenaga kependidikan, dan murid se-Kecamatan Secang berdasarkan laporan bulan ' + d.periodeLaporan + '.');
+                $('#lp_stat_subtitle').text('Statistik berdasarkan laporan terbaru masing-masing satuan pendidikan aktif; progres menunjukkan jumlah sekolah yang sudah melaporkan sampai bulan ' + d.periodeLaporan + '.');
               }
 
               // 1. Tampilkan Total pada 3 Card
@@ -697,20 +705,18 @@
               // 2. Render Baris-Baris Tabel Agregasi
               var rows = d.tableData || [];
               var tbodyHtml = '';
-              var sumSekolah = 0, sumRombel = 0, sumMurid = 0, sumGuru = 0, sumTendik = 0;
-              var sumSudahLapor = 0;
+              var totSd = { sek: 0, rmb: 0, mrd: 0, gru: 0, tdk: 0, sud: 0 };
+              var totPaud = { sek: 0, rmb: 0, mrd: 0, gru: 0, tdk: 0, sud: 0 };
 
               rows.forEach(function (r) {
                 var jnjUpper = (r.jenjang || '').toUpperCase().trim();
+                var sttUpper = (r.status || '').toUpperCase().trim();
+                var labelGabung = (jnjUpper + ' ' + sttUpper).trim();
+
                 var badgeJenjangClass = 'dashlapbul-badge-sd';
                 if (jnjUpper.indexOf('TK') > -1) badgeJenjangClass = 'dashlapbul-badge-tk';
                 else if (jnjUpper.indexOf('KB') > -1) badgeJenjangClass = 'dashlapbul-badge-kb';
                 else if (jnjUpper.indexOf('SPS') > -1) badgeJenjangClass = 'dashlapbul-badge-sps';
-
-                var isNegeri = (r.status || '').toLowerCase().indexOf('negeri') > -1;
-                var statusBadge = isNegeri 
-                  ? '<span class="sultan-badge-status sultan-status-emerald"><i class="fas fa-circle"></i> Negeri</span>' 
-                  : '<span class="sultan-badge-status sultan-status-amber"><i class="fas fa-circle"></i> Swasta</span>';
 
                 var sek = r.sekolah || 0;
                 var rmb = r.rombel || 0;
@@ -720,12 +726,13 @@
                 var sudLapor = r.sudahLapor || 0;
                 var prg = typeof r.progress === 'number' ? r.progress : (sek > 0 ? Math.round((sudLapor / sek) * 100) : 0);
 
-                sumSekolah += sek;
-                sumRombel += rmb;
-                sumMurid += mrd;
-                sumGuru += gru;
-                sumTendik += tdk;
-                sumSudahLapor += sudLapor;
+                var bucket = (jnjUpper === 'SD') ? totSd : totPaud;
+                bucket.sek += sek;
+                bucket.rmb += rmb;
+                bucket.mrd += mrd;
+                bucket.gru += gru;
+                bucket.tdk += tdk;
+                bucket.sud += sudLapor;
 
                 // Warna progress bar dinamis
                 var barFillClass = 'sultan-progress-fill-red';
@@ -754,8 +761,7 @@
 
                 tbodyHtml += '' +
                   '<tr>' +
-                    '<td class="text-left" style="padding-left: 20px !important;"><span class="badge ' + badgeJenjangClass + ' font-weight-bold px-2 py-1" style="border-radius: 6px; font-size: 11px;">' + r.jenjang + '</span></td>' +
-                    '<td class="text-left">' + statusBadge + '</td>' +
+                    '<td class="text-left col-sticky-left" style="padding-left: 20px !important; position: sticky; left: 0; z-index: 5; background-color: var(--sultan-card-bg, #ffffff);"><span class="badge ' + badgeJenjangClass + ' font-weight-bold px-2 py-1" style="border-radius: 6px; font-size: 11px;">' + labelGabung + '</span></td>' +
                     '<td class="text-center font-weight-bold">' + formatVal(sek) + '</td>' +
                     '<td class="text-center font-weight-bold">' + formatVal(rmb) + '</td>' +
                     '<td class="text-center font-weight-bold ' + (mrd > 0 ? 'text-success' : '') + '">' + formatVal(mrd) + '</td>' +
@@ -767,38 +773,43 @@
 
               $('#lp_table_stat_body').html(tbodyHtml);
 
-              // 3. Tampilkan Footer Total
-              $('#lp_tot_sekolah').text(formatVal(sumSekolah));
-              $('#lp_tot_rombel').text(formatVal(sumRombel));
-              $('#lp_tot_murid').text(formatVal(sumMurid));
-              $('#lp_tot_guru').text(formatVal(sumGuru));
-              $('#lp_tot_tendik').text(formatVal(sumTendik));
+              // 3. Tampilkan Footer Total (Total SD & Total PAUD)
+              function renderFootTotal(prefix, tot) {
+                $('#lp_tot_' + prefix + '_sekolah').text(formatVal(tot.sek));
+                $('#lp_tot_' + prefix + '_rombel').text(formatVal(tot.rmb));
+                $('#lp_tot_' + prefix + '_murid').text(formatVal(tot.mrd));
+                $('#lp_tot_' + prefix + '_guru').text(formatVal(tot.gru));
+                $('#lp_tot_' + prefix + '_tendik').text(formatVal(tot.tdk));
 
-              var totalPrg = sumSekolah > 0 ? Math.round((sumSudahLapor / sumSekolah) * 100) : 0;
-              var totalFillClass = totalPrg >= 80 ? 'sultan-progress-fill-emerald' : (totalPrg >= 50 ? 'sultan-progress-fill-blue' : 'sultan-progress-fill-amber');
-              var totalPrgColor = totalPrg >= 80 ? '#059669' : (totalPrg >= 50 ? '#2563eb' : '#d97706');
-              var totalBarHtml = '' +
-                '<div class="d-flex flex-column justify-content-center" style="min-width: 130px;">' +
-                  '<div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 11.5px;">' +
-                    '<span class="text-muted font-weight-bold">' + sumSudahLapor + ' / ' + sumSekolah + ' Sek</span>' +
-                    '<span class="font-weight-bold" style="color: ' + totalPrgColor + ';">' + totalPrg + '%</span>' +
-                  '</div>' +
-                  '<div class="sultan-progress-track" style="height: 7px !important;">' +
-                    '<div class="' + totalFillClass + '" style="width: ' + totalPrg + '%; height: 100%; border-radius: 10px;"></div>' +
-                  '</div>' +
-                '</div>';
-              $('#lp_tot_progress').html(totalBarHtml);
+                var prg = tot.sek > 0 ? Math.round((tot.sud / tot.sek) * 100) : 0;
+                var fillCls = prg >= 80 ? 'sultan-progress-fill-emerald' : (prg >= 50 ? 'sultan-progress-fill-blue' : 'sultan-progress-fill-amber');
+                var prgClr = prg >= 80 ? '#059669' : (prg >= 50 ? '#2563eb' : '#d97706');
+                var barHtml = '' +
+                  '<div class="d-flex flex-column justify-content-center" style="min-width: 130px;">' +
+                    '<div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 11.5px;">' +
+                      '<span class="text-muted font-weight-bold">' + tot.sud + ' / ' + tot.sek + ' Sek</span>' +
+                      '<span class="font-weight-bold" style="color: ' + prgClr + ';">' + prg + '%</span>' +
+                    '</div>' +
+                    '<div class="sultan-progress-track" style="height: 7px !important;">' +
+                      '<div class="' + fillCls + '" style="width: ' + prg + '%; height: 100%; border-radius: 10px;"></div>' +
+                    '</div>' +
+                  '</div>';
+                $('#lp_tot_' + prefix + '_progress').html(barHtml);
+              }
+
+              renderFootTotal('sd', totSd);
+              renderFootTotal('paud', totPaud);
 
               $('#lp_table_stat_foot').removeClass('d-none');
             }
           } catch(e) {
             console.error("Gagal parse statistik landing:", e);
-            $('#lp_table_stat_body').html('<tr><td colspan="8" class="text-center text-muted py-3">Gagal memuat rincian statistik.</td></tr>');
+            $('#lp_table_stat_body').html('<tr><td colspan="7" class="text-center text-muted py-3">Gagal memuat rincian statistik.</td></tr>');
           }
         })
         .withFailureHandler(function(err) {
           console.error("Gagal request statistik:", err);
-          $('#lp_table_stat_body').html('<tr><td colspan="8" class="text-center text-muted py-3">Gagal menghubungi server database.</td></tr>');
+          $('#lp_table_stat_body').html('<tr><td colspan="7" class="text-center text-muted py-3">Gagal menghubungi server database.</td></tr>');
         })
         .getInfografisPublicData();
     }

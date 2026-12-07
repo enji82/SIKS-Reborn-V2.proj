@@ -794,7 +794,7 @@ function hapusKomentarEmading(payload) {
  * Apabila sekolah belum mengunggah laporan pada periode bulan lalu, datanya TIDAK dihitung (0).
  */
 function getInfografisPublicData() {
-  var cacheKey = "SIKS_LANDING_STATISTIK_V5";
+  var cacheKey = "SIKS_LANDING_STATISTIK_V7";
   try {
     var cached = CacheService.getScriptCache().get(cacheKey);
     if (cached) {
@@ -812,6 +812,7 @@ function getInfografisPublicData() {
       tableData: [
         { jenjang: "SD", status: "Negeri", sekolah: 0, rombel: 0, murid: 0, guru: 0, tendik: 0, sudahLapor: 0, progress: 0 },
         { jenjang: "SD", status: "Swasta", sekolah: 0, rombel: 0, murid: 0, guru: 0, tendik: 0, sudahLapor: 0, progress: 0 },
+        { jenjang: "TK", status: "Negeri", sekolah: 0, rombel: 0, murid: 0, guru: 0, tendik: 0, sudahLapor: 0, progress: 0 },
         { jenjang: "TK", status: "Swasta", sekolah: 0, rombel: 0, murid: 0, guru: 0, tendik: 0, sudahLapor: 0, progress: 0 },
         { jenjang: "KB", status: "Swasta", sekolah: 0, rombel: 0, murid: 0, guru: 0, tendik: 0, sudahLapor: 0, progress: 0 },
         { jenjang: "SPS", status: "Swasta", sekolah: 0, rombel: 0, murid: 0, guru: 0, tendik: 0, sudahLapor: 0, progress: 0 }
@@ -831,72 +832,102 @@ function getInfografisPublicData() {
     result.periodeLaporan = namaBulanLalu + " " + thnLalu;
 
     // 2. AMBIL BASELINE JUMLAH LEMBAGA DARI SIKS_DB_MASTER (tbl_sekolah)
-    var masterSekolahMap = {}; // key: NPSN atau nama sekolah -> { jenjang, status, indexTableData }
+    var masterSekolahMap = {}; // key: NPSN atau nama sekolah -> { jenjang, status, targetIdx }
     try {
       var listSek = getMasterSekolah();
-      var cntSDN = 0, cntSDS = 0, cntTK = 0, cntKB = 0, cntSPS = 0;
+      var cntSDN = 0, cntSDS = 0, cntTKN = 0, cntTKS = 0, cntKB = 0, cntSPS = 0;
       for (var s = 0; s < listSek.length; s++) {
         var npsnSek = String(listSek[s].npsn || "").trim();
         var jnj = String(listSek[s].jenjang || "").trim().toUpperCase();
         var namaSek = String(listSek[s].nama || listSek[s].nama_sekolah || "").trim().toUpperCase();
-        var stt = String(listSek[s].status || "").trim().toUpperCase();
+        var stt = String(listSek[s].status_sekolah || listSek[s].status || "").trim().toUpperCase();
         
         if (stt.indexOf("TUTUP") > -1 || stt.indexOf("NON") > -1) continue;
 
         var targetIdx = -1;
         if (jnj === "SD" || jnj === "SD NEGERI" || jnj === "SDN" || jnj === "SD SWASTA" || jnj === "SDS") {
-          if (jnj === "SD NEGERI" || jnj === "SDN" || stt.indexOf("NEGERI") > -1) {
+          if (jnj === "SD NEGERI" || jnj === "SDN" || stt.indexOf("NEGERI") > -1 || namaSek.indexOf("SDN") === 0) {
             cntSDN++;
             targetIdx = 0;
-            } else {
-              cntSDS++;
-              targetIdx = 1;
-            }
-          } else if (jnj === "TK") {
-            cntTK++;
+          } else {
+            cntSDS++;
+            targetIdx = 1;
+          }
+        } else if (jnj === "TK" || jnj === "TK NEGERI" || jnj === "TKN" || jnj === "TK SWASTA") {
+          if (jnj === "TK NEGERI" || jnj === "TKN" || stt.indexOf("NEGERI") > -1 || namaSek.indexOf("NEGERI") > -1 || namaSek.indexOf("TKN") === 0) {
+            cntTKN++;
             targetIdx = 2;
-          } else if (jnj === "KB") {
-            cntKB++;
+          } else {
+            cntTKS++;
             targetIdx = 3;
-          } else if (jnj === "SPS" || jnj === "TPA") {
-            cntSPS++;
+          }
+        } else if (jnj === "SPS" || jnj === "TPA" || jnj === "POS PAUD" || namaSek.indexOf("POS PAUD") > -1 || namaSek.indexOf("SPS") > -1) {
+          cntSPS++;
+          targetIdx = 5;
+        } else if (jnj === "KB" || namaSek.indexOf("KB ") === 0) {
+          cntKB++;
+          targetIdx = 4;
+        } else if (jnj === "PAUD") {
+          if (namaSek.indexOf("TK") === 0) {
+            cntTKS++;
+            targetIdx = 3;
+          } else {
+            cntKB++;
             targetIdx = 4;
           }
-
-          var schoolInfo = {
-            npsn: npsnSek,
-            nama: namaSek,
-            jenjang: jnj,
-            status: stt,
-            targetIdx: targetIdx
-          };
-
-          if (npsnSek) masterSekolahMap[npsnSek] = schoolInfo;
-          if (namaSek) masterSekolahMap[namaSek] = schoolInfo;
         }
 
-        result.tableData[0].sekolah = cntSDN;
-        result.tableData[1].sekolah = cntSDS;
-        result.tableData[2].sekolah = cntTK;
-        result.tableData[3].sekolah = cntKB;
-        result.tableData[4].sekolah = cntSPS;
+        var schoolInfo = {
+          npsn: npsnSek,
+          nama: namaSek,
+          jenjang: jnj,
+          status: stt,
+          targetIdx: targetIdx
+        };
+
+        if (npsnSek) masterSekolahMap[npsnSek] = schoolInfo;
+        if (namaSek) masterSekolahMap[namaSek] = schoolInfo;
+      }
+
+      result.tableData[0].sekolah = cntSDN;
+      result.tableData[1].sekolah = cntSDS;
+      result.tableData[2].sekolah = cntTKN;
+      result.tableData[3].sekolah = cntTKS;
+      result.tableData[4].sekolah = cntKB;
+      result.tableData[5].sekolah = cntSPS;
     } catch (eSek) {
       Logger.log("Err Baseline Sekolah: " + eSek.message);
       result.tableData[0].sekolah = 22;
       result.tableData[1].sekolah = 5;
-      result.tableData[2].sekolah = 20;
-      result.tableData[3].sekolah = 13;
-      result.tableData[4].sekolah = 6;
+      result.tableData[2].sekolah = 1;
+      result.tableData[3].sekolah = 19;
+      result.tableData[4].sekolah = 13;
+      result.tableData[5].sekolah = 6;
     }
 
-    // 3. TARIK DAN AKUMULASIKAN DATA LAPORAN BULAN LALU DARI DATABASE
-    // Hanya sekolah yang sudah mengunggah laporan periode bulan lalu yang dihitung.
-    // Jika belum lapor, datanya otomatis 0.
-    var processedSchools = {}; // Mencegah duplikasi hitungan jika ada re-submit di bulan yang sama
+    // 3. METODE CARRY-FORWARD (ANGKA TERBARU PER SEKOLAH AKTIF) + STRICT PROGRESS BULAN LALU
+    var parseBulanNum = function (val) {
+      if (!val) return 0;
+      if (typeof val === "number") return val;
+      var s = String(val).trim().toLowerCase();
+      if (/^\d+$/.test(s)) return parseInt(s, 10);
+      for (var bi = 0; bi < listBulanIndo.length; bi++) {
+        if (s.indexOf(listBulanIndo[bi].toLowerCase().substring(0, 3)) > -1) return bi + 1;
+      }
+      if (s.indexOf("peb") > -1) return 2;
+      if (s.indexOf("may") > -1) return 5;
+      if (s.indexOf("aug") > -1) return 8;
+      if (s.indexOf("oct") > -1) return 10;
+      if (s.indexOf("dec") > -1) return 12;
+      return 0;
+    };
+
+    var latestBySchool = {}; // uniqueKey -> { score, targetIdx, item }
+    var laporBulanLalu = {}; // uniqueKey -> targetIdx
 
     try {
       if (typeof getLapbulKelolaData === "function") {
-        var rawLapbul = getLapbulKelolaData("", namaBulanLalu.toLowerCase(), String(thnLalu), "", "");
+        var rawLapbul = getLapbulKelolaData("", "", "", "", "");
         if (rawLapbul && Array.isArray(rawLapbul)) {
           rawLapbul.forEach(function (item) {
             var npsnKey = String(item.npsn || "").trim();
@@ -906,56 +937,53 @@ function getInfografisPublicData() {
             // Abaikan jika statusnya Dihapus atau kosong
             if (sttData.indexOf("hapus") > -1 || sttData === "-" || sttData === "") return;
 
-            var uniqueKey = (npsnKey || namaKey);
-            if (!uniqueKey || processedSchools[uniqueKey]) return;
-            processedSchools[uniqueKey] = true;
-
-            // Cari mapping jenjang dan status dari Master Sekolah
+            // Hanya hitung sekolah aktif yang terdaftar di tbl_sekolah
             var info = masterSekolahMap[npsnKey] || masterSekolahMap[namaKey];
-            var targetIdx = -1;
+            if (!info || info.targetIdx < 0 || info.targetIdx >= 6) return;
 
-            if (info && info.targetIdx > -1) {
-              targetIdx = info.targetIdx;
-            } else {
-              // Fallback deteksi jika tidak ada di mapping master
-              var jnj = String(item.jenjang || "").toUpperCase().trim();
-              var sttSek = String(item.statusSekolah || "").toUpperCase().trim();
-              if (jnj === "SD") {
-                targetIdx = (sttSek.indexOf("NEGERI") > -1) ? 0 : 1;
-              } else if (jnj === "TK") {
-                targetIdx = 2;
-              } else if (jnj === "KB") {
-                targetIdx = 3;
-              } else if (jnj === "SPS" || jnj === "TPA") {
-                targetIdx = 4;
-              }
+            var uniqueKey = info.npsn || info.nama || (npsnKey || namaKey);
+            if (!uniqueKey) return;
+
+            var thnNum = parseInt(String(item.tahun || "").replace(/[^0-9]/g, ""), 10) || 0;
+            var blnNum = parseBulanNum(item.bulan);
+            if (thnNum === 0 || blnNum === 0) return;
+
+            // Progress ketat: hanya jika periode cocok dengan bulan lalu
+            if (thnNum === thnLalu && blnNum === (blnLaluIdx + 1)) {
+              laporBulanLalu[uniqueKey] = info.targetIdx;
             }
 
-            if (targetIdx >= 0 && targetIdx < 5) {
-              var targetRow = result.tableData[targetIdx];
-
-              var valRombel = parseInt(item.rombel) || 0;
-              var valMurid = parseInt(item.murid) || 0;
-              var valKS = parseInt(item.ks) || 0;
-              var valGuru = parseInt(item.guru) || 0;
-              var valTendik = parseInt(item.tendik) || 0;
-
-              // Tambahkan ke akumulasi
-              targetRow.rombel += valRombel;
-              targetRow.murid += valMurid;
-              targetRow.guru += (valKS + valGuru); // Kepala sekolah dihitung dalam jumlah guru
-              targetRow.tendik += valTendik;
-              targetRow.sudahLapor += 1;
+            // Carry-forward: ambil laporan terbaru per sekolah
+            var score = thnNum * 100 + blnNum;
+            if (!latestBySchool[uniqueKey] || score >= latestBySchool[uniqueKey].score) {
+              latestBySchool[uniqueKey] = { score: score, targetIdx: info.targetIdx, item: item };
             }
           });
         }
       }
     } catch (eLapbul) {
-      Logger.log("Err Kalkulasi Lapbul Bulan Lalu: " + eLapbul.message);
+      Logger.log("Err Kalkulasi Lapbul Carry-Forward: " + eLapbul.message);
     }
 
+    Object.keys(latestBySchool).forEach(function (k) {
+      var entry = latestBySchool[k];
+      var targetRow = result.tableData[entry.targetIdx];
+      var it = entry.item;
+      targetRow.rombel += (parseInt(it.rombel, 10) || 0);
+      targetRow.murid += (parseInt(it.murid, 10) || 0);
+      targetRow.guru += ((parseInt(it.ks, 10) || 0) + (parseInt(it.guru, 10) || 0));
+      targetRow.tendik += (parseInt(it.tendik, 10) || 0);
+    });
+
+    Object.keys(laporBulanLalu).forEach(function (k) {
+      var tIdx = laporBulanLalu[k];
+      if (result.tableData[tIdx]) {
+        result.tableData[tIdx].sudahLapor += 1;
+      }
+    });
+
     // 4. HITUNG PERSENTASE PROGRESS PENGIRIMAN
-    for (var idxRow = 0; idxRow < 5; idxRow++) {
+    for (var idxRow = 0; idxRow < result.tableData.length; idxRow++) {
       var row = result.tableData[idxRow];
       var totSek = row.sekolah || 0;
       var sudLapor = row.sudahLapor || 0;
