@@ -6255,11 +6255,16 @@ function searchPTKGlobalLapbul(keyword, jenjang) {
         var statusAktif = c.status_aktif > -1 ? String(r[c.status_aktif] || "AKTIF").trim().toUpperCase() : "AKTIF";
         if (statusAktif === "NON_AKTIF") continue;
         var rowJenjang = c.jenjang > -1 ? String(r[c.jenjang] || "").trim() : "";
-        if (rowJenjang !== "SD Negeri" && rowJenjang !== "SD Swasta") continue;
+        var isPaudRow = rowJenjang.toUpperCase().includes("PAUD") || rowJenjang.toUpperCase().includes("TK") || rowJenjang.toUpperCase().includes("KB") || rowJenjang.toUpperCase().includes("TPA") || rowJenjang.toUpperCase().includes("SPS");
+        if (jenjang === 'PAUD') {
+          if (!isPaudRow) continue;
+        } else {
+          if (rowJenjang !== "SD Negeri" && rowJenjang !== "SD Swasta") continue;
+        }
 
         var isSdn = (rowJenjang === "SD Negeri");
         var nama = c.nama_lengkap > -1 ? String(r[c.nama_lengkap] || "") : "";
-        var nipNiy = isSdn ? (c.nip > -1 ? String(r[c.nip] || "") : "") : (idxNiy > -1 ? String(r[idxNiy] || "") : "");
+        var nipNiy = isSdn ? (c.nip > -1 ? fmtStr(r[c.nip]) : "") : (idxNiy > -1 ? fmtStr(r[idxNiy]) : (c.nip > -1 ? fmtStr(r[c.nip]) : ""));
         var nuptk = c.nuptk > -1 ? String(r[c.nuptk] || "") : "";
         if (nama.toLowerCase().indexOf(key) !== -1 || nipNiy.toLowerCase().indexOf(key) !== -1 || nuptk.toLowerCase().indexOf(key) !== -1) {
           var jabTugas = isSdn ? (c.tugas > -1 ? String(r[c.tugas] || "") : "") : (c.jabatan > -1 ? String(r[c.jabatan] || "") : "");
@@ -6289,6 +6294,17 @@ function searchPTKGlobalLapbul(keyword, jenjang) {
             is_induk     : false,
             jabatan_lapbul : '',
             mengajar     : mengajarVal,
+            masa_kerja_tahun: extraIdx.masa_kerja_tahun > -1 ? String(r[extraIdx.masa_kerja_tahun] || "") : "",
+            masa_kerja_bulan: extraIdx.masa_kerja_bulan > -1 ? String(r[extraIdx.masa_kerja_bulan] || "") : "",
+            tahun_diklat_dasar: extraIdx.tahun_diklat_dasar > -1 ? String(r[extraIdx.tahun_diklat_dasar] || "") : "",
+            tahun_diklat_lanjut: extraIdx.tahun_diklat_lanjut > -1 ? String(r[extraIdx.tahun_diklat_lanjut] || "") : "",
+            tahun_diklat_mahir: extraIdx.tahun_diklat_mahir > -1 ? String(r[extraIdx.tahun_diklat_mahir] || "") : "",
+            diklat_kepala_sekolah: extraIdx.diklat_kepala_sekolah > -1 ? String(r[extraIdx.diklat_kepala_sekolah] || "") : "",
+            tahun_diklat_kepala_sekolah: extraIdx.tahun_diklat_kepala_sekolah > -1 ? String(r[extraIdx.tahun_diklat_kepala_sekolah] || "") : "",
+            bantuan_tunjangan_profesi: extraIdx.bantuan_tunjangan_profesi > -1 ? String(r[extraIdx.bantuan_tunjangan_profesi] || "") : "",
+            bantuan_bosda: extraIdx.bantuan_bosda > -1 ? String(r[extraIdx.bantuan_bosda] || "") : "",
+            bantuan_insentif: extraIdx.bantuan_insentif > -1 ? String(r[extraIdx.bantuan_insentif] || "") : "",
+            bantuan_lainnya: extraIdx.bantuan_lainnya > -1 ? String(r[extraIdx.bantuan_lainnya] || "") : "",
             alpa: '', sakit: '', izin: '', cuti: '', tugas_luar: '', tugas_belajar: '', lainnya: ''
           });
         }
