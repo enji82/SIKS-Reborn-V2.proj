@@ -134,4 +134,20 @@ Catat setiap perbaikan yang sudah selesai di tabel ini agar mudah ditelusuri:
 | 2026-11-26 | Fase 5 (Halaman Utama) | `page_login.html`, `page_landing.html`, `page_home.html` | Audit Halaman Utama selesai & terverifikasi konsisten | Selesai |
 | 2026-11-26 | Fase 5 (Modul) | `page_*.html` | Audit seluruh modul (`Lapbul`, `SK`, `PTK`, `Siaba`, `TPG`, `PPPK PW`, `Murid`, `Setting`) selesai; seluruh Fase 1–5 tuntas | Selesai |
 | 2026-12-02 | Fase 4.2 (Responsive Table) | `css_sultan.html`, `ui_helpers.html`, `page_ui_kit.html` | Tambah sistem tabel responsif 5 langkah: sticky scroll shadow (`.is-scrolled-x`), prioritas kolom (`.col-hide-mobile`, `.col-hide-tablet`), mode kartu adaptif (`.table-mobile-card`), expand detail (`.mobile-card-detail`), tap target 44px, serta helper `SultanUI.initResponsiveTables()` | Selesai |
+| 2026-12-07 | Fase 5 (Dasbor Lapbul & Kode Terpusat) | `Lapbul.gs`, `css_sultan.html`, `ui_helpers.html`, `page_lapbul_dashboard.html` | Perbaiki pembacaan `tbl_sekolah` berbasis header di `getAllSchoolsList()`, tambah progress bar Row 1, grid simetris Row 2 (`1 + 2×2` di mobile), ikon statis `fa-hourglass-half`, sentralisasi `SultanUI.renderDashboardJenjangList4()`, bersihkan `\"` di HTML, serta kunci ukuran bulat `.sultan-btn-wa-circular` & layout 2-baris filter bar `< 768px` | Selesai |
 | | | | | |
+
+---
+
+## Checklist Audit Dasbor Laporan Bulanan (2026-12-07)
+
+- [x] **DB-1** Perbaiki bug kolom tertukar (`r[1]` vs `r[2]`) pada `getAllSchoolsList()` di `Lapbul.gs` dengan pemetaan `idxOf(...)` berbasis header `tbl_sekolah` (terverifikasi: SD `1/27`, TK `2/20`, KB `1/12`, SPS `0/5`).
+- [x] **UI-1** Tambahkan *progress bar* tipis (`.minimal-progress`) pada 4 kartu jenjang Row 1 di `ui_helpers.html` & `css_sultan.html` (terverifikasi di Desktop, Tablet, Mobile — Light & Dark Mode).
+- [x] **UI-2** Ubah grid Row 2 (5 kartu status) di Mobile menjadi simetris (`Jml Dokumen` 100% + `2×2` status) via `.sultan-row2-status-grid` dan pindahkan warna ikon ke `css_sultan.html` (terverifikasi).
+- [x] **UI-3** Ganti ikon `fa-spinner fa-spin` pada kartu `Diproses` menjadi `fa-hourglass-half` agar tidak menyerupai status *loading* (terverifikasi).
+- [x] **UI-4** Tambahkan state `.is-empty-disabled` pada tombol WA saat daftar sekolah kosong (`0`) (terverifikasi).
+- [x] **UI-5** Kunci `.sultan-btn-wa-circular` (`28×28px`, `aspect-ratio: 1/1`, `flex: 0 0 28px`) agar tetap bulat presisi dan tidak memotong teks pencarian *(diperkuat di `css_sultan.html`)*.
+- [x] **UI-6** Rapikan `.sultan-filter-bar-balanced` pada `< 768px` (`Unit | Rekap` + `Refresh` di baris 1; `Tahun` & `Bulan` 50%-50% di baris 2) *(diperluas ke `@media (max-width: 767.98px)` di `css_sultan.html`)*.
+- [x] **CODE-1** Hapus seluruh 27 `\"` (*escaped quotes*) di `page_lapbul_dashboard.html` (terverifikasi bersih via `grep`).
+- [x] **CODE-2** Ekstrak 8 kartu daftar sekolah yang *hardcoded* ke helper terpusat `SultanUI.renderDashboardJenjangList4()` di `ui_helpers.html` (terverifikasi).
+- [ ] **OPSIONAL** Sinkronkan `templates_sultan/tpl_sultan_dashboard.html` dengan komponen v2/v3 (`sultan-filter-bar-balanced`, `SultanUI.renderDashboard*Minimal`).
