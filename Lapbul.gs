@@ -1049,17 +1049,41 @@ function updateDataSekolahMaster(form) {
     var targetNpsn = String(form.npsn || "").trim();
     if (!targetNpsn) return;
 
-    // 1. Update SIKS_DB_MASTER -> tbl_sekolah
+    // 1. Update SIKS_DB_MASTER -> tbl_sekolah (termasuk Legalitas & Akreditasi agar terpadu)
     try {
       if (typeof getMasterSpreadsheet_ === "function") {
         var shMaster = getMasterSpreadsheet_().getSheetByName("tbl_sekolah");
         if (shMaster && shMaster.getLastRow() >= 2) {
+          var mHeaders = shMaster.getRange(1, 1, 1, shMaster.getLastColumn()).getValues()[0].map(function(h) { return String(h || "").toLowerCase().trim(); });
+          var extraFields = [
+            { key: "yayasan", val: form.yayasan },
+            { key: "no_sk_pendirian", val: form.no_sk_pendirian },
+            { key: "tgl_pendirian", val: form.tgl_pendirian },
+            { key: "no_sk_ijin", val: form.no_sk_ijin },
+            { key: "tgl_ijin", val: form.tgl_ijin },
+            { key: "akreditasi", val: form.akreditasi },
+            { key: "skor", val: form.skor },
+            { key: "no_sertifikat", val: form.no_sertifikat },
+            { key: "tgl_sertifikat", val: form.tgl_sertifikat }
+          ];
+          for (var ef = 0; ef < extraFields.length; ef++) {
+            if (mHeaders.indexOf(extraFields[ef].key) === -1) {
+              shMaster.getRange(1, mHeaders.length + 1).setValue(extraFields[ef].key);
+              mHeaders.push(extraFields[ef].key);
+            }
+          }
           var mData = shMaster.getDataRange().getValues();
           for (var m = 1; m < mData.length; m++) {
             if (String(mData[m][0] || "").trim() === targetNpsn) {
               if (form.alamat !== undefined) shMaster.getRange(m + 1, 5).setValue(form.alamat || "");
               if (form.telepon !== undefined) shMaster.getRange(m + 1, 9).setValue(form.telepon || "");
               if (form.email !== undefined) shMaster.getRange(m + 1, 10).setValue(form.email || "");
+              for (var ef2 = 0; ef2 < extraFields.length; ef2++) {
+                var cIdx = mHeaders.indexOf(extraFields[ef2].key);
+                if (cIdx > -1 && extraFields[ef2].val !== undefined) {
+                  shMaster.getRange(m + 1, cIdx + 1).setValue(extraFields[ef2].val || "");
+                }
+              }
               shMaster.getRange(m + 1, 13).setValue(new Date());
               if (typeof invalidateMasterCache === "function") invalidateMasterCache();
               break;
