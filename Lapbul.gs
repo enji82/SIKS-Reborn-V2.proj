@@ -582,16 +582,25 @@ function getAllSchoolsList() {
       if (shMaster && shMaster.getLastRow() >= 2) {
         var mHeaders = shMaster.getRange(1, 1, 1, shMaster.getLastColumn()).getValues()[0].map(function(h) { return String(h || "").toLowerCase().trim(); });
         var idxOf = function(col) { return mHeaders.indexOf(col); };
+        var iNpsn = idxOf("npsn") > -1 ? idxOf("npsn") : 0;
+        var iNama = idxOf("nama_sekolah") > -1 ? idxOf("nama_sekolah") : (idxOf("nama") > -1 ? idxOf("nama") : 1);
+        var iJenjang = idxOf("jenjang") > -1 ? idxOf("jenjang") : 2;
+        var iStatus = idxOf("status_sekolah") > -1 ? idxOf("status_sekolah") : (idxOf("status") > -1 ? idxOf("status") : 3);
+        var iAlamat = idxOf("alamat") > -1 ? idxOf("alamat") : 4;
+        var iTelp = idxOf("telepon") > -1 ? idxOf("telepon") : 8;
+        var iEmail = idxOf("email") > -1 ? idxOf("email") : 9;
         var iYay = idxOf("yayasan"), iSkP = idxOf("no_sk_pendirian"), iTglP = idxOf("tgl_pendirian");
         var iSkI = idxOf("no_sk_ijin"), iTglI = idxOf("tgl_ijin"), iAkr = idxOf("akreditasi");
         var iSkor = idxOf("skor"), iSert = idxOf("no_sertifikat"), iTglS = idxOf("tgl_sertifikat");
         var mRows = shMaster.getRange(2, 1, shMaster.getLastRow() - 1, shMaster.getLastColumn()).getDisplayValues();
         return mRows.map(function(r) {
+          var npsnVal = String(r[iNpsn] || "").trim();
+          var namaVal = String(r[iNama] || "").trim();
           return {
-            npsn: String(r[0]).trim(),
-            jenjang: r[1] || "",
-            nama: r[2] || "",
-            status: r[3] || "",
+            npsn: npsnVal,
+            jenjang: String(r[iJenjang] || "").trim(),
+            nama: namaVal,
+            status: String(r[iStatus] || "").trim(),
             yayasan: iYay > -1 ? (r[iYay] || "") : "",
             no_sk_pendirian: iSkP > -1 ? (r[iSkP] || "") : "",
             tgl_pendirian: iTglP > -1 ? fmtDate(r[iTglP]) : "",
@@ -601,10 +610,10 @@ function getAllSchoolsList() {
             skor: iSkor > -1 ? (r[iSkor] || "") : "",
             no_sertifikat: iSert > -1 ? (r[iSert] || "") : "",
             tgl_sertifikat: iTglS > -1 ? fmtDate(r[iTglS]) : "",
-            alamat: r[4] || "",
-            telepon: r[8] || "",
-            email: r[9] || "",
-            search_key: (String(r[0]) + " " + String(r[2])).toLowerCase()
+            alamat: r[iAlamat] || "",
+            telepon: r[iTelp] || "",
+            email: r[iEmail] || "",
+            search_key: (npsnVal + " " + namaVal).toLowerCase()
           };
         });
       }
