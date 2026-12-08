@@ -135,6 +135,8 @@ Catat setiap perbaikan yang sudah selesai di tabel ini agar mudah ditelusuri:
 | 2026-11-26 | Fase 5 (Modul) | `page_*.html` | Audit seluruh modul (`Lapbul`, `SK`, `PTK`, `Siaba`, `TPG`, `PPPK PW`, `Murid`, `Setting`) selesai; seluruh Fase 1–5 tuntas | Selesai |
 | 2026-12-02 | Fase 4.2 (Responsive Table) | `css_sultan.html`, `ui_helpers.html`, `page_ui_kit.html` | Tambah sistem tabel responsif 5 langkah: sticky scroll shadow (`.is-scrolled-x`), prioritas kolom (`.col-hide-mobile`, `.col-hide-tablet`), mode kartu adaptif (`.table-mobile-card`), expand detail (`.mobile-card-detail`), tap target 44px, serta helper `SultanUI.initResponsiveTables()` | Selesai |
 | 2026-12-07 | Fase 5 (Dasbor Lapbul & Kode Terpusat) | `Lapbul.gs`, `css_sultan.html`, `ui_helpers.html`, `page_lapbul_dashboard.html` | Perbaiki pembacaan `tbl_sekolah` berbasis header di `getAllSchoolsList()`, tambah progress bar Row 1, grid simetris Row 2 (`1 + 2×2` di mobile), ikon statis `fa-hourglass-half`, sentralisasi `SultanUI.renderDashboardJenjangList4()`, bersihkan `\"` di HTML, serta kunci ukuran bulat `.sultan-btn-wa-circular` & layout 2-baris filter bar `< 768px` | Selesai |
+| 2026-12-08 | Fase 5 (Master Template v2.0) | `templates_sultan/tpl_sultan_dashboard.html` | Sinkronisasi template master dashboard ke standar v2/v3 (`.sultan-filter-bar-balanced`, `SultanUI.renderDashboard*Minimal`, `SultanUI.renderDashboardJenjangList4`, `SultanDashboard.initDualMode`) | Selesai |
+| 2026-12-08 | Fase 5 (Audit 15 Dasbor Modul) | 11 file `page_*_dashboard.html` | Bersihkan 236 bug `\"` pada atribut `class` di 11 halaman dasbor (`adm_murid`, `adm_murid_seragam`, `adm_ptk`, `adm_sekolah`, `efile`, `kemitraan`, `kombel`, `murid`, `pppkpw`, `sk`, `tpg`) dan verifikasi seluruh dasbor memakai komponen terpusat | Selesai |
 | | | | | |
 
 ---
@@ -150,4 +152,4 @@ Catat setiap perbaikan yang sudah selesai di tabel ini agar mudah ditelusuri:
 - [x] **UI-6** Rapikan `.sultan-filter-bar-balanced` pada `< 768px` (`Unit | Rekap` + `Refresh` di baris 1; `Tahun` & `Bulan` 50%-50% di baris 2) *(diperluas ke `@media (max-width: 767.98px)` di `css_sultan.html`)*.
 - [x] **CODE-1** Hapus seluruh 27 `\"` (*escaped quotes*) di `page_lapbul_dashboard.html` (terverifikasi bersih via `grep`).
 - [x] **CODE-2** Ekstrak 8 kartu daftar sekolah yang *hardcoded* ke helper terpusat `SultanUI.renderDashboardJenjangList4()` di `ui_helpers.html` (terverifikasi).
-- [ ] **OPSIONAL** Sinkronkan `templates_sultan/tpl_sultan_dashboard.html` dengan komponen v2/v3 (`sultan-filter-bar-balanced`, `SultanUI.renderDashboard*Minimal`).
+- [x] **OPSIONAL** Sinkronkan `templates_sultan/tpl_sultan_dashboard.html` dengan komponen v2/v3 (`sultan-filter-bar-balanced`, `SultanUI.renderDashboard*Minimal`, `SultanUI.renderDashboardJenjangList4`).
