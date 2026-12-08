@@ -220,6 +220,8 @@ function simpanPengajuanCuti(payload) {
     if (errorBentrok) return errorBentrok;
 
     var sheet = getCutiSheet_(KONFIG_CUTI.SHEET_MAIN);
+    var errorKuota = cekKuotaCutiTahunan_(sheet, payload.nip, payload.jenisCuti, payload.jumlahHari, null);
+    if (errorKuota) return errorKuota;
     
     var sysDateStr = "'" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd-MM-yyyy HH:mm:ss");
     var tglMulaiIndo = formatIndoText(payload.tglMulai);
@@ -260,6 +262,8 @@ function updatePengajuanCuti(payload) {
     if (errorBentrok) return errorBentrok;
 
     var sheet = getCutiSheet_(KONFIG_CUTI.SHEET_MAIN);
+    var errorKuota = cekKuotaCutiTahunan_(sheet, payload.nip, payload.jenisCuti, payload.jumlahHari, rowIndex);
+    if (errorKuota) return errorKuota;
     
     var statusLama = String(sheet.getRange(rowIndex, 11).getValue()).toLowerCase();
     if (statusLama.includes("ok") || statusLama.includes("setuju")) return "Gagal: Data sudah Disetujui.";
@@ -339,64 +343,86 @@ function ajukanBatalCuti(rowBaris, alasan, userName) {
   } catch (e) { return (e.message.includes("lock")) ? "Sistem sibuk." : "Error: " + e.message; } finally { lock.releaseLock(); }
 }
 
+function getDriveFileIdFromUrl_(url) {
+  if (!url) return "";
+  var m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/id=([a-zA-Z0-9_-]+)/);
+  return (m && m[1]) ? m[1] : "";
+}
+
+function regeneratePdfCutiRow_(sheet, row) {
+  var rowData = sheet.getRange(row, 1, 1, 52).getDisplayValues()[0];
+
+  var unit = rowData[0];
+  var nama = rowData[1];
+  var nip = String(rowData[2] || "").replace(/['\s]/g, "").trim();
+  var jenisCuti = rowData[3];
+  var tglMulai = rowData[4];
+  var tglSelesai = rowData[5];
+  var jumlahHari = rowData[6];
+  var alasan = rowData[7];
+  var alamat = rowData[8];
+  var hp = rowData[9];
+  var oldFileUrl = rowData[12];
+  var tglPengajuan = rowData[21] || "";
+
+  var dbData = getDetailPegawaiByNip(nip);
+  var pejabat = lookupPejabatStruktural(jenisCuti, unit, (dbData ? dbData.golongan : ""), (dbData ? dbData.jabatan : ""));
+
+  // Normalisasi format tanggal input untuk setupPdfData
+  var payloadMock = {
+    unit: unit,
+    nama: nama,
+    nip: nip,
+    jenisCuti: jenisCuti,
+    jumlahHari: jumlahHari,
+    alasan: alasan,
+    alamat: alamat,
+    hp: hp,
+    tglMulai: "",
+    tglSelesai: "",
+    tglPengajuan: tglPengajuan
+  };
+
+  // Ambil tahun dari tglMulai (misal: "14 Agustus 2026")
+  var dM = parseDateIndo(tglMulai);
+  if (dM && !isNaN(dM.getTime())) {
+    payloadMock.tglMulai = dM.getFullYear() + "-" + String(dM.getMonth() + 1).padStart(2, '0') + "-" + String(dM.getDate()).padStart(2, '0');
+  } else {
+    payloadMock.tglMulai = new Date().getFullYear() + "-01-01";
+  }
+
+  var pData = setupPdfData(payloadMock, dbData, pejabat, tglPengajuan || formatTglIndo(payloadMock.tglMulai), tglMulai, tglSelesai);
+  var linkPdfBaru = generatePdfCuti(pData);
+
+  if (linkPdfBaru) {
+    sheet.getRange(row, 13).setValue(linkPdfBaru);
+    var oldId = getDriveFileIdFromUrl_(oldFileUrl);
+    var newId = getDriveFileIdFromUrl_(linkPdfBaru);
+    if (oldId && newId && oldId !== newId) {
+      try {
+        DriveApp.getFileById(oldId).setTrashed(true);
+      } catch (eTrash) {
+        Logger.log("Warning hapus PDF lama (" + oldId + "): " + eTrash.message);
+      }
+    }
+  }
+  // Update kolom Sisa CT (kolom 20) dan rincian N-2, N-1, N (kolom 32, 33, 34)
+  sheet.getRange(row, 20).setValue(pData.sisaCT || "0");
+  sheet.getRange(row, 32, 1, 3).setValues([[pData["N-2"], pData["N-1"], pData["N"]]]);
+
+  return { url: linkPdfBaru, sisaCT: pData.sisaCT || "0" };
+}
+
 function regeneratePdfPengajuanCuti(rowBaris) {
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(20000);
     var sheet = getCutiSheet_(KONFIG_CUTI.SHEET_MAIN);
     var row = parseInt(rowBaris);
-    var rowData = sheet.getRange(row, 1, 1, 52).getDisplayValues()[0];
-
-    var unit = rowData[0];
-    var nama = rowData[1];
-    var nip = String(rowData[2] || "").replace(/['\s]/g, "").trim();
-    var jenisCuti = rowData[3];
-    var tglMulai = rowData[4];
-    var tglSelesai = rowData[5];
-    var jumlahHari = rowData[6];
-    var alasan = rowData[7];
-    var alamat = rowData[8];
-    var hp = rowData[9];
-    var tglPengajuan = rowData[21] || "";
-
-    var dbData = getDetailPegawaiByNip(nip);
-    var pejabat = lookupPejabatStruktural(jenisCuti, unit, (dbData ? dbData.golongan : ""), (dbData ? dbData.jabatan : ""));
-    
-    // Normalisasi format tanggal input untuk setupPdfData
-    var payloadMock = {
-      unit: unit,
-      nama: nama,
-      nip: nip,
-      jenisCuti: jenisCuti,
-      jumlahHari: jumlahHari,
-      alasan: alasan,
-      alamat: alamat,
-      hp: hp,
-      tglMulai: "",
-      tglSelesai: "",
-      tglPengajuan: tglPengajuan
-    };
-
-    // Ambil tahun dari tglMulai (misal: "14 Agustus 2026")
-    var dM = parseDateIndo(tglMulai);
-    if (dM && !isNaN(dM.getTime())) {
-      payloadMock.tglMulai = dM.getFullYear() + "-" + String(dM.getMonth() + 1).padStart(2, '0') + "-" + String(dM.getDate()).padStart(2, '0');
-    } else {
-      payloadMock.tglMulai = new Date().getFullYear() + "-01-01";
-    }
-
-    var pData = setupPdfData(payloadMock, dbData, pejabat, tglPengajuan || formatTglIndo(payloadMock.tglMulai), tglMulai, tglSelesai);
-    var linkPdfBaru = generatePdfCuti(pData);
-
-    if (linkPdfBaru) {
-      sheet.getRange(row, 13).setValue(linkPdfBaru);
-    }
-    // Update kolom Sisa CT (kolom 20) dan rincian N-2, N-1, N (kolom 32, 33, 34)
-    sheet.getRange(row, 20).setValue(pData.sisaCT || "0");
-    sheet.getRange(row, 32, 1, 3).setValues([[pData["N-2"], pData["N-1"], pData["N"]]]);
+    var res = regeneratePdfCutiRow_(sheet, row);
     SpreadsheetApp.flush();
 
-    return JSON.stringify({ status: "Sukses", url: linkPdfBaru, sisaCT: pData.sisaCT || "0" });
+    return JSON.stringify({ status: "Sukses", url: res.url, sisaCT: res.sisaCT });
   } catch (e) {
     return JSON.stringify({ error: e.message });
   } finally {
@@ -417,6 +443,37 @@ function verifikasiPengajuan(rowBaris, status, catatan, adminName) {
     sheet.getRange(row, 18).setValue("'" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd-MM-yyyy HH:mm:ss"));
     sheet.getRange(row, 19).setValue(adminName || "Admin");
     SpreadsheetApp.flush();
+
+    // Jika Cuti Tahunan disetujui atau dibatalkan, sisa cuti di sheet "Sisa CT" berubah.
+    // Regenerate PDF untuk pengajuan Cuti Tahunan lain milik NIP yang sama yang masih pending.
+    var stLower = String(status || "").toLowerCase().trim();
+    var isSisaBerubah = stLower.includes("setuju") || stLower.includes("acc") || stLower.includes("ok") || stLower.includes("batal");
+    var jenisCuti = String(rowData[3] || "").toLowerCase();
+    var targetNip = String(rowData[2] || "").replace(/['\s]/g, "").trim();
+
+    if (isSisaBerubah && jenisCuti.includes("tahunan") && targetNip) {
+      var lastRow = sheet.getLastRow();
+      if (lastRow >= 2) {
+        var allRows = sheet.getRange(2, 1, lastRow - 1, 11).getDisplayValues();
+        var updatedCount = 0;
+        for (var i = 0; i < allRows.length; i++) {
+          var rNum = i + 2;
+          if (rNum === row) continue;
+          var rNip = String(allRows[i][2] || "").replace(/['\s]/g, "").trim();
+          if (rNip !== targetNip) continue;
+          var rJenis = String(allRows[i][3] || "").toLowerCase();
+          if (!rJenis.includes("tahunan")) continue;
+          var rStatus = String(allRows[i][10] || "").toLowerCase().trim();
+          if (rStatus === "" || rStatus.includes("proses") || rStatus.includes("revisi") || rStatus.includes("pending")) {
+            regeneratePdfCutiRow_(sheet, rNum);
+            updatedCount++;
+          }
+        }
+        if (updatedCount > 0) {
+          SpreadsheetApp.flush();
+        }
+      }
+    }
     
     if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("cuti", "", ""); invalidateNotifCacheForModule("surat_cuti", "", ""); }
     return "Sukses";
@@ -432,7 +489,7 @@ function verifikasiPengajuan(rowBaris, status, catatan, adminName) {
    ====================================================================== */
 
 function getSisaCutiPegawai(targetNip) {
-  var result = { n2: "0", n1: "0", n: "0", total: "0" };
+  var result = { n2: "0", n1: "0", n: "0", total: "0", found: false };
   if (!targetNip) return result;
   try {
     var sheet = getCutiSheet_("Sisa CT");
@@ -450,6 +507,7 @@ function getSisaCutiPegawai(targetNip) {
         result.n1 = String(values[i][10] || "0").trim();
         result.n = String(values[i][11] || "0").trim();
         result.total = String(values[i][12] || "0").trim();
+        result.found = true;
         break;
       }
     }
@@ -457,6 +515,45 @@ function getSisaCutiPegawai(targetNip) {
     Logger.log("Error getSisaCutiPegawai: " + e.message);
   }
   return result;
+}
+
+function cekKuotaCutiTahunan_(sheet, nipBaru, jenisCuti, jumlahHariBaru, rowIdPengecualian) {
+  if (!String(jenisCuti || "").toLowerCase().includes("tahunan")) return null;
+  var hariBaru = parseInt(jumlahHariBaru, 10);
+  if (isNaN(hariBaru) || hariBaru <= 0) return null;
+
+  var sisaResmi = getSisaCutiPegawai(nipBaru);
+  if (!sisaResmi.found) return null;
+
+  var totalSisa = parseInt(sisaResmi.total, 10);
+  if (isNaN(totalSisa)) return null;
+
+  var cleanTarget = String(nipBaru || "").replace(/['\s]/g, "").trim();
+  var pendingHari = 0;
+  var lastRow = sheet.getLastRow();
+  if (lastRow >= 2) {
+    var rows = sheet.getRange(2, 1, lastRow - 1, 11).getDisplayValues();
+    for (var i = 0; i < rows.length; i++) {
+      var rNum = i + 2;
+      if (rowIdPengecualian && rNum === parseInt(rowIdPengecualian, 10)) continue;
+      var rNip = String(rows[i][2] || "").replace(/['\s]/g, "").trim();
+      if (rNip !== cleanTarget) continue;
+      var rJenis = String(rows[i][3] || "").toLowerCase();
+      if (!rJenis.includes("tahunan")) continue;
+      var rStatus = String(rows[i][10] || "").toLowerCase().trim();
+      if (rStatus === "" || rStatus.includes("proses") || rStatus.includes("revisi") || rStatus.includes("pending")) {
+        var rHari = parseInt(rows[i][6], 10) || 0;
+        pendingHari += rHari;
+      }
+    }
+  }
+
+  if (hariBaru + pendingHari > totalSisa) {
+    return "Gagal: Sisa Cuti Tahunan tidak mencukupi (Sisa resmi: " + totalSisa + " hari" +
+      (pendingHari > 0 ? ", sedang diajukan/pending: " + pendingHari + " hari" : "") +
+      ", pengajuan ini: " + hariBaru + " hari).";
+  }
+  return null;
 }
 
 function cekBentrokCuti(nipBaru, tglMulaiBaruStr, tglSelesaiBaruStr, rowIdPengecualian) {
