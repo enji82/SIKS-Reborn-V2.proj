@@ -235,11 +235,14 @@ function simpanSptUnified(payload) {
       sheetMaster.getRange(r, 14).setValue(sysDateStr); 
       sheetMaster.getRange(r, 15).setValue(userName);   
 
-      // Reset status ke Diproses HANYA jika status belum Disetujui
+      // Reset status ke Diproses jika status belum Disetujui ATAU jika ada penambahan peserta baru
       // Catatan, tglVerif, dan verifikator lama sengaja DIPERTAHANKAN
       // agar Admin dapat melihat histori "Verifikasi Sebelumnya" saat memeriksa data hasil perbaikan
       var currentStatus = String(dataM[r - 1][9]).trim();
-      if (currentStatus !== "Disetujui") {
+      var hasNewPeserta = Array.isArray(payload.listPeserta) && payload.listPeserta.some(function(p) {
+        return p && p.isNewAdded === true;
+      });
+      if (currentStatus !== "Disetujui" || hasNewPeserta) {
         sheetMaster.getRange(r, 10).setValue("Diproses");
       }
 
