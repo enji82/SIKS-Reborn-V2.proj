@@ -137,6 +137,8 @@ Catat setiap perbaikan yang sudah selesai di tabel ini agar mudah ditelusuri:
 | 2026-12-07 | Fase 5 (Dasbor Lapbul & Kode Terpusat) | `Lapbul.gs`, `css_sultan.html`, `ui_helpers.html`, `page_lapbul_dashboard.html` | Perbaiki pembacaan `tbl_sekolah` berbasis header di `getAllSchoolsList()`, tambah progress bar Row 1, grid simetris Row 2 (`1 + 2×2` di mobile), ikon statis `fa-hourglass-half`, sentralisasi `SultanUI.renderDashboardJenjangList4()`, bersihkan `\"` di HTML, serta kunci ukuran bulat `.sultan-btn-wa-circular` & layout 2-baris filter bar `< 768px` | Selesai |
 | 2026-12-08 | Fase 5 (Master Template v2.0) | `templates_sultan/tpl_sultan_dashboard.html` | Sinkronisasi template master dashboard ke standar v2/v3 (`.sultan-filter-bar-balanced`, `SultanUI.renderDashboard*Minimal`, `SultanUI.renderDashboardJenjangList4`, `SultanDashboard.initDualMode`) | Selesai |
 | 2026-12-08 | Fase 5 (Audit 15 Dasbor Modul) | 11 file `page_*_dashboard.html` | Bersihkan 236 bug `\"` pada atribut `class` di 11 halaman dasbor (`adm_murid`, `adm_murid_seragam`, `adm_ptk`, `adm_sekolah`, `efile`, `kemitraan`, `kombel`, `murid`, `pppkpw`, `sk`, `tpg`) dan verifikasi seluruh dasbor memakai komponen terpusat | Selesai |
+| 2026-12-08 | Fase 5 (Kartu Kompak Mobile) | `css_sultan.html` | Optimasi ukuran kartu metrik Row 1, Row 2 (kartu pertama horizontal + 2×2 kompak), dan padding list card khusus layar `< 768px` agar tidak terlalu panjang ke bawah di HP | Selesai |
+| 2026-12-08 | Fase 5 (Penomoran List Terpusat) | `css_sultan.html` | Ubah `.dashlapbul-badge-idx` dari kotak badge menjadi angka teks biasa (`1.`, `2.`, `tabular-nums`, sejajar flex) di seluruh daftar dasbor untuk mempercepat pembacaan | Selesai |
 | | | | | |
 
 ---
