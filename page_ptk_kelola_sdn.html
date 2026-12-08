@@ -935,10 +935,11 @@
             google.script.run.withSuccessHandler(function (resUnit) {
                 var dataUnit = {};
                 try { dataUnit = typeof resUnit === 'object' ? resUnit : JSON.parse(resUnit); } catch(e) {}
+                var sesiUser = (typeof getSesiUser === 'function' ? getSesiUser() : {}) || {};
                 if (dataUnit.unitKerja) {
                     PTKSDN_UNIT_TERKUNCI = dataUnit.unitKerja;
-                } else if (user.unit) {
-                    PTKSDN_UNIT_TERKUNCI = user.unit;
+                } else if (sesiUser.unit || sesiUser.nama_lengkap) {
+                    PTKSDN_UNIT_TERKUNCI = sesiUser.unit || sesiUser.nama_lengkap;
                 } else {
                     $('#ptksdn_filterUnit').empty().append('<option value="">AKSES DITOLAK</option>');
                     ptksdn_updateTabelKosong('<div class="text-danger"><i class="fas fa-exclamation-triangle fa-2x mb-2"></i><br>' + ptksdn_escapeHtml(dataUnit.error || 'NPSN/Unit tidak terdaftar.') + '</div>');
@@ -948,8 +949,10 @@
                 $('#ptksdn_btnSync, #ptksdn_btnTambah, #ptksdn_btnExcel').prop('disabled', false);
                 ptksdn_tarikDataServer();
             }).withFailureHandler(function (err) {
-                if (user.unit) {
-                    PTKSDN_UNIT_TERKUNCI = user.unit;
+                var sesiUser = (typeof getSesiUser === 'function' ? getSesiUser() : {}) || {};
+                var fallbackUnit = sesiUser.unit || sesiUser.nama_lengkap || "";
+                if (fallbackUnit) {
+                    PTKSDN_UNIT_TERKUNCI = fallbackUnit;
                     $('#ptksdn_filterUnit').empty().append('<option value="' + ptksdn_escapeHtml(PTKSDN_UNIT_TERKUNCI) + '">' + ptksdn_escapeHtml(PTKSDN_UNIT_TERKUNCI) + '</option>').prop('disabled', true);
                     $('#ptksdn_btnSync, #ptksdn_btnTambah, #ptksdn_btnExcel').prop('disabled', false);
                     ptksdn_tarikDataServer();
@@ -1067,9 +1070,11 @@
             var rPangkat = ptksdn_cleanString(row.pangkat);
             var rTugas = ptksdn_cleanString(row.tugas);
 
+            var rNpsn = String(row.npsn || "").trim();
+            var tNpsnUser = String(PTKSDN_USER_NPSN || "").trim();
             var passUnit = false;
             if (PTKSDN_IS_ADMIN) { passUnit = (tAdminUnit === "SEMUA" || rUnit === tAdminUnit); }
-            else { passUnit = (rUnit === tUnitUser); }
+            else { passUnit = (tNpsnUser !== "" && rNpsn === tNpsnUser) || (rUnit === tUnitUser); }
 
             var passStatus = (clStatus === "SEMUA") || (rStatus === clStatus);
             var passJabatan = (clJabatan === "SEMUA") || (rJabatan === clJabatan);
@@ -1479,9 +1484,11 @@
             var rPangkat = ptksdn_cleanString(row.pangkat);
             var rTugas = ptksdn_cleanString(row.tugas);
 
+            var rNpsn = String(row.npsn || "").trim();
+            var tNpsnUser = String(PTKSDN_USER_NPSN || "").trim();
             var passUnit = false;
             if (PTKSDN_IS_ADMIN) { passUnit = (tAdminUnit === "SEMUA" || rUnit === tAdminUnit); }
-            else { passUnit = (rUnit === tUnitUser); }
+            else { passUnit = (tNpsnUser !== "" && rNpsn === tNpsnUser) || (rUnit === tUnitUser); }
 
             var passStatus = (clStatus === "SEMUA") || (rStatus === clStatus);
             var passJabatan = (clJabatan === "SEMUA") || (rJabatan === clJabatan);
