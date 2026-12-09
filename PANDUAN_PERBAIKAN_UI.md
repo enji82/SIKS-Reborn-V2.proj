@@ -139,6 +139,7 @@ Catat setiap perbaikan yang sudah selesai di tabel ini agar mudah ditelusuri:
 | 2026-12-08 | Fase 5 (Audit 15 Dasbor Modul) | 11 file `page_*_dashboard.html` | Bersihkan 236 bug `\"` pada atribut `class` di 11 halaman dasbor (`adm_murid`, `adm_murid_seragam`, `adm_ptk`, `adm_sekolah`, `efile`, `kemitraan`, `kombel`, `murid`, `pppkpw`, `sk`, `tpg`) dan verifikasi seluruh dasbor memakai komponen terpusat | Selesai |
 | 2026-12-08 | Fase 5 (Kartu Kompak Mobile) | `css_sultan.html` | Optimasi ukuran kartu metrik Row 1, Row 2 (kartu pertama horizontal + 2×2 kompak), dan padding list card khusus layar `< 768px` agar tidak terlalu panjang ke bawah di HP | Selesai |
 | 2026-12-08 | Fase 5 (Penomoran List Terpusat) | `css_sultan.html` | Ubah `.dashlapbul-badge-idx` dari kotak badge menjadi angka teks biasa (`1.`, `2.`, `tabular-nums`, sejajar flex) di seluruh daftar dasbor untuk mempercepat pembacaan | Selesai |
+| 2026-12-09 | Fase 5 (Dasbor PTK SDN & Sub-Dasbor PTK) | `css_sultan.html`, `page_ptk_dashboard_sdn.html`, `page_ptk_dashboard_sds.html`, `page_ptk_dashboard_paud.html` | Perbaiki grid 7 KPI simetris (`.sultan-kpi-7-grid`), selaraskan warna kartu grafik Dark Mode ke `#181a1b`, tingkatkan kontras bar formasi & label angka langsung, tambah `.sultan-text-indigo` adaptif, tambah `.filter-meta-group`, bersihkan 44 `\"`, dan pakai fallback `window.LAPBUL_GLOBAL_MASTER` | Selesai |
 | | | | | |
 
 ---
@@ -155,3 +156,15 @@ Catat setiap perbaikan yang sudah selesai di tabel ini agar mudah ditelusuri:
 - [x] **CODE-1** Hapus seluruh 27 `\"` (*escaped quotes*) di `page_lapbul_dashboard.html` (terverifikasi bersih via `grep`).
 - [x] **CODE-2** Ekstrak 8 kartu daftar sekolah yang *hardcoded* ke helper terpusat `SultanUI.renderDashboardJenjangList4()` di `ui_helpers.html` (terverifikasi).
 - [x] **OPSIONAL** Sinkronkan `templates_sultan/tpl_sultan_dashboard.html` dengan komponen v2/v3 (`sultan-filter-bar-balanced`, `SultanUI.renderDashboard*Minimal`, `SultanUI.renderDashboardJenjangList4`).
+
+---
+
+## Checklist Audit Dasbor PTK SD Negeri (2026-12-09)
+
+- [x] **PTK-1** Tata ulang grid 7 kartu KPI (`.sultan-kpi-7-grid` & `.sultan-kpi-anchor`) agar simetris di Tablet (`3×2 + 1 horizontal`) dan Mobile (`2×3 + 1 horizontal`), serta tetap 7 kolom di Laptop (`xl`).
+- [x] **PTK-2** Selaraskan warna permukaan kartu grafik Dark Mode (`.sultan-dash-chart-card, .sdn-dash-chart-card` → `#181a1b`) dan perjelas kontras judul/subjudul.
+- [x] **PTK-3** Tingkatkan keterbacaan grafik bar horizontal `"Pemenuhan Formasi Guru"` (kontras batang `"Dibutuhkan"` di Light Mode + label angka langsung di ujung batang).
+- [x] **PTK-4** Tingkatkan kontras tabel matriks di Light Mode dan ganti inline `#4f46e5` dengan class adaptif `.sultan-text-indigo`.
+- [x] **PTK-5** Tambahkan `.filter-meta-group` (`sync-badge-modern`) di kanan Filter Bar pada dasbor PTK SDN, SDS, dan PAUD.
+- [x] **PTK-6** Bersihkan 44 bug `\"` di `page_ptk_dashboard_sdn.html` (17), `page_ptk_dashboard_sds.html` (14), dan `page_ptk_dashboard_paud.html` (13) serta selaraskan fallback `window.LAPBUL_GLOBAL_MASTER`.
+- [x] **PTK-7** Perbaiki bug CSS `.sultan-matriks-freeze-col` (`left: 0`, latar opak Light/Dark Mode), aktifkan freeze 1 kolom pada *Keadaan Pegawai* & *Rekapitulasi Kebutuhan Guru* (SDN/SDS/PAUD), serta aktifkan freeze 2 kolom 2D (`No` + `NAMA PTK`) pada *Daftar Nama PTK Pensiun* (`page_ptk_dashboard_sdn.html`).
