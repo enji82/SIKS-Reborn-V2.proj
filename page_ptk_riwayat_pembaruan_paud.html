@@ -533,7 +533,7 @@
         try {
             var user = getSesiUser() || {};
             RP_IS_ADMIN = ((typeof checkUserRoleIsAdmin === "function" && checkUserRoleIsAdmin()) || (user.role || "").toLowerCase().includes("admin"));
-            RP_USER_NPSN = user.npsn || user.username || "";
+            RP_USER_NPSN = String(user.npsn || user.username || user.unit || "").trim();
         } catch (e) { RP_IS_ADMIN = false; }
 
         if (RP_IS_ADMIN) {
@@ -706,19 +706,17 @@
                 .withSuccessHandler(function (resUnit) {
                     try {
                         var dataUnit = JSON.parse(resUnit);
-                        if (dataUnit.error) {
-                            $('#rp_filterUnit').empty().append('<option value="">AKSES DITOLAK</option>');
-                            return;
-                        }
-                        RP_USER_UNIT = dataUnit.unitKerja;
-                        $('#rp_btnSync').prop('disabled', false);
-                        rp_tarikData();
+                        RP_USER_UNIT = (dataUnit && !dataUnit.error && dataUnit.unitKerja) ? dataUnit.unitKerja : RP_USER_NPSN;
                     } catch (e) {
-                        $('#rp_filterUnit').empty().append('<option value="">GAGAL MEMUAT AKSES</option>');
+                        RP_USER_UNIT = RP_USER_NPSN;
                     }
+                    $('#rp_btnSync').prop('disabled', false);
+                    rp_tarikData();
                 })
                 .withFailureHandler(function () {
-                    $('#rp_filterUnit').empty().append('<option value="">GAGAL MEMUAT AKSES</option>');
+                    RP_USER_UNIT = RP_USER_NPSN;
+                    $('#rp_btnSync').prop('disabled', false);
+                    rp_tarikData();
                 })
                 .getUnitKerjaByNpsnPTK(RP_USER_NPSN);
         }
@@ -771,9 +769,12 @@
         } else {
             // Find matching record to get the user school's jenjang
             var match = RP_CACHE_DATA.find(function (r) {
-                return r.unit && r.unit.trim() === RP_USER_UNIT.trim();
+                return String(r.npsn || "").trim() === String(RP_USER_NPSN).trim();
             });
             var userJenjang = match ? match.jenjang : "-";
+            if (match && match.unit && (!RP_USER_UNIT || RP_USER_UNIT === RP_USER_NPSN)) {
+                RP_USER_UNIT = match.unit;
+            }
 
             $('#rp_filterJenjang')
                 .empty()
@@ -825,7 +826,7 @@
                 var okUnit = (filterUnit === 'SEMUA' || (r.unit && r.unit.trim() === filterUnit.trim()));
                 return okJenjang && okUnit;
             } else {
-                return r.unit && r.unit.trim() === RP_USER_UNIT.trim();
+                return String(r.npsn || "").trim() === String(RP_USER_NPSN).trim();
             }
         });
 
