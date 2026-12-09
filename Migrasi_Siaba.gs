@@ -457,14 +457,15 @@ function syncSiabaDataAtasan() {
 }
 
 /**
- * Menyalin sheet ringkasan 'Sisa CT' dari SIABA_CUTI_DB ke tbl_siaba_sisa_cuti.
+ * Menyalin sheet ringkasan 'Sisa CT' dari SIABA_CUTI_DB ke tbl_siaba_sisa_cuti,
+ * termasuk mempertahankan rumus dan mengarahkan referensi 'Form Cuti'! ke 'tbl_siaba_form_cuti'!.
  */
 function syncSiabaSisaCuti() {
   var srcSs = SpreadsheetApp.openById(SPREADSHEET_IDS.SIABA_CUTI_DB);
   var srcSheet = srcSs.getSheetByName("Sisa CT");
   if (!srcSheet) {
     Logger.log("Sheet 'Sisa CT' tidak ditemukan di SIABA_CUTI_DB.");
-    return { inserted: 0 };
+    return { inserted: 0, formulasUpdated: 0 };
   }
 
   var dstSs = SpreadsheetApp.openById(SPREADSHEET_IDS.SIKS_DB_SIABA);
@@ -474,16 +475,33 @@ function syncSiabaSisaCuti() {
     dstSheet = dstSs.getSheetByName("tbl_siaba_sisa_cuti");
   }
 
-  var srcData = srcSheet.getDataRange().getValues();
-  if (srcData.length < 2) return { inserted: 0 };
+  var range = srcSheet.getDataRange();
+  var srcData = range.getValues();
+  var srcFormulas = range.getFormulas();
+  if (srcData.length < 2) return { inserted: 0, formulasUpdated: 0 };
 
   dstSheet.clearContents();
   dstSheet.getRange(1, 1, srcData.length, srcData[0].length).setValues(srcData);
+
+  // Timpa sel yang memiliki rumus (setValues di atas hanya menulis nilai statis)
+  var formulasUpdated = 0;
+  for (var r = 0; r < srcFormulas.length; r++) {
+    for (var c = 0; c < srcFormulas[r].length; c++) {
+      var f = srcFormulas[r][c];
+      if (f && String(f).charAt(0) === "=") {
+        var newFormula = String(f).replace(/'?Form Cuti'?!/gi, "'tbl_siaba_form_cuti'!");
+        dstSheet.getRange(r + 1, c + 1).setFormula(newFormula);
+        formulasUpdated++;
+      }
+    }
+  }
+
   dstSheet.getRange(1, 1, 1, srcData[0].length).setFontWeight("bold");
   dstSheet.setFrozenRows(1);
+  SpreadsheetApp.flush();
 
-  Logger.log("Sync tbl_siaba_sisa_cuti selesai. Total baris data: " + (srcData.length - 1));
-  return { inserted: srcData.length - 1 };
+  Logger.log("Sync tbl_siaba_sisa_cuti selesai. Total baris data: " + (srcData.length - 1) + ", rumus dipulihkan: " + formulasUpdated);
+  return { inserted: srcData.length - 1, formulasUpdated: formulasUpdated };
 }
 
 /**
