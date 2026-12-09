@@ -1013,35 +1013,46 @@
         .getPTKSekolahByNpsnLapbul(npsn, jenjang);
     }
 
-    google.script.run
-      .withSuccessHandler(function (res) {
-        if (!res || !res.cards) return;
-        var c = res.cards;
-        var isPaud = jenjang === 'PAUD' && (!c.sd_total || c.sd_total.t === 0);
-        var tot = isPaud ? (c.paud_total || { t: 0, l: 0, p: 0 }) : (c.sd_total || { t: 0, l: 0, p: 0 });
-        var perKelas = [];
-        if (isPaud) {
-          if (c.paud_tk_a && c.paud_tk_a.t > 0) perKelas.push({ kelas: 'TK A', jumlah: c.paud_tk_a.t });
-          if (c.paud_tk_b && c.paud_tk_b.t > 0) perKelas.push({ kelas: 'TK B', jumlah: c.paud_tk_b.t });
-          if (c.paud_kb && c.paud_kb.t > 0) perKelas.push({ kelas: 'KB', jumlah: c.paud_kb.t });
-          if (c.paud_sps && c.paud_sps.t > 0) perKelas.push({ kelas: 'SPS', jumlah: c.paud_sps.t });
-        } else {
-          for (var k = 1; k <= 6; k++) {
-            var ck = c['sd_k' + k];
-            if (ck) perKelas.push({ kelas: 'Kelas ' + k, jumlah: ck.t || 0 });
+    var now = new Date();
+    var thnNow = String(now.getFullYear());
+    var blnNow = now.getMonth() + 1;
+
+    function fetchMuridHome(blnTry, allowFallback) {
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.cards) return;
+          var c = res.cards;
+          var isPaud = jenjang === 'PAUD' && (!c.sd_total || c.sd_total.t === 0);
+          var tot = isPaud ? (c.paud_total || { t: 0, l: 0, p: 0 }) : (c.sd_total || { t: 0, l: 0, p: 0 });
+          if ((!tot.t || tot.t === 0) && allowFallback && blnTry > 1) {
+            fetchMuridHome(blnTry - 1, false);
+            return;
           }
-        }
-        renderHomeSchoolSummary(null, {
-          total: tot.t || 0,
-          l: tot.l || 0,
-          p: tot.p || 0,
-          perKelas: perKelas
-        });
-      })
-      .withFailureHandler(function (err) {
-        console.warn('muatRingkasanSekolahHome Murid error:', err);
-      })
-      .getDashboardMuridData(String(new Date().getFullYear()), '', npsn, unit);
+          var perKelas = [];
+          if (isPaud) {
+            if (c.paud_tk_a && c.paud_tk_a.t > 0) perKelas.push({ kelas: 'TK A', jumlah: c.paud_tk_a.t });
+            if (c.paud_tk_b && c.paud_tk_b.t > 0) perKelas.push({ kelas: 'TK B', jumlah: c.paud_tk_b.t });
+            if (c.paud_kb && c.paud_kb.t > 0) perKelas.push({ kelas: 'KB', jumlah: c.paud_kb.t });
+            if (c.paud_sps && c.paud_sps.t > 0) perKelas.push({ kelas: 'SPS', jumlah: c.paud_sps.t });
+          } else {
+            for (var k = 1; k <= 6; k++) {
+              var ck = c['sd_k' + k];
+              if (ck) perKelas.push({ kelas: 'Kelas ' + k, jumlah: ck.t || 0 });
+            }
+          }
+          renderHomeSchoolSummary(null, {
+            total: tot.t || 0,
+            l: tot.l || 0,
+            p: tot.p || 0,
+            perKelas: perKelas
+          });
+        })
+        .withFailureHandler(function (err) {
+          console.warn('muatRingkasanSekolahHome Murid error:', err);
+        })
+        .getDashboardMuridData(thnNow, String(blnTry), npsn, unit);
+    }
+    fetchMuridHome(blnNow, true);
   }
 
   function renderHomeSchoolSummary(ptk, murid) {
