@@ -317,7 +317,7 @@ function home_getRingkasanSekolah(npsn) {
       else if (st === 'pppk') ptk.pppk += v;
       else {
         ptk.nonasn += v;
-        if (st === 'gty') ptk.gty += v;
+        if (st === 'gty' || k === 'ks_non_asn') ptk.gty += v;
         else if (st === 'pty') ptk.pty += v;
         else if (st === 'gtt') ptk.gtt += v;
         else if (st === 'ptt') ptk.ptt += v;
