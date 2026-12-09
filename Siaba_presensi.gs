@@ -216,6 +216,85 @@ function getSiabaTidakFilters() {
 
 function getSiabaTidakData(filterTahun, filterBulan, filterUnit) {
   try {
+    const isAllMonths = String(filterBulan || "").trim().toUpperCase() === "SEMUA";
+
+    if (isAllMonths) {
+      const cache = CacheService.getScriptCache();
+      const unitKey = String(filterUnit || "SEMUA").trim().toUpperCase().replace(/[^A-Z0-9]/g, "_").slice(0, 60);
+      const cacheKey = "siaba_tidak_semua_v1_" + String(filterTahun).trim() + "_" + (unitKey || "SEMUA");
+      const cached = cache.get(cacheKey);
+      if (cached) return cached;
+
+      const ALL_MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const seenTargets = {};
+      let headerData = null;
+      const aggMap = {};
+
+      for (let m = 0; m < ALL_MONTHS.length; m++) {
+        let info = getPresensiTargetId_(filterTahun, ALL_MONTHS[m]);
+        let tid = info && info.targetId ? String(info.targetId).trim() : "";
+        if (!tid || seenTargets[tid]) continue;
+        seenTargets[tid] = true;
+
+        try {
+          let ssM = getDBById(tid);
+          let shM = ssM.getSheetByName("Data Alpa");
+          if (!shM || shM.getLastColumn() < 4 || shM.getLastRow() < 2) continue;
+
+          let allDataM = shM.getDataRange().getDisplayValues();
+          if (!allDataM || allDataM.length < 2) continue;
+          if (!headerData) headerData = allDataM[0].slice(3);
+
+          for (let r = 1; r < allDataM.length; r++) {
+            let row = allDataM[r];
+            if (row.length < 4) continue;
+            let rowUnit = String(row[2] || "").trim();
+            if (filterUnit && filterUnit !== "SEMUA" && rowUnit != filterUnit) continue;
+
+            let rowData = row.slice(3, 3 + headerData.length);
+            let alpaCount = parseInt(rowData[2], 10) || 0;
+            let asnId = String(rowData[1] || "").trim() || String(rowData[0] || "").trim();
+            if (!asnId) continue;
+            let key = asnId + "||" + rowUnit;
+
+            if (!aggMap[key]) {
+              let clone = rowData.slice();
+              clone[2] = alpaCount;
+              clone.push(rowUnit);
+              aggMap[key] = clone;
+            } else {
+              aggMap[key][2] = (parseInt(aggMap[key][2], 10) || 0) + alpaCount;
+            }
+          }
+        } catch (errMonth) {}
+      }
+
+      if (Object.keys(seenTargets).length === 0) {
+        return JSON.stringify({ error: `Data Tahun ${filterTahun} belum ada di Lookup.` });
+      }
+
+      let resultYear = Object.keys(aggMap).map(function(k) {
+        let r = aggMap[k];
+        r[2] = String(r[2] || 0);
+        return r;
+      }).filter(function(r) {
+        return (parseInt(r[2], 10) || 0) > 0;
+      });
+
+      if (resultYear.length > 0) {
+        resultYear.sort((a, b) => (parseInt(b[2], 10) || 0) - (parseInt(a[2], 10) || 0));
+      }
+
+      const jsonYear = JSON.stringify({
+        headers: headerData || [],
+        rows: resultYear
+      });
+      if (jsonYear.length < 95000) {
+        cache.put(cacheKey, jsonYear, 180);
+      }
+      return jsonYear;
+    }
+
     let targetId = getPresensiTargetId_(filterTahun, filterBulan).targetId;
 
     if (!targetId) return JSON.stringify({ error: `Data ${filterBulan} ${filterTahun} belum ada di Lookup.` });

@@ -478,7 +478,9 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
     },
     chart: { sd_negeri:[], sd_swasta:[], tk:[], kb:[], sps:[] },
     lastMonthName: "-",
-    log: [] 
+    log: [],
+    coverage: { sd: 0, tk: 0, kb: 0, sps: 0 },
+    schools: []
   };
 
   for(var i=0; i<12; i++) {
@@ -564,6 +566,7 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
 
             var maxCol = Math.max(sheetInputSD.getLastColumn(), 230);
             var dataRaw = sheetInputSD.getRange(2, 1, lastRow - 1, maxCol).getDisplayValues();
+            var sdReportedSet = {};
 
             for (var i = 0; i < dataRaw.length; i++) {
                 var row = dataRaw[i];
@@ -597,10 +600,8 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
                 });
                 var classSumTotal = classSumL + classSumP;
 
-                var valTotal = getNum(row[idxTotal]);
-                if (valTotal === 0 && classSumTotal > 0) {
-                    valTotal = classSumTotal;
-                }
+                // Sinkronkan Total dengan penjumlahan L + P per kelas agar 100% konsisten
+                var valTotal = (classSumTotal > 0) ? classSumTotal : getNum(row[idxTotal]);
 
                 var status = String(row[idxStatus]).toLowerCase();
                 var isNegeri = status.includes("negeri") || rowSekolah.includes("sdn");
@@ -611,6 +612,21 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
 
                 // CARD (Hitung Rincian)
                 if (rowBulan === blnTarget) {
+                    var sdKey = rowNpsn || rowSekolah;
+                    if (sdKey && !sdReportedSet[sdKey]) {
+                      sdReportedSet[sdKey] = true;
+                      result.coverage.sd++;
+                    }
+                    result.schools.push({
+                      npsn: rowNpsn,
+                      nama: String(row[idxSekolah] || "").trim(),
+                      jenjang: "SD",
+                      status: isNegeri ? "Negeri" : "Swasta",
+                      l: classSumL,
+                      p: classSumP,
+                      total: valTotal
+                    });
+
                     // Total SD
                     result.cards.sd_total.t += valTotal;
                     if(isNegeri) result.cards.sd_total.n += valTotal;
@@ -681,6 +697,7 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
 
             var maxColP = Math.max(sheetInputPAUD.getLastColumn(), 60);
             var dataPAUD = sheetInputPAUD.getRange(2, 1, lastRow - 1, maxColP).getDisplayValues();
+            var paudReportedSet = {};
 
             var getColPByHdr = function(patterns, fallback) {
               if (!Array.isArray(patterns)) patterns = [patterns];
@@ -768,6 +785,24 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
                 else if (jenjang.includes("SPS") || jenjang.includes("TPA")) result.chart.sps[rowBulan - 1] += valTotal;
 
                 if (rowBulan === blnTarget) {
+                    var paudKey = rowNpsn || rowSekolah;
+                    var paudJenjangNorm = jenjang.includes("KB") ? "KB" : ((jenjang.includes("SPS") || jenjang.includes("TPA")) ? "SPS" : "TK");
+                    if (paudKey && !paudReportedSet[paudKey]) {
+                      paudReportedSet[paudKey] = true;
+                      if (paudJenjangNorm === "KB") result.coverage.kb++;
+                      else if (paudJenjangNorm === "SPS") result.coverage.sps++;
+                      else result.coverage.tk++;
+                    }
+                    result.schools.push({
+                      npsn: rowNpsn,
+                      nama: String(row[idxSekolahP] || "").trim(),
+                      jenjang: paudJenjangNorm,
+                      status: "Swasta",
+                      l: vL,
+                      p: vP,
+                      total: valTotal
+                    });
+
                     result.cards.paud_total.t += valTotal;
                     result.cards.paud_total.l += vL;
                     result.cards.paud_total.p += vP;

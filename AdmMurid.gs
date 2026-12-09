@@ -1002,7 +1002,7 @@ function admMurid_ajukanKoreksiDenganFile(payload) {
 
 function admMurid_getDashboardData(npsnFilter, tahunFilter, forceRefresh) {
   try {
-    var cacheKey = "ADM_MURID_DASH_" + (npsnFilter || "ALL") + "_" + (tahunFilter || "ALL");
+    var cacheKey = "ADM_MURID_DASH_V2_" + (npsnFilter || "ALL") + "_" + (tahunFilter || "ALL");
     if (!forceRefresh) {
       var cached = getLargeCache(cacheKey);
       if (cached) return cached;
@@ -1030,7 +1030,7 @@ function admMurid_getDashboardData(npsnFilter, tahunFilter, forceRefresh) {
       var sek = masterSekolah[j];
       var rNpsn = String(sek.npsn || "").trim();
       var rJenjang = String(sek.jenjang || "").trim().toUpperCase();
-      var rNama = String(sek.nama || "").trim();
+      var rNama = String(sek.nama_sekolah || sek.nama || "").trim();
       
       if (rNpsn !== "") {
         // SPMB, Cetak Ijazah, Arsip Ijazah, dan Arsip TKA merupakan kewajiban tingkat SD

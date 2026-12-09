@@ -140,7 +140,15 @@ Catat setiap perbaikan yang sudah selesai di tabel ini agar mudah ditelusuri:
 | 2026-12-08 | Fase 5 (Kartu Kompak Mobile) | `css_sultan.html` | Optimasi ukuran kartu metrik Row 1, Row 2 (kartu pertama horizontal + 2×2 kompak), dan padding list card khusus layar `< 768px` agar tidak terlalu panjang ke bawah di HP | Selesai |
 | 2026-12-08 | Fase 5 (Penomoran List Terpusat) | `css_sultan.html` | Ubah `.dashlapbul-badge-idx` dari kotak badge menjadi angka teks biasa (`1.`, `2.`, `tabular-nums`, sejajar flex) di seluruh daftar dasbor untuk mempercepat pembacaan | Selesai |
 | 2026-12-09 | Fase 5 (Dasbor PTK SDN & Sub-Dasbor PTK) | `css_sultan.html`, `page_ptk_dashboard_sdn.html`, `page_ptk_dashboard_sds.html`, `page_ptk_dashboard_paud.html` | Perbaiki grid 7 KPI simetris (`.sultan-kpi-7-grid`), selaraskan warna kartu grafik Dark Mode ke `#181a1b`, tingkatkan kontras bar formasi & label angka langsung, tambah `.sultan-text-indigo` adaptif, tambah `.filter-meta-group`, bersihkan 44 `\"`, dan pakai fallback `window.LAPBUL_GLOBAL_MASTER` | Selesai |
-| | | | | |
+| 2026-12-09 | Fase 5 (Dasbor SIABA & Filter/Pill Terpusat) | `css_sultan.html`, `page_siaba_dashboard.html` | Perbaiki urutan Filter Bar Mobile tanpa segmented switch (`:not(:has(.sultan-segmented-switch))`), ubah pill `.dashsiaba-link-detail` Dark Mode ke tinted dark glass, buat border Doughnut & Grafik Tren adaptif (`11px`, `precision: 0`, warna `"Pulang Awal"` kontras), tambah badge unit kerja & penomoran list pada tabel Tidak Presensi | Selesai |
+| 2026-12-09 | Fase 5 (Dasbor SIABA: Single Source of Filter) | `Siaba_dashboard.gs`, `Siaba_presensi.gs`, `page_siaba_dashboard.html` | Sinkronisasi penuh Filter `Tahun`, `Bulan` (termasuk opsi `Semua Bulan (1 Tahun)`), dan `Unit Kerja` ke seluruh kartu KPI, Doughnut Akumulasi Status, Rincian Status Modul, tabel Tidak Presensi, dan Grafik Tren Tahunan + badge indikator periode aktif | Selesai |
+| 2026-12-09 | Fase 5 (Dasbor SIABA: Panel Monitoring Ketidakhadiran) | `css_sultan.html`, `page_siaba_dashboard.html` | Redesign Master–Detail tabel `Unit Tidak Presensi` & `Rincian Pegawai Tidak Presensi`: perbaikan filter `jml > 0` agar jumlah ASN unit klop dengan rincian, kolom eksplisit (`PEGAWAI` + total kejadian & `FREKUENSI` `x`), badge bertingkat keparahan (`1–2x`, `3–4x`, `≥5x`), summary pill bar, mini bar proporsi unit, pencarian cepat, dan *empty state* positif unit tertib | Selesai |
+| 2026-12-09 | Fase 5 (Dasbor Data Murid: Rombak Total) | `Murid.gs`, `page_murid_dashboard.html` | Sinkronkan Total = L + P = Jumlah Kelas di `Murid.gs`, tambah `coverage` & `schools`, rombak total `page_murid_dashboard.html` (4 KPI + progress cakupan, 2 grafik berdampingan Komposisi Kelas & Tren Bulanan *null-padded* adaptif Dark Mode, serta tabel Sebaran Murid Per Sekolah dengan pencarian cepat) | Selesai |
+| 2026-12-09 | Fase 5 (Dasbor Administrasi Murid) | `page_adm_murid_dashboard.html` | Hapus `<style>` lokal, selaraskan Skeleton Row 2 ke `.sultan-row2-status-grid`, dan tambah `.filter-meta-group` (`sync-badge-modern`) | Selesai |
+| 2026-12-09 | Fase 5 (Dasbor Seragam Gratis) | `page_adm_murid_seragam_dashboard.html` | Hapus `<style>` lokal, selaraskan Skeleton Row 2 ke `.sultan-row2-status-grid` + `.sultan-row2-item`, dan tambah `.filter-meta-group` (`sync-badge-modern`) | Selesai |
+| 2026-12-09 | Fase 5 (Dasbor Administrasi PTK) | `page_adm_ptk_dashboard.html` | Hapus `<style>` lokal, selaraskan Skeleton Row 2 ke `.sultan-row2-status-grid` + `.sultan-row2-item`, dan ganti ikon `fa-spinner` kartu Diproses ke `fa-hourglass-half` | Selesai |
+| 2026-12-09 | Fase 5 (Dasbor KKG / Komunitas Belajar) | `page_kombel_dashboard.html` | Hapus `<style>` lokal, selaraskan Skeleton Row 2 ke `.sultan-row2-status-grid` + `.sultan-row2-item`, dan ganti ikon `fa-spinner` kartu Diproses ke `fa-hourglass-half` | Selesai |
+| 2026-12-09 | Fase 5 (Dasbor Kemitraan & Kerja Sama) | `page_kemitraan_dashboard.html` | Hapus `<style>` lokal, selaraskan Skeleton Row 2 ke `.sultan-row2-status-grid` + `.sultan-row2-item`, dan ganti ikon `fa-spinner` kartu Diproses ke `fa-hourglass-half` | Selesai |
 
 ---
 
@@ -168,3 +176,22 @@ Catat setiap perbaikan yang sudah selesai di tabel ini agar mudah ditelusuri:
 - [x] **PTK-5** Tambahkan `.filter-meta-group` (`sync-badge-modern`) di kanan Filter Bar pada dasbor PTK SDN, SDS, dan PAUD.
 - [x] **PTK-6** Bersihkan 44 bug `\"` di `page_ptk_dashboard_sdn.html` (17), `page_ptk_dashboard_sds.html` (14), dan `page_ptk_dashboard_paud.html` (13) serta selaraskan fallback `window.LAPBUL_GLOBAL_MASTER`.
 - [x] **PTK-7** Perbaiki bug CSS `.sultan-matriks-freeze-col` (`left: 0`, latar opak Light/Dark Mode), aktifkan freeze 1 kolom pada *Keadaan Pegawai* & *Rekapitulasi Kebutuhan Guru* (SDN/SDS/PAUD), serta aktifkan freeze 2 kolom 2D (`No` + `NAMA PTK`) pada *Daftar Nama PTK Pensiun* (`page_ptk_dashboard_sdn.html`).
+
+---
+
+## Checklist Audit Dasbor SIABA (2026-12-09)
+
+- [x] **SIABA-1** Perbaiki urutan Filter Bar Mobile untuk halaman tanpa *segmented switch* via `:has(.sultan-segmented-switch)` di `css_sultan.html` dan tambahkan `.filter-meta-group` (`Data Real-Time SIABA`) di kanan Filter Bar.
+- [x] **SIABA-2** Ubah tombol `"Detail Progres >"` (`.btn-minimal-detail`, `.dashsiaba-link-detail`) di Dark Mode menjadi *tinted dark glass* dengan kontras teks tinggi + padding kompak di Mobile.
+- [x] **SIABA-3** Buat `borderColor` Doughnut Chart adaptif Dark/Light Mode dan seragamkan pemisah ribuan (`toLocaleString('id-ID')`) di pusat Doughnut, progress bar, dan mini box rincian.
+- [x] **SIABA-4** Tingkatkan keterbacaan Grafik Tren Tahunan (font `11px`, hapus `stepSize: 1` agar sumbu Y tidak menumpuk, warna `"Pulang Awal"` amber kontras, plus *auto re-render* saat toggle Dark Mode).
+- [x] **SIABA-5** Tambahkan penomoran teks biasa (`.dashlapbul-badge-idx`), sub-label asal sekolah di bawah Nama ASN, sticky vertical header (`.sultan-table-th`), `max-height: 360px`, petunjuk klik-filter unit, dan badge unit aktif di tabel Tidak Presensi.
+- [x] **SIABA-6** Sinkronkan seluruh komponen Dasbor SIABA (`4 kartu KPI`, `Akumulasi Status`, `Rincian Status Modul`, 2 tabel `Tidak Presensi`, dan `Grafik Tren Tahunan`) terhadap satu Filter Bar (`Tahun`, `Bulan` + opsi `Semua Bulan`, dan `Unit Kerja` khusus unit pengguna SIABA/ASN) dengan *pre-aggregation* `byUnit` di `Siaba_dashboard.gs` agar perpindahan `Unit Kerja` & `Bulan` berjalan instan 0 ms tanpa *stuck loading*, lengkap dengan badge indikator periode aktif dan animasi grafik tren.
+- [x] **SIABA-7** Redesign profesional Panel Monitoring Ketidakhadiran (`Unit Tidak Presensi` & `Rincian ASN Tidak Presensi`) dengan sinkronisasi hitungan `jml > 0`, kolom eksplisit (`ASN` + `x kejadian` & `FREKUENSI`), badge severity (`1–2x`, `3–4x`, `≥5x`), bar proporsi unit, strip ringkasan total, pencarian cepat, istilah `ASN`, dan status positif `"Presensi Tertib!"` di `css_sultan.html` & `page_siaba_dashboard.html`.
+
+---
+
+## Checklist Audit Dasbor Data Murid (2026-12-09)
+
+- [x] **MURID-1** Perbaiki bug inkonsistensi hitungan `Total` vs `L + P` pada `getDashboardMuridData()` di `Murid.gs` dan tambahkan metrik `coverage` serta daftar `schools`.
+- [x] **MURID-2** Rombak total `page_murid_dashboard.html` (hapus `<style>` lokal, 4 KPI eksekutif termasuk rasio `%` & cakupan sekolah lapor, 2 grafik berdampingan Komposisi Kelas & Tren Bulanan adaptif Dark Mode tanpa garis terjun ke `0`, serta tabel Sebaran Murid Per Sekolah).
