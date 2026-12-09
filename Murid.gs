@@ -711,17 +711,24 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
               return fallback;
             };
 
-            var idxTkAL = getColPByHdr(["tk_a_l", "tk a l", "a l"], letterToColIndex("AF")); // 31
-            var idxTkAP = getColPByHdr(["tk_a_p", "tk a p", "a p"], letterToColIndex("AG")); // 32
-            var idxTkBL = getColPByHdr(["tk_b_l", "tk b l", "b l"], letterToColIndex("AI")); // 34
-            var idxTkBP = getColPByHdr(["tk_b_p", "tk b p", "b p"], letterToColIndex("AJ")); // 35
-            var idxKbL  = getColPByHdr(["kb_l", "kb l"], letterToColIndex("AL"));   // 37
-            var idxKbP  = getColPByHdr(["kb_p", "kb p"], letterToColIndex("AM"));   // 38
-            var idxSpsL = getColPByHdr(["sps_l", "sps l"], letterToColIndex("AO"));  // 40
-            var idxSpsP = getColPByHdr(["sps_p", "sps p"], letterToColIndex("AP"));  // 41
+            var idxTkAL = getColPByHdr(["a_akhir_l", "tk_a_l", "tk a l", "a l"], letterToColIndex("AF")); // 31
+            var idxTkAP = getColPByHdr(["a_akhir_p", "tk_a_p", "tk a p", "a p"], letterToColIndex("AG")); // 32
+            var idxTkBL = getColPByHdr(["b_akhir_l", "tk_b_l", "tk b l", "b l"], letterToColIndex("AI")); // 34
+            var idxTkBP = getColPByHdr(["b_akhir_p", "tk_b_p", "tk b p", "b p"], letterToColIndex("AJ")); // 35
+            var idxKbL  = getColPByHdr(["kb_akhir_l", "kb_l", "kb l"], letterToColIndex("AL"));   // 37
+            var idxKbP  = getColPByHdr(["kb_akhir_p", "kb_p", "kb p"], letterToColIndex("AM"));   // 38
+            var idxSpsL = getColPByHdr(["sps_akhir_l", "sps_l", "sps l"], letterToColIndex("AO"));  // 40
+            var idxSpsP = getColPByHdr(["sps_akhir_p", "sps_p", "sps p"], letterToColIndex("AP"));  // 41
             var idxTotalUsiaL = getColPByHdr(["total_l", "total l", "total usia l"], letterToColIndex("AC")); // 28
             var idxTotalUsiaP = getColPByHdr(["total_p", "total p", "total usia p"], letterToColIndex("AD")); // 29
             var idxTotalMuridP = getColPByHdr(["total_murid", "total murid"], letterToColIndex("AZ")); // 51 (AZ)
+
+            var usiaLCols = ["u01_akhir_l", "u12_akhir_l", "u23_akhir_l", "u34_akhir_l", "u45_akhir_l", "u56_akhir_l", "u6_akhir_l"]
+              .map(function(cName) { return headersP.indexOf(cName); })
+              .filter(function(idx) { return idx > -1; });
+            var usiaPCols = ["u01_akhir_p", "u12_akhir_p", "u23_akhir_p", "u34_akhir_p", "u45_akhir_p", "u56_akhir_p", "u6_akhir_p"]
+              .map(function(cName) { return headersP.indexOf(cName); })
+              .filter(function(idx) { return idx > -1; });
 
             for (var i = 0; i < dataPAUD.length; i++) {
                 var row = dataPAUD[i];
@@ -762,6 +769,9 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
                     // Gunakan data per rombel agar 100% presisi dan sinkron dengan kartu rincian kelas
                     vL = sumRombelL;
                     vP = sumRombelP;
+                } else if (usiaLCols.length > 0 || usiaPCols.length > 0) {
+                    vL = usiaLCols.reduce(function(acc, idx) { return acc + getNum(row[idx]); }, 0);
+                    vP = usiaPCols.reduce(function(acc, idx) { return acc + getNum(row[idx]); }, 0);
                 } else if ((vL > 1000 || vP > 1000)) {
                     vL = 0;
                     vP = 0;
