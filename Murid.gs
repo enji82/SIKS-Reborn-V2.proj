@@ -142,9 +142,9 @@ function getDataMuridPAUDRombel() {
       [murid_colIdx_(h, ["5-6 l"], 24), murid_colIdx_(h, ["5-6 p"], 25)],
       [murid_colIdx_(h, ["> 6 l", ">6 l"], 26), murid_colIdx_(h, ["> 6 p", ">6 p"], 27)]
     ];
-    var iAL = murid_colIdx_(h, ["a l", "a_l", "kel_a_l"], 31), iAP = murid_colIdx_(h, ["a p", "a_p", "kel_a_p"], 32);
-    var iBL = murid_colIdx_(h, ["b l", "b_l", "kel_b_l"], 34), iBP = murid_colIdx_(h, ["b p", "b_p", "kel_b_p"], 35);
-    var iKbL = murid_colIdx_(h, ["kb l", "kb_l", "kel_kb_l"], 37), iKbP = murid_colIdx_(h, ["kb p", "kb_p", "kel_kb_p"], 38);
+    var iAL = murid_colIdx_(h, ["a_akhir_l", "a l", "a_l", "kel_a_l"], 31), iAP = murid_colIdx_(h, ["a_akhir_p", "a p", "a_p", "kel_a_p"], 32);
+    var iBL = murid_colIdx_(h, ["b_akhir_l", "b l", "b_l", "kel_b_l"], 34), iBP = murid_colIdx_(h, ["b_akhir_p", "b p", "b_p", "kel_b_p"], 35);
+    var iKbL = murid_colIdx_(h, ["kb_akhir_l", "kb l", "kb_l", "kel_kb_l"], 37), iKbP = murid_colIdx_(h, ["kb_akhir_p", "kb p", "kb_p", "kel_kb_p"], 38);
 
     var out = [];
     central.rows.forEach(function(r) {
@@ -205,9 +205,9 @@ function getDataMuridPAUDJK() {
       [murid_colIdx_(h, ["5-6 l"], 24), murid_colIdx_(h, ["5-6 p"], 25)],
       [murid_colIdx_(h, ["> 6 l", ">6 l"], 26), murid_colIdx_(h, ["> 6 p", ">6 p"], 27)]
     ];
-    var iAL = murid_colIdx_(h, ["a l", "a_l", "kel_a_l"], 31), iAP = murid_colIdx_(h, ["a p", "a_p", "kel_a_p"], 32);
-    var iBL = murid_colIdx_(h, ["b l", "b_l", "kel_b_l"], 34), iBP = murid_colIdx_(h, ["b p", "b_p", "kel_b_p"], 35);
-    var iKbL = murid_colIdx_(h, ["kb l", "kb_l", "kel_kb_l"], 37), iKbP = murid_colIdx_(h, ["kb p", "kb_p", "kel_kb_p"], 38);
+    var iAL = murid_colIdx_(h, ["a_akhir_l", "a l", "a_l", "kel_a_l"], 31), iAP = murid_colIdx_(h, ["a_akhir_p", "a p", "a_p", "kel_a_p"], 32);
+    var iBL = murid_colIdx_(h, ["b_akhir_l", "b l", "b_l", "kel_b_l"], 34), iBP = murid_colIdx_(h, ["b_akhir_p", "b p", "b_p", "kel_b_p"], 35);
+    var iKbL = murid_colIdx_(h, ["kb_akhir_l", "kb l", "kb_l", "kel_kb_l"], 37), iKbP = murid_colIdx_(h, ["kb_akhir_p", "kb p", "kb_p", "kel_kb_p"], 38);
 
     var out = [];
     central.rows.forEach(function(r) {
