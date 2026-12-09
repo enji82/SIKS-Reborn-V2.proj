@@ -934,6 +934,7 @@ function updateDataPTK(form, base64Data, fileName, jenisDokumen) {
     var rowIndex = -1;
     var selfId = String(form.id || "").trim();
     for (var i = 1; i < data.length; i++) {
+      if (ctx.useCentral && c.jenjang > -1 && String(data[i][c.jenjang] || "").trim() !== "SD Negeri") continue;
       var rId = String(data[i][c.id] || "").trim();
       var rOldId = c.old_id > -1 ? String(data[i][c.old_id] || "").trim() : "";
       if (rId === selfId || (rOldId && rOldId === selfId)) { rowIndex = i + 1; break; }
@@ -945,8 +946,10 @@ function updateDataPTK(form, base64Data, fileName, jenisDokumen) {
         for (var i = 1; i < data.length; i++) {
             if (i + 1 === rowIndex) continue;
             if (ctx.useCentral && c.jenjang > -1 && String(data[i][c.jenjang] || "").trim() !== "SD Negeri") continue;
-            var rowNip = String(data[i][c.nip] || "").trim().replace(/[^0-9]/g, '');
             var rowId  = String(data[i][c.id] || "").trim();
+            var rowOldId = c.old_id > -1 ? String(data[i][c.old_id] || "").trim() : "";
+            if (rowId === selfId || (rowOldId && rowOldId === selfId)) continue;
+            var rowNip = String(data[i][c.nip] || "").trim().replace(/[^0-9]/g, '');
             if (rowNip === inputNip) return "Gagal: NIP " + inputNip + " sudah dipakai oleh " + data[i][c.nama_lengkap] + " (ID: " + rowId + ")";
         }
     }
