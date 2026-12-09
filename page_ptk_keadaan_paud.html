@@ -197,7 +197,7 @@
         try {
             var user = getSesiUser() || {};
             KEADAANPTKPAUD_IS_ADMIN = ((typeof checkUserRoleIsAdmin === "function" && checkUserRoleIsAdmin()) || (user.role || "").toLowerCase().includes("admin"));
-            KEADAANPTKPAUD_USER_NPSN = user.npsn || user.username || "";
+            KEADAANPTKPAUD_USER_NPSN = String(user.npsn || user.username || user.unit || "").trim();
         } catch (e) { KEADAANPTKPAUD_IS_ADMIN = false; KEADAANPTKPAUD_USER_NPSN = ""; }
 
         keadaanptkpaud_renderToolbar();
@@ -247,15 +247,16 @@
             }
             SultanUI.showLoading('#keadaanptkpaud_loadingState', 'Memvalidasi Akses...');
             google.script.run.withSuccessHandler(function (resUnit) {
-                var dataUnit = JSON.parse(resUnit);
-                if (dataUnit.error) {
-                    $('#keadaanptkpaud_loadingState').find('.sultan-loading-text').html('<span class="text-danger"><i class="fas fa-exclamation-triangle fa-2x mb-2"></i><br>' + keadaanptkpaud_escapeHtml(dataUnit.error) + '</span>');
-                    return;
+                try {
+                    var dataUnit = JSON.parse(resUnit);
+                    KEADAANPTKPAUD_UNIT_TERKUNCI = (dataUnit && !dataUnit.error && dataUnit.unitKerja) ? dataUnit.unitKerja : KEADAANPTKPAUD_USER_NPSN;
+                } catch (e) {
+                    KEADAANPTKPAUD_UNIT_TERKUNCI = KEADAANPTKPAUD_USER_NPSN;
                 }
-                KEADAANPTKPAUD_UNIT_TERKUNCI = dataUnit.unitKerja;
                 keadaanptkpaud_tarikDataServer();
-            }).withFailureHandler(function (err) {
-                $('#keadaanptkpaud_loadingState').find('.sultan-loading-text').html('<span class="text-danger"><i class="fas fa-wifi fa-2x mb-2"></i><br>Koneksi Terputus: ' + keadaanptkpaud_escapeHtml(err.message) + '</span>');
+            }).withFailureHandler(function () {
+                KEADAANPTKPAUD_UNIT_TERKUNCI = KEADAANPTKPAUD_USER_NPSN;
+                keadaanptkpaud_tarikDataServer();
             }).getUnitKerjaByNpsnPTK(KEADAANPTKPAUD_USER_NPSN);
         }
     }
@@ -353,13 +354,14 @@
 
         var filteredData = KEADAANPTKPAUD_CACHE_DATA.filter(function (row) {
             var rUnit = String(row[0] || "").trim();
+            var rNpsn = String(row[1] || "").trim();
             var rJenjang = String(row[2] || "").trim();
 
             var passUnit = false;
             if (KEADAANPTKPAUD_IS_ADMIN) {
                 passUnit = (fUnit === "SEMUA" || rUnit === fUnit);
             } else {
-                passUnit = (rUnit === KEADAANPTKPAUD_UNIT_TERKUNCI);
+                passUnit = (rNpsn === KEADAANPTKPAUD_USER_NPSN);
             }
 
             var passJenjang = (fJenjang === "SEMUA" || rJenjang === fJenjang);
