@@ -290,7 +290,7 @@ function home_getRingkasanSekolah(npsn) {
     var keys = Object.keys(d);
 
     // ---------- PTK ----------
-    var ptk = { total: 0, cpns: 0, pns: 0, pppk: 0, pppkpw: 0, nonasn: 0, gty: 0, pty: 0, gtt: 0, ptt: 0, kepala: 0, gurukelas: 0, pjok: 0, pai: 0, gurulain: 0, tendik: 0 };
+    var ptk = { total: 0, cpns: 0, pns: 0, pppk: 0, pppkpw: 0, nonasn: 0, gty: 0, pty: 0, gtt: 0, ptt: 0, kepala: 0, gurukelas: 0, gurupendamping: 0, pjok: 0, pai: 0, gurulain: 0, tendik: 0 };
     var guruLainPfx = ['gpa_kris_', 'gpa_kat_', 'gbing_', 'gmap_'];
     var tendikPfx = ['puo_', 'olo_', 'plo_', 'ptlo_', 'adm_kan_', 'pjg_', 'tas_', 'pust_', 'tdklain_'];
     var stSuffix = /_(cpns|pns|pppk_pw|pppk|gty|gtt|pty|ptt|non_asn)$/;
@@ -335,6 +335,7 @@ function home_getRingkasanSekolah(npsn) {
             var st = String(it.status || it.status_kepegawaian || '').toUpperCase();
             ptk.total++;
             if (jab.indexOf('kepala') > -1 || jab === 'ks' || jab === 'kepsek') ptk.kepala++;
+            else if (jab.indexOf('pendamping') > -1) ptk.gurupendamping++;
             else if (jab.indexOf('pjok') > -1 || jab.indexOf('olahraga') > -1 || jab.indexOf('penjas') > -1) ptk.pjok++;
             else if (jab.indexOf('pai') > -1 || jab.indexOf('agama islam') > -1) ptk.pai++;
             else if (jab.indexOf('kelas') > -1) ptk.gurukelas++;
@@ -384,6 +385,14 @@ function home_getRingkasanSekolah(npsn) {
         murid.l += l; murid.p += p;
       });
       murid.total = murid.l + murid.p || num(d['total_murid']);
+      var kbJml = num(d['kb_l']) + num(d['kb_p']) || num(d['kb']);
+      var klsAJml = num(d['tk_a_l']) + num(d['tk_a_p']) || num(d['kelompok_a_l']) + num(d['kelompok_a_p']) || num(d['kelas_a']);
+      var klsBJml = num(d['tk_b_l']) + num(d['tk_b_p']) || num(d['kelompok_b_l']) + num(d['kelompok_b_p']) || num(d['kelas_b']);
+      murid.perKelas = [
+        { kelas: 'KB', jumlah: kbJml },
+        { kelas: 'Kelas A', jumlah: klsAJml },
+        { kelas: 'Kelas B', jumlah: klsBJml }
+      ];
     }
 
     return {

@@ -213,7 +213,7 @@
               <div class="home-sum-pill" style="background:rgba(108,117,125,0.08);"><div class="home-sum-num " style="color:#6c757d;" id="home-ptk-nonasn">-</div><div class="home-sum-lbl">Non ASN</div></div>
             </div>
             <div class="home-sum-sublbl">Jabatan</div>
-            <div class="home-sum-row">
+            <div class="home-sum-row" id="home-ptk-jabatan-row">
               <div class="home-sum-pill" style="background:rgba(128,0,0,0.07);"><div class="home-sum-num " style="color:#800000;" id="home-ptk-kepala">-</div><div class="home-sum-lbl">Kepala</div></div>
               <div class="home-sum-pill" style="background:rgba(13,110,253,0.07);"><div class="home-sum-num " style="color:#0d6efd;" id="home-ptk-gurukelas">-</div><div class="home-sum-lbl">Guru Kelas</div></div>
               <div class="home-sum-pill" style="background:rgba(25,135,84,0.07);"><div class="home-sum-num " style="color:#198754;" id="home-ptk-pjok">-</div><div class="home-sum-lbl">Guru PJOK</div></div>
@@ -990,11 +990,11 @@
         $('#home-school-summary-subtitle').text(
           'rekap ptk & murid berdasarkan unggahan terakhir laporan bulan ' + d.bulan + ' ' + d.tahun
         );
-        if (d.jenjang === 'PAUD') $('#home-murid-kelas-collapse').hide();
         var stSek = String(d.statusSekolah || u.status_sekolah || u.status || '').toLowerCase();
         var unitLow = String(u.unit || u.nama_sekolah || '').toLowerCase();
-        var isSwasta = stSek.indexOf('swasta') !== -1 || (d.jenjang === 'SD' && unitLow.indexOf('sdn') === -1 && (unitLow.indexOf('sds') !== -1 || unitLow.indexOf('sd ') !== -1));
-        renderHomeSchoolSummary(d.ptk, d.murid, isSwasta);
+        var isPaud = d.jenjang === 'PAUD';
+        var isSwasta = isPaud || stSek.indexOf('swasta') !== -1 || (d.jenjang === 'SD' && unitLow.indexOf('sdn') === -1 && (unitLow.indexOf('sds') !== -1 || unitLow.indexOf('sd ') !== -1));
+        renderHomeSchoolSummary(d.ptk, d.murid, isSwasta, isPaud);
       })
       .withFailureHandler(function (err) {
         console.warn('muatRingkasanSekolahHome error:', err);
@@ -1002,7 +1002,7 @@
       })
       .home_getRingkasanSekolah(npsn);
   }
-  function renderHomeSchoolSummary(ptk, murid, isSwasta) {
+  function renderHomeSchoolSummary(ptk, murid, isSwasta, isPaud) {
     if (ptk) {
       $('#home-ptk-total').text(ptk.total != null ? ptk.total : 0);
       if (isSwasta) {
@@ -1026,12 +1026,27 @@
         $('#home-ptk-pppkpw').text(ptk.pppkpw != null ? ptk.pppkpw : 0);
         $('#home-ptk-nonasn').text(ptk.nonasn != null ? ptk.nonasn : 0);
       }
-      $('#home-ptk-kepala').text(ptk.kepala != null ? ptk.kepala : 0);
-      $('#home-ptk-gurukelas').text(ptk.gurukelas != null ? ptk.gurukelas : 0);
-      $('#home-ptk-pjok').text(ptk.pjok != null ? ptk.pjok : 0);
-      $('#home-ptk-pai').text(ptk.pai != null ? ptk.pai : 0);
-      $('#home-ptk-gurulain').text(ptk.gurulain != null ? ptk.gurulain : 0);
-      $('#home-ptk-tendik').text(ptk.tendik != null ? ptk.tendik : 0);
+      if (isPaud) {
+        var paudJab = [
+          { lbl: 'Kepala', val: ptk.kepala || 0, bg: 'rgba(128,0,0,0.07)', color: '#800000' },
+          { lbl: 'Guru Kelas', val: ptk.gurukelas || 0, bg: 'rgba(13,110,253,0.07)', color: '#0d6efd' },
+          { lbl: 'Guru Pendamping', val: ptk.gurupendamping || 0, bg: 'rgba(25,135,84,0.07)', color: '#198754' },
+          { lbl: 'Guru Lainnya', val: ptk.gurulain || 0, bg: 'rgba(111,66,193,0.07)', color: '#6f42c1' },
+          { lbl: 'Tendik', val: ptk.tendik || 0, bg: 'rgba(108,117,125,0.08)', color: '#6c757d' }
+        ];
+        $('#home-ptk-jabatan-row').html(paudJab.map(function (it) {
+          return '<div class="home-sum-pill" style="background:' + it.bg + ';">' +
+            '<div class="home-sum-num" style="color:' + it.color + ';">' + it.val + '</div>' +
+            '<div class="home-sum-lbl">' + it.lbl + '</div></div>';
+        }).join(''));
+      } else {
+        $('#home-ptk-kepala').text(ptk.kepala != null ? ptk.kepala : 0);
+        $('#home-ptk-gurukelas').text(ptk.gurukelas != null ? ptk.gurukelas : 0);
+        $('#home-ptk-pjok').text(ptk.pjok != null ? ptk.pjok : 0);
+        $('#home-ptk-pai').text(ptk.pai != null ? ptk.pai : 0);
+        $('#home-ptk-gurulain').text(ptk.gurulain != null ? ptk.gurulain : 0);
+        $('#home-ptk-tendik').text(ptk.tendik != null ? ptk.tendik : 0);
+      }
     }
     if (murid) {
       $('#home-murid-total').text(murid.total != null ? murid.total : 0);
