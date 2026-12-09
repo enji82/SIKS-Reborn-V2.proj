@@ -889,7 +889,7 @@ function getRekapData(targetInput) {
             cmA: 0, cmH: 0, capA: 0, capH: 0, cltnA: 0, cltnH: 0
           };
         }
-        if (jenis.indexOf("TAHUNAN") > -1 || jenis === "CT") { byKey[key].ctA += 1; byKey[key].ctH += jml; }
+        if (jenis.indexOf("TAHUNAN") > -1 || jenis.indexOf("UMROH") > -1 || jenis === "CT") { byKey[key].ctA += 1; byKey[key].ctH += jml; }
         else if (jenis.indexOf("BESAR") > -1 || jenis === "CB") { byKey[key].cbA += 1; byKey[key].cbH += jml; }
         else if (jenis.indexOf("SAKIT") > -1 || jenis === "CS") { byKey[key].csA += 1; byKey[key].csH += jml; }
         else if (jenis.indexOf("MELAHIRKAN") > -1 || jenis === "CM") { byKey[key].cmA += 1; byKey[key].cmH += jml; }
