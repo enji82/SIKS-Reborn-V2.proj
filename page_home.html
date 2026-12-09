@@ -1002,90 +1002,32 @@
 
   function muatRingkasanSekolahHome(u) {
     var npsn = String(u.npsn || u.username || '').trim();
-    var unit = String(u.unit || u.nama_sekolah || '').trim();
-    var jenjang = String(u.jenjang || '').trim().toUpperCase();
-    if (!jenjang) {
-      var unitUpper = unit.toUpperCase();
-      if (unitUpper.indexOf('TK') !== -1 || unitUpper.indexOf('KB') !== -1 || unitUpper.indexOf('SPS') !== -1 || unitUpper.indexOf('PAUD') !== -1) {
-        jenjang = 'PAUD';
-      } else {
-        jenjang = 'SD';
-      }
-    }
-
-    if (npsn) {
-      google.script.run
-        .withSuccessHandler(function (rows) {
-          if (!Array.isArray(rows)) return;
-          var ptk = { total: rows.length, cpns: 0, pns: 0, pppk: 0, pppkpw: 0, nonasn: 0, kepala: 0, gurukelas: 0, pjok: 0, pai: 0, tendik: 0 };
-          rows.forEach(function (r) {
-            var st = String(r.status_kepegawaian || r.status || r.kepegawaian || '').toUpperCase().trim();
-            if (st.indexOf('CPNS') !== -1) ptk.cpns++;
-            else if (st.indexOf('PPPK') !== -1 && (st.indexOf('PW') !== -1 || st.indexOf('PARUH') !== -1)) ptk.pppkpw++;
-            else if (st.indexOf('PPPK') !== -1 || st.indexOf('P3K') !== -1) ptk.pppk++;
-            else if (st.indexOf('PNS') !== -1) ptk.pns++;
-            else ptk.nonasn++;
-
-            var jb = String(r.jabatan || r.jenis_ptk || r.tugas_pokok || '').toUpperCase().trim();
-            if (jb.indexOf('KEPALA') !== -1) ptk.kepala++;
-            else if (jb.indexOf('PJOK') !== -1 || jb.indexOf('PENJAS') !== -1 || jb.indexOf('OLAHRAGA') !== -1) ptk.pjok++;
-            else if (jb.indexOf('PAI') !== -1 || jb.indexOf('AGAMA') !== -1) ptk.pai++;
-            else if (jb.indexOf('GURU') !== -1 || jb.indexOf('KELAS') !== -1) ptk.gurukelas++;
-            else ptk.tendik++;
-          });
-          renderHomeSchoolSummary(ptk, null);
-        })
-        .withFailureHandler(function (err) {
-          console.warn('muatRingkasanSekolahHome PTK error:', err);
-        })
-        .getPTKSekolahByNpsnLapbul(npsn, jenjang);
-    }
-
-    var now = new Date();
-    var thnNow = String(now.getFullYear());
-    var blnNow = now.getMonth() + 1;
-
-    function fetchMuridHome(blnTry, allowFallback) {
-      google.script.run
-        .withSuccessHandler(function (res) {
-          if (!res || !res.cards) return;
-          var c = res.cards;
-          var isPaud = jenjang === 'PAUD' && (!c.sd_total || c.sd_total.t === 0);
-          var tot = isPaud ? (c.paud_total || { t: 0, l: 0, p: 0 }) : (c.sd_total || { t: 0, l: 0, p: 0 });
-          if ((!tot.t || tot.t === 0) && allowFallback && blnTry > 1) {
-            fetchMuridHome(blnTry - 1, false);
-            return;
-          }
-          var perKelas = [];
-          if (isPaud) {
-            if (c.paud_tk_a && c.paud_tk_a.t > 0) perKelas.push({ kelas: 'TK A', jumlah: c.paud_tk_a.t });
-            if (c.paud_tk_b && c.paud_tk_b.t > 0) perKelas.push({ kelas: 'TK B', jumlah: c.paud_tk_b.t });
-            if (c.paud_kb && c.paud_kb.t > 0) perKelas.push({ kelas: 'KB', jumlah: c.paud_kb.t });
-            if (c.paud_sps && c.paud_sps.t > 0) perKelas.push({ kelas: 'SPS', jumlah: c.paud_sps.t });
-          } else {
-            for (var k = 1; k <= 6; k++) {
-              var ck = c['sd_k' + k];
-              if (ck) perKelas.push({ kelas: 'Kelas ' + k, jumlah: ck.t || 0 });
-            }
-          }
-          var namaBulanList = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-          var namaBln = namaBulanList[blnTry - 1] || '';
-          $('#home-school-summary-subtitle').text('rekap ptk & murid berdasarkan unggahan terakhir laporan bulan ' + namaBln + ' ' + thnNow);
-          renderHomeSchoolSummary(null, {
-            total: tot.t || 0,
-            l: tot.l || 0,
-            p: tot.p || 0,
-            perKelas: perKelas
-          });
-        })
-        .withFailureHandler(function (err) {
-          console.warn('muatRingkasanSekolahHome Murid error:', err);
-        })
-        .getDashboardMuridData(thnNow, String(blnTry), npsn, unit);
-    }
-    fetchMuridHome(blnNow, true);
+    if (!npsn) return;
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || res.status !== 'success') {
+          console.warn('home_getRingkasanSekolah:', res && res.message);
+          $('#home-school-summary-subtitle').text('gagal memuat rekap laporan bulan');
+          return;
+        }
+        if (!res.data) {
+          $('#home-school-summary-subtitle').text('belum ada unggahan laporan bulan');
+          renderHomeSchoolSummary({}, { total: 0, l: 0, p: 0, perKelas: [] });
+          return;
+        }
+        var d = res.data;
+        $('#home-school-summary-subtitle').text(
+          'rekap ptk & murid berdasarkan unggahan terakhir laporan bulan ' + d.bulan + ' ' + d.tahun
+        );
+        if (d.jenjang === 'PAUD') $('#home-murid-kelas-collapse').hide();
+        renderHomeSchoolSummary(d.ptk, d.murid);
+      })
+      .withFailureHandler(function (err) {
+        console.warn('muatRingkasanSekolahHome error:', err);
+        $('#home-school-summary-subtitle').text('gagal memuat rekap laporan bulan');
+      })
+      .home_getRingkasanSekolah(npsn);
   }
-
   function renderHomeSchoolSummary(ptk, murid) {
     if (ptk) {
       $('#home-ptk-total').text(ptk.total != null ? ptk.total : 0);
@@ -1139,12 +1081,12 @@
     var lapbulGrid = renderMonthlyGrid(arrBulan, currentMonth, res.uploadedLapbul || {}, false);
     cardsHtml.push(
       '<div class="' + colSize + ' mb-3">' +
-        '<div class="card-sultan h-100 p-3 d-flex flex-column" style="border-radius:14px; border:none; box-shadow: 0 4px 18px rgba(0,0,0,0.06); border-left:4px solid #ffc107;">' +
+        '<div class="card-sultan h-100 p-3 rounded-card-md d-flex flex-column" style="border-top:3px solid #ffc107;">' +
           '<div class="mb-3 d-flex align-items-center justify-content-between">' +
             '<span class="font-weight-bold text-maroon" style="font-size:0.92rem;"><i class="fas fa-file-invoice mr-2 text-warning"></i>Laporan Bulanan</span>' +
             '<span class="badge font-weight-bold px-2 py-1" style="border-radius:999px; background:rgba(255,193,7,0.14); color:#b77900; font-size:0.68rem;">' + lapbulGrid.doneCount + '/' + lapbulGrid.targetCount + ' Lengkap</span>' +
           '</div>' +
-          '<div class="row no-gutters mb-3" style="flex-grow:1; align-content:start;">' + lapbulGrid.html + '</div>' +
+          '<div class="row no-gutters mb-2" style="align-content:start;">' + lapbulGrid.html + '</div>' +
           '<div class="mt-auto pt-2 border-top text-muted d-flex align-items-center justify-content-between" style="font-size:0.72rem; line-height: 1.4;">' +
             '<span><i class="fas fa-clock mr-1"></i> Batas: Tgl 10 bulan berikutnya</span>' +
             '<button class="btn btn-xs btn-outline-warning ml-2 flex-shrink-0 font-weight-bold px-3 py-1" style="border-radius: 999px; font-size: 0.72rem;" onclick="navigatePage(\'lapbul_kelola\')">Kelola</button>' +
@@ -1191,7 +1133,7 @@
 
         skBlocksHtml.push(
           '<div class="col-6 mb-2 px-1 text-center" title="' + tooltip + '">' +
-            '<div class="p-2 d-flex flex-column align-items-center justify-content-center ' + stateClass + '" style="font-size:0.72rem; min-height:95px; border-radius:8px;">' +
+            '<div class="p-2 d-flex flex-column align-items-center justify-content-center ' + stateClass + '" style="font-size:0.72rem; min-height:80px; border-radius:8px;">' +
               '<span class="font-weight-bold mb-1">' + sem.label + '</span>' +
               '<span class="small mb-2" style="font-size: 0.65rem; opacity:0.85;">TA ' + res.skTA + '</span>' +
               '<span>' + stateIcon + '</span>' +
@@ -1202,12 +1144,12 @@
 
       cardsHtml.push(
         '<div class="' + colSize + ' mb-3">' +
-          '<div class="card-sultan h-100 p-3 d-flex flex-column" style="border-radius:14px; border:none; box-shadow: 0 4px 18px rgba(0,0,0,0.06); border-left:4px solid #dc3545;">' +
+          '<div class="card-sultan h-100 p-3 rounded-card-md d-flex flex-column" style="border-top:3px solid #dc3545;">' +
             '<div class="mb-3 d-flex align-items-center justify-content-between">' +
               '<span class="font-weight-bold text-maroon" style="font-size:0.92rem;"><i class="fas fa-file-signature mr-2 text-danger"></i>SK Tugas Mengajar</span>' +
-              '<span class="badge badge-danger font-weight-bold px-2 py-1" style="border-radius:999px; font-size:0.68rem;">Semesteran</span>' +
+              '<span class="badge font-weight-bold px-2 py-1" style="border-radius:999px; background:rgba(220,53,69,0.12); color:#dc3545; font-size:0.68rem;">Semesteran</span>' +
             '</div>' +
-            '<div class="row no-gutters mb-3" style="flex-grow:1; align-content:start;">' + skBlocksHtml.join('') + '</div>' +
+            '<div class="row no-gutters mb-2" style="align-content:start;">' + skBlocksHtml.join('') + '</div>' +
             '<div class="mt-auto pt-2 border-top text-muted d-flex align-items-center justify-content-between" style="font-size:0.72rem; line-height: 1.4;">' +
               '<span><i class="fas fa-clock mr-1"></i> Batas: Awal Semester</span>' +
               '<button class="btn btn-xs btn-outline-danger ml-2 flex-shrink-0 font-weight-bold px-3 py-1" style="border-radius: 999px; font-size: 0.72rem;" onclick="navigatePage(\'sk_data\')">Kelola</button>' +
@@ -1224,12 +1166,12 @@
 
       cardsHtml.push(
         '<div class="' + colSize + ' mb-3">' +
-          '<div class="card-sultan h-100 p-3 d-flex flex-column" style="border-radius:14px; border:none; box-shadow: 0 4px 18px rgba(0,0,0,0.06); border-left:4px solid #6f42c1;">' +
+          '<div class="card-sultan h-100 p-3 rounded-card-md d-flex flex-column" style="border-top:3px solid #6f42c1;">' +
             '<div class="mb-3 d-flex align-items-center justify-content-between">' +
               '<span class="font-weight-bold text-maroon" style="font-size:0.92rem;"><i class="fas fa-fingerprint mr-2" style="color:#6f42c1;"></i>Rekap SIABA</span>' +
               '<span class="badge font-weight-bold px-2 py-1" style="border-radius:999px; background:rgba(111,66,193,0.14); color:#6f42c1; font-size:0.68rem;">' + siabaGrid.doneCount + '/' + siabaGrid.targetCount + ' Lengkap</span>' +
             '</div>' +
-            '<div class="row no-gutters mb-3" style="flex-grow:1; align-content:start;">' + siabaGrid.html + '</div>' +
+            '<div class="row no-gutters mb-2" style="align-content:start;">' + siabaGrid.html + '</div>' +
             '<div class="mt-auto pt-2 border-top text-muted d-flex align-items-center justify-content-between" style="font-size:0.72rem; line-height: 1.4;">' +
               '<span><i class="fas fa-clock mr-1"></i> Batas: Tgl 5 bulan berikutnya</span>' +
               '<button class="btn btn-xs btn-outline-primary ml-2 flex-shrink-0 font-weight-bold px-3 py-1" style="border-radius: 999px; font-size: 0.72rem; border-color:#6f42c1; color:#6f42c1;" onclick="navigatePage(\'siaba_presensi_arsip\')">Kelola</button>' +
