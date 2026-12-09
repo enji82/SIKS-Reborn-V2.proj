@@ -30,6 +30,44 @@ function getLupaSheet_(sheetName) {
 /* ======================================================================
    FUNGSI BACA DATA (GET)
    ====================================================================== */
+function getDaftarTahunLupaPresensi() {
+  try {
+    var sheet = getLupaSheet_(KONFIG_LUPA.SHEET_NAMA);
+    var lastRow = sheet.getLastRow();
+    var currentYear = String(new Date().getFullYear());
+    var tahunSet = {};
+    tahunSet[currentYear] = true;
+
+    if (lastRow >= 2) {
+      var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+      var cTanggal = 3;
+      for (var h = 0; h < headers.length; h++) {
+        var hdr = String(headers[h]).toLowerCase().trim();
+        if (hdr === "tanggal" || hdr === "tgl") {
+          cTanggal = h;
+          break;
+        }
+      }
+      var data = sheet.getRange(2, cTanggal + 1, lastRow - 1, 1).getValues();
+      for (var i = 0; i < data.length; i++) {
+        var norm = normalizeToYMD(data[i][0]);
+        if (norm && norm.length >= 4) {
+          var th = norm.substring(0, 4);
+          if (/^\d{4}$/.test(th)) {
+            tahunSet[th] = true;
+          }
+        }
+      }
+    }
+
+    return Object.keys(tahunSet).sort(function(a, b) {
+      return parseInt(b, 10) - parseInt(a, 10);
+    });
+  } catch (e) {
+    return [String(new Date().getFullYear())];
+  }
+}
+
 function getDaftarLupaPresensi(tahun, bulan) {
   try {
     var sheet = getLupaSheet_(KONFIG_LUPA.SHEET_NAMA);
@@ -69,6 +107,7 @@ function getDaftarLupaPresensi(tahun, bulan) {
     var result = [];
 
     var fTahun = (tahun) ? String(tahun).trim() : "";
+    if (fTahun === "SEMUA") fTahun = "";
     var mapBulan = { "Januari": "01", "Februari": "02", "Maret": "03", "April": "04", "Mei": "05", "Juni": "06", "Juli": "07", "Agustus": "08", "September": "09", "Oktober": "10", "November": "11", "Desember": "12" };
     var fBulanAngka = mapBulan[bulan] || ""; 
 
@@ -156,6 +195,11 @@ function simpanLupaPresensi(dataKirim) {
     lock.waitLock(10000); 
 
     var tglSimpan = dataKirim.tanggal; 
+    var tglNorm = normalizeToYMD(tglSimpan);
+    var tahunCek = parseInt(tglNorm.substring(0, 4), 10);
+    if (isNaN(tahunCek) || tahunCek < 2020) {
+      return "Gagal: Tahun presensi tidak valid (minimal tahun 2020).";
+    }
     var err = cekBentrokLupa(dataKirim.nip_asn, tglSimpan, dataKirim.jenis, null);
     if (err) return err;
 
@@ -209,6 +253,11 @@ function updateLupaPresensi(form, fileData) {
     var baris = parseInt(form.recId);
     var targetNip = form.nip_asn || form.nip_lama; 
     var tglSimpan = form.tanggal; 
+    var tglNorm = normalizeToYMD(tglSimpan);
+    var tahunCek = parseInt(tglNorm.substring(0, 4), 10);
+    if (isNaN(tahunCek) || tahunCek < 2020) {
+      return "Gagal: Tahun presensi tidak valid (minimal tahun 2020).";
+    }
 
     var err = cekBentrokLupa(targetNip, tglSimpan, form.jenis, baris);
     if (err) return err;
