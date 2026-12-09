@@ -385,9 +385,23 @@ function home_getRingkasanSekolah(npsn) {
         murid.l += l; murid.p += p;
       });
       murid.total = murid.l + murid.p || num(d['total_murid']);
-      var kbJml = num(d['kb_l']) + num(d['kb_p']) || num(d['kb']);
-      var klsAJml = num(d['tk_a_l']) + num(d['tk_a_p']) || num(d['kelompok_a_l']) + num(d['kelompok_a_p']) || num(d['kelas_a']);
-      var klsBJml = num(d['tk_b_l']) + num(d['tk_b_p']) || num(d['kelompok_b_l']) + num(d['kelompok_b_p']) || num(d['kelas_b']);
+      var sumRombel = function (prefixRe) {
+        var akhirTotal = 0, hasAkhir = false;
+        var calcTotal = 0;
+        keys.forEach(function (h) {
+          var m = h.match(prefixRe);
+          if (!m) return;
+          var jenis = m[1]; // awal, masuk, keluar, akhir
+          var v = num(d[h]);
+          if (jenis === 'akhir') { akhirTotal += v; hasAkhir = true; }
+          else if (jenis === 'awal' || jenis === 'masuk') calcTotal += v;
+          else if (jenis === 'keluar') calcTotal -= v;
+        });
+        return (hasAkhir && akhirTotal > 0) ? akhirTotal : Math.max(0, calcTotal);
+      };
+      var kbJml = sumRombel(/^kb[0-9]*_(awal|masuk|keluar|akhir)_[lp]$/);
+      var klsAJml = sumRombel(/^(?:a|kls_?a|tk_?a|kelompok_?a)[0-9]*_(awal|masuk|keluar|akhir)_[lp]$/);
+      var klsBJml = sumRombel(/^(?:b|kls_?b|tk_?b|kelompok_?b)[0-9]*_(awal|masuk|keluar|akhir)_[lp]$/);
       murid.perKelas = [
         { kelas: 'KB', jumlah: kbJml },
         { kelas: 'Kelas A', jumlah: klsAJml },
