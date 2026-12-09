@@ -432,7 +432,11 @@ function home_getRingkasanSekolah(npsn) {
 function home_getRingkasanAdmin() {
   var now = new Date();
   var thn = now.getFullYear();
-  var bln = now.getMonth() + 1;
+  var bln = now.getMonth(); // bulan lalu (0 = Januari -> Desember tahun lalu)
+  if (bln === 0) {
+    bln = 12;
+    thn = thn - 1;
+  }
   var arrBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
   var namaBln = arrBulan[bln - 1] || "";
 
