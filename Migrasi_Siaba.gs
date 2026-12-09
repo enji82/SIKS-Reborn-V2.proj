@@ -456,34 +456,15 @@ function syncSiabaDataAtasan() {
   return { inserted: srcData.length - 1 };
 }
 
-/**
- * Menyalin sheet ringkasan 'Sisa CT' dari SIABA_CUTI_DB ke tbl_siaba_sisa_cuti,
- * termasuk mempertahankan rumus dan mengarahkan referensi 'Form Cuti'! ke 'tbl_siaba_form_cuti'!.
- */
-function syncSiabaSisaCuti() {
-  var srcSs = SpreadsheetApp.openById(SPREADSHEET_IDS.SIABA_CUTI_DB);
-  var srcSheet = srcSs.getSheetByName("Sisa CT");
-  if (!srcSheet) {
-    Logger.log("Sheet 'Sisa CT' tidak ditemukan di SIABA_CUTI_DB.");
-    return { inserted: 0, formulasUpdated: 0 };
-  }
-
-  var dstSs = SpreadsheetApp.openById(SPREADSHEET_IDS.SIKS_DB_SIABA);
-  var dstSheet = dstSs.getSheetByName("tbl_siaba_sisa_cuti");
-  if (!dstSheet) {
-    setupSiabaSheets();
-    dstSheet = dstSs.getSheetByName("tbl_siaba_sisa_cuti");
-  }
-
+function copySheetWithFormulas_(srcSheet, dstSheet) {
   var range = srcSheet.getDataRange();
   var srcData = range.getValues();
   var srcFormulas = range.getFormulas();
-  if (srcData.length < 2) return { inserted: 0, formulasUpdated: 0 };
+  if (srcData.length < 1) return { rows: 0, formulasUpdated: 0 };
 
   dstSheet.clearContents();
   dstSheet.getRange(1, 1, srcData.length, srcData[0].length).setValues(srcData);
 
-  // Timpa sel yang memiliki rumus (setValues di atas hanya menulis nilai statis)
   var formulasUpdated = 0;
   for (var r = 0; r < srcFormulas.length; r++) {
     for (var c = 0; c < srcFormulas[r].length; c++) {
@@ -495,13 +476,56 @@ function syncSiabaSisaCuti() {
       }
     }
   }
+  return { rows: srcData.length, formulasUpdated: formulasUpdated };
+}
 
-  dstSheet.getRange(1, 1, 1, srcData[0].length).setFontWeight("bold");
+/**
+ * Menyalin sheet 'Hitung Cuti' dan 'Sisa CT' dari SIABA_CUTI_DB ke SIKS_DB_SIABA
+ * (tbl_siaba_sisa_cuti), termasuk mempertahankan rumus dan mengarahkan referensi
+ * 'Form Cuti'! ke 'tbl_siaba_form_cuti'!.
+ */
+function syncSiabaSisaCuti() {
+  var srcSs = SpreadsheetApp.openById(SPREADSHEET_IDS.SIABA_CUTI_DB);
+  var dstSs = SpreadsheetApp.openById(SPREADSHEET_IDS.SIKS_DB_SIABA);
+
+  // 1. Pastikan sheet 'Hitung Cuti' ikut disalin karena tbl_siaba_sisa_cuti me-referensikannya via QUERY
+  var srcHitung = srcSs.getSheetByName("Hitung Cuti");
+  var hitungRes = { rows: 0, formulasUpdated: 0 };
+  if (srcHitung) {
+    var dstHitung = dstSs.getSheetByName("Hitung Cuti") || dstSs.insertSheet("Hitung Cuti");
+    hitungRes = copySheetWithFormulas_(srcHitung, dstHitung);
+    dstHitung.setFrozenRows(1);
+  } else {
+    Logger.log("Warning: Sheet 'Hitung Cuti' tidak ditemukan di SIABA_CUTI_DB.");
+  }
+
+  // 2. Salin 'Sisa CT' ke 'tbl_siaba_sisa_cuti'
+  var srcSheet = srcSs.getSheetByName("Sisa CT");
+  if (!srcSheet) {
+    Logger.log("Sheet 'Sisa CT' tidak ditemukan di SIABA_CUTI_DB.");
+    return { inserted: 0, formulasUpdated: 0, hitungCuti: hitungRes };
+  }
+
+  var dstSheet = dstSs.getSheetByName("tbl_siaba_sisa_cuti");
+  if (!dstSheet) {
+    setupSiabaSheets();
+    dstSheet = dstSs.getSheetByName("tbl_siaba_sisa_cuti");
+  }
+
+  var sisaRes = copySheetWithFormulas_(srcSheet, dstSheet);
+  if (sisaRes.rows >= 1) {
+    dstSheet.getRange(1, 1, 1, srcSheet.getDataRange().getValues()[0].length).setFontWeight("bold");
+  }
   dstSheet.setFrozenRows(1);
   SpreadsheetApp.flush();
 
-  Logger.log("Sync tbl_siaba_sisa_cuti selesai. Total baris data: " + (srcData.length - 1) + ", rumus dipulihkan: " + formulasUpdated);
-  return { inserted: srcData.length - 1, formulasUpdated: formulasUpdated };
+  Logger.log("Sync tbl_siaba_sisa_cuti selesai. Baris Sisa CT: " + Math.max(0, sisaRes.rows - 1) +
+    ", rumus Sisa CT: " + sisaRes.formulasUpdated + ", rumus Hitung Cuti: " + hitungRes.formulasUpdated);
+  return {
+    inserted: Math.max(0, sisaRes.rows - 1),
+    formulasUpdated: sisaRes.formulasUpdated,
+    hitungCuti: hitungRes
+  };
 }
 
 /**
