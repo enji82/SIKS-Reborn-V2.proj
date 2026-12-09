@@ -872,6 +872,7 @@
             $('#sultan-running-text-row').show();
             $('#home-status-section').show();
             muatKelengkapanDokumenHome(u);
+            muatRingkasanSekolahHome(u);
         }
 
         // C. Rekam Jejak Visit Log
@@ -976,6 +977,71 @@
         $('#sultan-running-text-row').hide();
       })
       .getMissingDocumentsReport(username, role, unit);
+  }
+
+  function muatRingkasanSekolahHome(u) {
+    var npsn = String(u.npsn || u.username || '').trim();
+    var unit = String(u.unit || u.nama_sekolah || '').trim();
+    var jenjang = String(u.jenjang || '').trim().toUpperCase();
+    if (!jenjang) {
+      var unitUpper = unit.toUpperCase();
+      if (unitUpper.indexOf('TK') !== -1 || unitUpper.indexOf('KB') !== -1 || unitUpper.indexOf('SPS') !== -1 || unitUpper.indexOf('PAUD') !== -1) {
+        jenjang = 'PAUD';
+      } else {
+        jenjang = 'SD';
+      }
+    }
+
+    if (npsn) {
+      google.script.run
+        .withSuccessHandler(function (rows) {
+          if (!Array.isArray(rows)) return;
+          var ptk = { total: rows.length, cpns: 0, pns: 0, pppk: 0, pppkpw: 0, nonasn: 0 };
+          rows.forEach(function (r) {
+            var st = String(r.status_kepegawaian || r.status || r.kepegawaian || '').toUpperCase().trim();
+            if (st.indexOf('CPNS') !== -1) ptk.cpns++;
+            else if (st.indexOf('PPPK') !== -1 && (st.indexOf('PW') !== -1 || st.indexOf('PARUH') !== -1)) ptk.pppkpw++;
+            else if (st.indexOf('PPPK') !== -1 || st.indexOf('P3K') !== -1) ptk.pppk++;
+            else if (st.indexOf('PNS') !== -1) ptk.pns++;
+            else ptk.nonasn++;
+          });
+          renderHomeSchoolSummary(ptk, null);
+        })
+        .withFailureHandler(function (err) {
+          console.warn('muatRingkasanSekolahHome PTK error:', err);
+        })
+        .getPTKSekolahByNpsnLapbul(npsn, jenjang);
+    }
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.cards) return;
+        var c = res.cards;
+        var isPaud = jenjang === 'PAUD' && (!c.sd_total || c.sd_total.t === 0);
+        var tot = isPaud ? (c.paud_total || { t: 0, l: 0, p: 0 }) : (c.sd_total || { t: 0, l: 0, p: 0 });
+        var perKelas = [];
+        if (isPaud) {
+          if (c.paud_tk_a && c.paud_tk_a.t > 0) perKelas.push({ kelas: 'TK A', jumlah: c.paud_tk_a.t });
+          if (c.paud_tk_b && c.paud_tk_b.t > 0) perKelas.push({ kelas: 'TK B', jumlah: c.paud_tk_b.t });
+          if (c.paud_kb && c.paud_kb.t > 0) perKelas.push({ kelas: 'KB', jumlah: c.paud_kb.t });
+          if (c.paud_sps && c.paud_sps.t > 0) perKelas.push({ kelas: 'SPS', jumlah: c.paud_sps.t });
+        } else {
+          for (var k = 1; k <= 6; k++) {
+            var ck = c['sd_k' + k];
+            if (ck) perKelas.push({ kelas: 'Kelas ' + k, jumlah: ck.t || 0 });
+          }
+        }
+        renderHomeSchoolSummary(null, {
+          total: tot.t || 0,
+          l: tot.l || 0,
+          p: tot.p || 0,
+          perKelas: perKelas
+        });
+      })
+      .withFailureHandler(function (err) {
+        console.warn('muatRingkasanSekolahHome Murid error:', err);
+      })
+      .getDashboardMuridData('', '', npsn, unit);
   }
 
   function renderHomeSchoolSummary(ptk, murid) {
