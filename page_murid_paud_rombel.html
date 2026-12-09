@@ -136,7 +136,7 @@
             var user = typeof getSesiUser === 'function' ? getSesiUser() : {};
             PAUDROMBEL_USER_AKTIF = user.nama_lengkap || user.fullname || user.nama || user.username || "User Web";
             PAUDROMBEL_IS_ADMIN = ((typeof checkUserRoleIsAdmin === "function" && checkUserRoleIsAdmin()) || (user.role || "").toLowerCase().includes("admin"));
-            PAUDROMBEL_NPSN_TERKUNCI = user.npsn || user.username || "";
+            PAUDROMBEL_NPSN_TERKUNCI = String(user.npsn || user.username || user.unit || "").trim();
         } catch (e) { PAUDROMBEL_NPSN_TERKUNCI = ""; PAUDROMBEL_IS_ADMIN = false; }
 
         if (PAUDROMBEL_IS_ADMIN) {
@@ -186,21 +186,19 @@
 
             google.script.run
                 .withSuccessHandler(function (resUnit) {
-                    var dataUnit = JSON.parse(resUnit);
-                    if (dataUnit.error) {
-                        $('#paudrombel_filterUnit').empty().append('<option value="">AKSES DITOLAK</option>');
-                        $('#paudrombel_loadingState').find('.sultan-loading-text').html(`<span class="text-danger"><i class="fas fa-exclamation-triangle mb-2"></i><br>${paudrombel_escapeHtml(dataUnit.error)}</span>`);
-                        return;
+                    try {
+                        var dataUnit = JSON.parse(resUnit);
+                        PAUDROMBEL_UNIT_TERKUNCI = (dataUnit && !dataUnit.error && dataUnit.unitKerja) ? dataUnit.unitKerja : PAUDROMBEL_NPSN_TERKUNCI;
+                    } catch (e) {
+                        PAUDROMBEL_UNIT_TERKUNCI = PAUDROMBEL_NPSN_TERKUNCI;
                     }
-
-                    PAUDROMBEL_UNIT_TERKUNCI = dataUnit.unitKerja;
                     $('#paudrombel_filterUnit').empty().append($('<option>', { value: PAUDROMBEL_UNIT_TERKUNCI, text: PAUDROMBEL_UNIT_TERKUNCI })).prop('disabled', true);
-
                     paudrombel_tarikDataServer();
                 })
-                .withFailureHandler(function (err) {
-                    $('#paudrombel_filterUnit').empty().append('<option value="">ERROR SERVER</option>');
-                    $('#paudrombel_loadingState').find('.sultan-loading-text').html(`<span class="text-danger"><i class="fas fa-wifi mb-2"></i><br>Koneksi Terputus: ${paudrombel_escapeHtml(err.message)}</span>`);
+                .withFailureHandler(function () {
+                    PAUDROMBEL_UNIT_TERKUNCI = PAUDROMBEL_NPSN_TERKUNCI;
+                    $('#paudrombel_filterUnit').empty().append($('<option>', { value: PAUDROMBEL_UNIT_TERKUNCI, text: PAUDROMBEL_UNIT_TERKUNCI })).prop('disabled', true);
+                    paudrombel_tarikDataServer();
                 })
                 .getUnitKerjaByNpsnPTK(PAUDROMBEL_NPSN_TERKUNCI);
         }
@@ -395,10 +393,11 @@
 
         var hasil = PAUDROMBEL_CACHE_DATA.filter(function (row) {
             var rUnit = String(row[0] || "").trim().toUpperCase();
+            var rNpsn = String(row[1] || "").trim();
             var rJenjang = String(row[2] || "").trim();
 
             if (PAUDROMBEL_IS_ADMIN) { if (fUnit !== "SEMUA" && fUnit !== "" && rUnit !== fUnit) return false; }
-            else { if (rUnit !== fUnit) return false; }
+            else { if (rNpsn !== PAUDROMBEL_NPSN_TERKUNCI) return false; }
 
             if (fJenjang !== "SEMUA" && fJenjang !== "" && rJenjang !== fJenjang) return false;
             return true;
