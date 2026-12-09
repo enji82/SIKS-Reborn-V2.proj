@@ -424,3 +424,62 @@ function home_getRingkasanSekolah(npsn) {
     return { status: 'error', message: e.toString() };
   }
 }
+
+
+/**
+ * Ringkasan Eksekutif Korwil untuk Beranda Admin / Pengawas.
+ */
+function home_getRingkasanAdmin() {
+  var now = new Date();
+  var thn = now.getFullYear();
+  var bln = now.getMonth() + 1;
+  var arrBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  var namaBln = arrBulan[bln - 1] || "";
+
+  var res = {
+    bulan: namaBln,
+    tahun: thn,
+    lapbul: { sudah: 0, total: 0 },
+    siaba: { sudah: 0, total: 0 },
+    skPending: 0,
+    cutiPending: 0
+  };
+
+  try {
+    if (typeof getRekapLapbulStatus === 'function') {
+      var rekap = getRekapLapbulStatus(String(thn));
+      if (rekap && Array.isArray(rekap.schools)) {
+        res.lapbul.total = rekap.schools.length;
+        var keyBln = namaBln.toLowerCase();
+        rekap.schools.forEach(function (s) {
+          if (s.months && s.months[keyBln]) res.lapbul.sudah++;
+        });
+      }
+    }
+  } catch (e1) {}
+
+  try {
+    if (typeof arsipsiaba_getDashboardBelumLapor === 'function') {
+      var siabaRes = arsipsiaba_getDashboardBelumLapor(thn, bln);
+      if (siabaRes && siabaRes.totalSekolah != null) {
+        res.siaba.total = siabaRes.totalSekolah;
+        var belum = Array.isArray(siabaRes.belumLapor) ? siabaRes.belumLapor.length : 0;
+        res.siaba.sudah = Math.max(0, res.siaba.total - belum);
+      }
+    }
+  } catch (e2) {}
+
+  try {
+    var ssSk = getDB(KONFIG_NOTIF.SK_DB);
+    var shSk = ssSk ? ssSk.getSheetByName("Unggah_SK") : null;
+    if (shSk && shSk.getLastRow() > 1) {
+      var stVals = shSk.getRange(2, 10, shSk.getLastRow() - 1, 1).getDisplayValues();
+      stVals.forEach(function (r) {
+        var st = String(r[0] || '').toLowerCase();
+        if (st.indexOf('proses') > -1 || st.indexOf('menunggu') > -1 || st.indexOf('diajukan') > -1) res.skPending++;
+      });
+    }
+  } catch (e3) {}
+
+  return { status: 'success', data: res };
+}
