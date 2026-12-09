@@ -205,7 +205,7 @@
               </div>
             </div>
             <div class="home-sum-sublbl">Status Kepegawaian</div>
-            <div class="home-sum-row">
+            <div class="home-sum-row" id="home-ptk-status-row">
               <div class="home-sum-pill" style="background:rgba(13,110,253,0.07);"><div class="home-sum-num " style="color:#0d6efd;" id="home-ptk-cpns">-</div><div class="home-sum-lbl">CPNS</div></div>
               <div class="home-sum-pill" style="background:rgba(25,135,84,0.07);"><div class="home-sum-num " style="color:#198754;" id="home-ptk-pns">-</div><div class="home-sum-lbl">PNS</div></div>
               <div class="home-sum-pill" style="background:rgba(111,66,193,0.07);"><div class="home-sum-num " style="color:#6f42c1;" id="home-ptk-pppk">-</div><div class="home-sum-lbl">PPPK</div></div>
@@ -990,7 +990,10 @@
           'rekap ptk & murid berdasarkan unggahan terakhir laporan bulan ' + d.bulan + ' ' + d.tahun
         );
         if (d.jenjang === 'PAUD') $('#home-murid-kelas-collapse').hide();
-        renderHomeSchoolSummary(d.ptk, d.murid);
+        var stSek = String(d.statusSekolah || u.status_sekolah || u.status || '').toLowerCase();
+        var unitLow = String(u.unit || u.nama_sekolah || '').toLowerCase();
+        var isSwasta = stSek.indexOf('swasta') !== -1 || (d.jenjang === 'SD' && unitLow.indexOf('sdn') === -1 && (unitLow.indexOf('sds') !== -1 || unitLow.indexOf('sd ') !== -1));
+        renderHomeSchoolSummary(d.ptk, d.murid, isSwasta);
       })
       .withFailureHandler(function (err) {
         console.warn('muatRingkasanSekolahHome error:', err);
@@ -998,14 +1001,30 @@
       })
       .home_getRingkasanSekolah(npsn);
   }
-  function renderHomeSchoolSummary(ptk, murid) {
+  function renderHomeSchoolSummary(ptk, murid, isSwasta) {
     if (ptk) {
       $('#home-ptk-total').text(ptk.total != null ? ptk.total : 0);
-      $('#home-ptk-cpns').text(ptk.cpns != null ? ptk.cpns : 0);
-      $('#home-ptk-pns').text(ptk.pns != null ? ptk.pns : 0);
-      $('#home-ptk-pppk').text(ptk.pppk != null ? ptk.pppk : 0);
-      $('#home-ptk-pppkpw').text(ptk.pppkpw != null ? ptk.pppkpw : 0);
-      $('#home-ptk-nonasn').text(ptk.nonasn != null ? ptk.nonasn : 0);
+      if (isSwasta) {
+        var swastaItems = [
+          { lbl: 'GTY', val: ptk.gty || 0, bg: 'rgba(13,110,253,0.07)', color: '#0d6efd' },
+          { lbl: 'PTY', val: ptk.pty || 0, bg: 'rgba(111,66,193,0.07)', color: '#6f42c1' },
+          { lbl: 'GTT', val: ptk.gtt || 0, bg: 'rgba(253,126,20,0.08)', color: '#fd7e14' },
+          { lbl: 'PTT', val: ptk.ptt || 0, bg: 'rgba(108,117,125,0.08)', color: '#6c757d' },
+          { lbl: 'PNS', val: ptk.pns || 0, bg: 'rgba(25,135,84,0.07)', color: '#198754' },
+          { lbl: 'PPPK', val: ptk.pppk || 0, bg: 'rgba(128,0,0,0.07)', color: '#800000' }
+        ];
+        $('#home-ptk-status-row').html(swastaItems.map(function (it) {
+          return '<div class="home-sum-pill" style="background:' + it.bg + ';">' +
+            '<div class="home-sum-num" style="color:' + it.color + ';">' + it.val + '</div>' +
+            '<div class="home-sum-lbl">' + it.lbl + '</div></div>';
+        }).join(''));
+      } else {
+        $('#home-ptk-cpns').text(ptk.cpns != null ? ptk.cpns : 0);
+        $('#home-ptk-pns').text(ptk.pns != null ? ptk.pns : 0);
+        $('#home-ptk-pppk').text(ptk.pppk != null ? ptk.pppk : 0);
+        $('#home-ptk-pppkpw').text(ptk.pppkpw != null ? ptk.pppkpw : 0);
+        $('#home-ptk-nonasn').text(ptk.nonasn != null ? ptk.nonasn : 0);
+      }
       $('#home-ptk-kepala').text(ptk.kepala != null ? ptk.kepala : 0);
       $('#home-ptk-gurukelas').text(ptk.gurukelas != null ? ptk.gurukelas : 0);
       $('#home-ptk-pjok').text(ptk.pjok != null ? ptk.pjok : 0);

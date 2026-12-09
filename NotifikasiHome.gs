@@ -290,7 +290,7 @@ function home_getRingkasanSekolah(npsn) {
     var keys = Object.keys(d);
 
     // ---------- PTK ----------
-    var ptk = { total: 0, cpns: 0, pns: 0, pppk: 0, pppkpw: 0, nonasn: 0, kepala: 0, gurukelas: 0, pjok: 0, pai: 0, gurulain: 0, tendik: 0 };
+    var ptk = { total: 0, cpns: 0, pns: 0, pppk: 0, pppkpw: 0, nonasn: 0, gty: 0, pty: 0, gtt: 0, ptt: 0, kepala: 0, gurukelas: 0, pjok: 0, pai: 0, gurulain: 0, tendik: 0 };
     var guruLainPfx = ['gpa_kris_', 'gpa_kat_', 'gbing_', 'gmap_'];
     var tendikPfx = ['puo_', 'olo_', 'plo_', 'ptlo_', 'adm_kan_', 'pjg_', 'tas_', 'pust_', 'tdklain_'];
     var stSuffix = /_(cpns|pns|pppk_pw|pppk|gty|gtt|pty|ptt|non_asn)$/;
@@ -315,7 +315,13 @@ function home_getRingkasanSekolah(npsn) {
       else if (st === 'pns') ptk.pns += v;
       else if (st === 'pppk_pw') ptk.pppkpw += v;
       else if (st === 'pppk') ptk.pppk += v;
-      else ptk.nonasn += v;
+      else {
+        ptk.nonasn += v;
+        if (st === 'gty') ptk.gty += v;
+        else if (st === 'pty') ptk.pty += v;
+        else if (st === 'gtt') ptk.gtt += v;
+        else if (st === 'ptt') ptk.ptt += v;
+      }
     });
 
     // Fallback: kolom JSON "Data PTK"
@@ -338,7 +344,13 @@ function home_getRingkasanSekolah(npsn) {
             else if (st.indexOf('PPPK') > -1 && (st.indexOf('PW') > -1 || st.indexOf('PARUH') > -1)) ptk.pppkpw++;
             else if (st.indexOf('PPPK') > -1) ptk.pppk++;
             else if (st.indexOf('PNS') > -1) ptk.pns++;
-            else ptk.nonasn++;
+            else {
+              ptk.nonasn++;
+              if (st.indexOf('GTY') > -1) ptk.gty++;
+              else if (st.indexOf('PTY') > -1) ptk.pty++;
+              else if (st.indexOf('GTT') > -1) ptk.gtt++;
+              else if (st.indexOf('PTT') > -1) ptk.ptt++;
+            }
           });
         }
       } catch (eJ) {}
@@ -378,6 +390,7 @@ function home_getRingkasanSekolah(npsn) {
       status: 'success',
       data: {
         jenjang: jenjang,
+        statusSekolah: String(d['status_sekolah'] || d['status'] || ''),
         bulan: String(d['bulan'] || ''),
         tahun: String(d['tahun'] || ''),
         ptk: ptk,
