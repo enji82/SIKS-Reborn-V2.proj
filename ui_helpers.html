@@ -2051,5 +2051,87 @@ if (!window.__sultanMobileCardBound) {
         SultanUI.initResponsiveTables();
     });
 }
+
+// =========================================================================
+// STANDARISASI FILTER & PENCOCOKAN JENJANG SEKOLAH (SINGLE SOURCE OF TRUTH)
+// =========================================================================
+SultanUI.JENJANG_PAUD = ['TK', 'KB', 'SPS', 'TPA', 'PAUD'];
+SultanUI.JENJANG_DETAIL = ['SD', 'TK', 'KB', 'SPS'];
+
+/**
+ * Mengisi dropdown filter jenjang secara seragam.
+ * @param {string|HTMLElement|jQuery} selector - Target elemen <select>
+ * @param {Object} [options]
+ * @param {'detail'|'grup'} [options.mode='detail'] - 'detail' (SD, TK, KB, SPS) atau 'grup' (SD, PAUD)
+ * @param {string} [options.emptyLabel='Semua Jenjang'] - Label opsi default
+ * @param {string} [options.emptyValue=''] - Value opsi default
+ * @param {Array} [options.masterList=null] - Opsional: array master sekolah [{jenjang: '...'}] untuk opsi dinamis
+ */
+SultanUI.renderFilterJenjang = function(selector, options) {
+    var opts = Object.assign({
+        mode: 'detail',
+        emptyLabel: 'Semua Jenjang',
+        emptyValue: '',
+        masterList: null
+    }, options || {});
+
+    var $el = $(selector);
+    if (!$el.length) return;
+
+    var html = '<option value="' + opts.emptyValue + '" selected>' + opts.emptyLabel + '</option>';
+
+    if (opts.mode === 'grup') {
+        html += '<option value="SD">SD</option>';
+        html += '<option value="PAUD">PAUD (TK/KB/SPS)</option>';
+    } else {
+        var list = SultanUI.JENJANG_DETAIL.slice();
+        if (Array.isArray(opts.masterList) && opts.masterList.length > 0) {
+            var order = ['SD', 'TK', 'KB', 'SPS', 'TPA', 'PAUD'];
+            var found = new Set();
+            opts.masterList.forEach(function(item) {
+                var j = String((item && item.jenjang) || '').trim().toUpperCase();
+                if (j) found.add(j);
+            });
+            if (found.size > 0) {
+                list = Array.from(found).sort(function(a, b) {
+                    var ia = order.indexOf(a);
+                    var ib = order.indexOf(b);
+                    if (ia !== -1 && ib !== -1) return ia - ib;
+                    if (ia !== -1) return -1;
+                    if (ib !== -1) return 1;
+                    return a.localeCompare(b);
+                });
+            }
+        }
+        list.forEach(function(j) {
+            html += '<option value="' + j + '">' + j + '</option>';
+        });
+    }
+
+    $el.html(html).val(opts.emptyValue);
+};
+
+/**
+ * Mencocokkan jenjang sekolah dengan nilai filter secara konsisten.
+ * Mendukung pencocokan grup (PAUD -> TK, KB, SPS, TPA, PAUD) maupun detail.
+ * @param {string} schoolJenjang - Jenjang dari data sekolah/baris
+ * @param {string} filterValue - Nilai dari dropdown filter
+ * @returns {boolean}
+ */
+SultanUI.matchJenjang = function(schoolJenjang, filterValue) {
+    var f = String(filterValue || '').trim().toUpperCase();
+    if (!f || f === 'SEMUA') return true;
+
+    var s = String(schoolJenjang || '').trim().toUpperCase();
+    if (!s) return false;
+
+    if (f === 'PAUD') {
+        return s === 'TK' || s === 'KB' || s === 'SPS' || s === 'TPA' || s.indexOf('PAUD') !== -1;
+    }
+    if (f === 'SD') {
+        return s === 'SD' || s === 'SDN' || s === 'SDS';
+    }
+    return s === f;
+};
 </script>
 
