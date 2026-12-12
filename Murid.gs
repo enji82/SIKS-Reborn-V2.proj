@@ -549,20 +549,38 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
             var idxStatus = findCol("status sekolah", 4);
             var idxTotal = findCol("total murid", 226);
 
-            // Dynamic find class L & P columns if headers match, else fallback to indices
-            var getColByHdr = function(pattern, fallback) {
-              var idx = headers.findIndex(function(h) { return h.includes(pattern); });
-              return idx > -1 ? idx : fallback;
-            };
-
             var classCols = [
-              { key: 'sd_k1', l: getColByHdr('k1_l', 9), p: getColByHdr('k1_p', 10) },
-              { key: 'sd_k2', l: getColByHdr('k2_l', 30), p: getColByHdr('k2_p', 31) },
-              { key: 'sd_k3', l: getColByHdr('k3_l', 51), p: getColByHdr('k3_p', 52) },
-              { key: 'sd_k4', l: getColByHdr('k4_l', 73), p: getColByHdr('k4_p', 74) },
-              { key: 'sd_k5', l: getColByHdr('k5_l', 94), p: getColByHdr('k5_p', 95) },
-              { key: 'sd_k6', l: getColByHdr('k6_l', 115), p: getColByHdr('k6_p', 116) }
+              { key: 'sd_k1', num: 1, l: murid_colIdx_(headers, ["k1 l", "k1_l", "k1_akhir_l", "k1 akhir l"], 9), p: murid_colIdx_(headers, ["k1 p", "k1_p", "k1_akhir_p", "k1 akhir p"], 10) },
+              { key: 'sd_k2', num: 2, l: murid_colIdx_(headers, ["k2 l", "k2_l", "k2_akhir_l", "k2 akhir l"], 30), p: murid_colIdx_(headers, ["k2 p", "k2_p", "k2_akhir_p", "k2 akhir p"], 31) },
+              { key: 'sd_k3', num: 3, l: murid_colIdx_(headers, ["k3 l", "k3_l", "k3_akhir_l", "k3 akhir l"], 51), p: murid_colIdx_(headers, ["k3 p", "k3_p", "k3_akhir_p", "k3 akhir p"], 52) },
+              { key: 'sd_k4', num: 4, l: murid_colIdx_(headers, ["k4 l", "k4_l", "k4_akhir_l", "k4 akhir l"], 73), p: murid_colIdx_(headers, ["k4 p", "k4_p", "k4_akhir_p", "k4 akhir p"], 74) },
+              { key: 'sd_k5', num: 5, l: murid_colIdx_(headers, ["k5 l", "k5_l", "k5_akhir_l", "k5 akhir l"], 94), p: murid_colIdx_(headers, ["k5 p", "k5_p", "k5_akhir_p", "k5 akhir p"], 95) },
+              { key: 'sd_k6', num: 6, l: murid_colIdx_(headers, ["k6 l", "k6_l", "k6_akhir_l", "k6 akhir l"], 115), p: murid_colIdx_(headers, ["k6 p", "k6_p", "k6_akhir_p", "k6 akhir p"], 116) }
             ];
+
+            var getRowClassLP = function(r, item) {
+              var l = item.l > -1 ? getNum(r[item.l]) : 0;
+              var p = item.p > -1 ? getNum(r[item.p]) : 0;
+              var kNum = item.num;
+              if (l === 0 && p === 0) {
+                [["1", "a"], ["2", "b"], ["3", "c"]].forEach(function(pair) {
+                  var numRb = pair[0], letRb = pair[1];
+                  var iL = murid_colIdx_(headers, ["k" + kNum + "_" + numRb + "_akhir_l", "k" + kNum + " " + numRb + " akhir l", "k" + kNum + letRb + " l", "k" + kNum + "_" + letRb + "_l"], -1);
+                  var iP = murid_colIdx_(headers, ["k" + kNum + "_" + numRb + "_akhir_p", "k" + kNum + " " + numRb + " akhir p", "k" + kNum + letRb + " p", "k" + kNum + "_" + letRb + "_p"], -1);
+                  if (iL > -1) l += getNum(r[iL]);
+                  if (iP > -1) p += getNum(r[iP]);
+                });
+              }
+              if (l === 0 && p === 0) {
+                ["islam", "kristen", "katolik", "hindu", "buddha", "khonghucu"].forEach(function(ag) {
+                  var iL = murid_colIdx_(headers, ["k" + kNum + " " + ag + " l", "k" + kNum + "_" + ag + "_l"], -1);
+                  var iP = murid_colIdx_(headers, ["k" + kNum + " " + ag + " p", "k" + kNum + "_" + ag + "_p"], -1);
+                  if (iL > -1) l += getNum(r[iL]);
+                  if (iP > -1) p += getNum(r[iP]);
+                });
+              }
+              return { l: l, p: p };
+            };
 
             var maxCol = Math.max(sheetInputSD.getLastColumn(), 230);
             var dataRaw = sheetInputSD.getRange(2, 1, lastRow - 1, maxCol).getDisplayValues();
@@ -594,9 +612,12 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
 
                 var classSumL = 0;
                 var classSumP = 0;
+                var rowClassValues = [];
                 classCols.forEach(function(item) {
-                  classSumL += getNum(row[item.l]);
-                  classSumP += getNum(row[item.p]);
+                  var lp = getRowClassLP(row, item);
+                  rowClassValues.push({ key: item.key, l: lp.l, p: lp.p });
+                  classSumL += lp.l;
+                  classSumP += lp.p;
                 });
                 var classSumTotal = classSumL + classSumP;
 
@@ -633,16 +654,16 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
                     else result.cards.sd_total.s += valTotal;
 
                     // Hitung L & P total SD dari penjumlahan kelas 1-6
-                    classCols.forEach(function(item) {
-                      var valL = getNum(row[item.l]);
-                      var valP = getNum(row[item.p]);
+                    rowClassValues.forEach(function(rc) {
+                      var valL = rc.l;
+                      var valP = rc.p;
                       var valT = valL + valP;
 
-                      result.cards[item.key].t += valT;
-                      result.cards[item.key].l += valL;
-                      result.cards[item.key].p += valP;
-                      if(isNegeri) result.cards[item.key].n += valT;
-                      else result.cards[item.key].s += valT;
+                      result.cards[rc.key].t += valT;
+                      result.cards[rc.key].l += valL;
+                      result.cards[rc.key].p += valP;
+                      if(isNegeri) result.cards[rc.key].n += valT;
+                      else result.cards[rc.key].s += valT;
 
                       result.cards.sd_total.l += valL;
                       result.cards.sd_total.p += valP;
