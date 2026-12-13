@@ -476,7 +476,7 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
         paud_tk_a: {t:0, l:0, p:0}, paud_tk_b: {t:0, l:0, p:0}, paud_kb: {t:0, l:0, p:0}, paud_sps: {t:0, l:0, p:0},
         tk:0, kb:0, sps:0 
     },
-    chart: { sd_negeri:[], sd_swasta:[], tk:[], kb:[], sps:[] },
+    chart: { sd_negeri:[], sd_swasta:[], tk:[], kb:[], sps:[], sd_schools:[], tk_schools:[], kb_schools:[], sps_schools:[] },
     lastMonthName: "-",
     log: [],
     coverage: { sd: 0, tk: 0, kb: 0, sps: 0 },
@@ -486,6 +486,8 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
   for(var i=0; i<12; i++) {
     result.chart.sd_negeri[i] = 0; result.chart.sd_swasta[i] = 0;
     result.chart.tk[i] = 0; result.chart.kb[i] = 0; result.chart.sps[i] = 0;
+    result.chart.sd_schools[i] = 0; result.chart.tk_schools[i] = 0;
+    result.chart.kb_schools[i] = 0; result.chart.sps_schools[i] = 0;
   }
 
   var thnTarget = String(tahunFilter).trim();
@@ -585,6 +587,7 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
             var maxCol = Math.max(sheetInputSD.getLastColumn(), 230);
             var dataRaw = sheetInputSD.getRange(2, 1, lastRow - 1, maxCol).getDisplayValues();
             var sdReportedSet = {};
+            var sdMonthlyReported = {};
 
             for (var i = 0; i < dataRaw.length; i++) {
                 var row = dataRaw[i];
@@ -630,6 +633,11 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
                 // CHART
                 if (isNegeri) result.chart.sd_negeri[rowBulan - 1] += valTotal;
                 else result.chart.sd_swasta[rowBulan - 1] += valTotal;
+                var sdMonKey = rowBulan + "|" + (rowNpsn || rowSekolah);
+                if ((rowNpsn || rowSekolah) && !sdMonthlyReported[sdMonKey]) {
+                  sdMonthlyReported[sdMonKey] = true;
+                  result.chart.sd_schools[rowBulan - 1]++;
+                }
 
                 // CARD (Hitung Rincian)
                 if (rowBulan === blnTarget) {
@@ -719,6 +727,7 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
             var maxColP = Math.max(sheetInputPAUD.getLastColumn(), 60);
             var dataPAUD = sheetInputPAUD.getRange(2, 1, lastRow - 1, maxColP).getDisplayValues();
             var paudReportedSet = {};
+            var paudMonthlyReported = {};
 
             var getColPByHdr = function(patterns, fallback) {
               if (!Array.isArray(patterns)) patterns = [patterns];
@@ -814,6 +823,13 @@ function getDashboardMuridData(tahunFilter, bulanFilter, userNpsn, userUnitKerja
                 if (jenjang.includes("TK")) result.chart.tk[rowBulan - 1] += valTotal;
                 else if (jenjang.includes("KB")) result.chart.kb[rowBulan - 1] += valTotal;
                 else if (jenjang.includes("SPS") || jenjang.includes("TPA")) result.chart.sps[rowBulan - 1] += valTotal;
+
+                var pJjgChart = jenjang.includes("KB") ? "kb" : ((jenjang.includes("SPS") || jenjang.includes("TPA")) ? "sps" : "tk");
+                var pMonKey = rowBulan + "|" + pJjgChart + "|" + (rowNpsn || rowSekolah);
+                if ((rowNpsn || rowSekolah) && !paudMonthlyReported[pMonKey]) {
+                  paudMonthlyReported[pMonKey] = true;
+                  result.chart[pJjgChart + "_schools"][rowBulan - 1]++;
+                }
 
                 if (rowBulan === blnTarget) {
                     var paudKey = rowNpsn || rowSekolah;

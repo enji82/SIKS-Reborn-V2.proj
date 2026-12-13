@@ -18,7 +18,7 @@
         </div>
 
         <!-- 1a. Filter Jenjang untuk Mode REKAP (SD, TK, KB, SPS) -->
-        <div class="sultan-filter-item d-none" id="muriddash_filterJenjangRekapContainer" style="min-width: 120px;">
+        <div class="sultan-filter-item d-none" id="muriddash_filterJenjangRekapContainer">
           <select id="muriddash_filterJenjangRekap" class="form-control" aria-label="Pilih Jenjang">
             <option value="SD" selected>SD</option>
             <option value="TK">TK</option>
@@ -697,27 +697,53 @@
     }
 
     var datasets = [];
+    var schoolArr = [];
+    var isStacked = false;
+
     if (jjg === "SD") {
+      isStacked = true;
+      schoolArr = c.sd_schools || [];
       datasets = [
-        { label: 'SD Negeri', data: muriddash_trimTrailingZeros(c.sd_negeri || []), borderColor: isDark ? '#f87171' : '#800000', backgroundColor: isDark ? 'rgba(248,113,113,0.12)' : 'rgba(128,0,0,0.08)', tension: 0.35, fill: true, spanGaps: false, borderWidth: 2.5, pointRadius: 3 },
-        { label: 'SD Swasta', data: muriddash_trimTrailingZeros(c.sd_swasta || []), borderColor: isDark ? '#38bdf8' : '#0284c7', backgroundColor: 'transparent', tension: 0.35, borderDash: [5,5], spanGaps: false, borderWidth: 2, pointRadius: 3 }
+        { type: 'bar', label: 'SD Negeri', data: c.sd_negeri || [], backgroundColor: isDark ? '#f87171' : '#800000', borderRadius: 4, maxBarThickness: 26, stack: 'murid', yAxisID: 'y', order: 2 },
+        { type: 'bar', label: 'SD Swasta', data: c.sd_swasta || [], backgroundColor: isDark ? '#38bdf8' : '#0284c7', borderRadius: 4, maxBarThickness: 26, stack: 'murid', yAxisID: 'y', order: 2 }
       ];
     } else if (jjg === "TK") {
-      datasets = [{ label: 'TK', data: muriddash_trimTrailingZeros(c.tk || []), borderColor: isDark ? '#fbbf24' : '#d97706', backgroundColor: isDark ? 'rgba(251,191,36,0.12)' : 'rgba(217,119,6,0.08)', tension: 0.35, fill: true, spanGaps: false, borderWidth: 2.5, pointRadius: 3 }];
+      schoolArr = c.tk_schools || [];
+      datasets = [{ type: 'bar', label: 'Murid TK', data: c.tk || [], backgroundColor: isDark ? '#fbbf24' : '#d97706', borderRadius: 6, maxBarThickness: 28, yAxisID: 'y', order: 2 }];
     } else if (jjg === "KB") {
-      datasets = [{ label: 'KB', data: muriddash_trimTrailingZeros(c.kb || []), borderColor: isDark ? '#34d399' : '#059669', backgroundColor: isDark ? 'rgba(52,211,153,0.12)' : 'rgba(5,150,105,0.08)', tension: 0.35, fill: true, spanGaps: false, borderWidth: 2.5, pointRadius: 3 }];
+      schoolArr = c.kb_schools || [];
+      datasets = [{ type: 'bar', label: 'Murid KB', data: c.kb || [], backgroundColor: isDark ? '#34d399' : '#059669', borderRadius: 6, maxBarThickness: 28, yAxisID: 'y', order: 2 }];
     } else if (jjg === "SPS") {
-      datasets = [{ label: 'SPS', data: muriddash_trimTrailingZeros(c.sps || []), borderColor: isDark ? '#38bdf8' : '#0284c7', backgroundColor: isDark ? 'rgba(56,189,248,0.12)' : 'rgba(2,132,199,0.08)', tension: 0.35, fill: true, spanGaps: false, borderWidth: 2.5, pointRadius: 3 }];
+      schoolArr = c.sps_schools || [];
+      datasets = [{ type: 'bar', label: 'Murid SPS', data: c.sps || [], backgroundColor: isDark ? '#38bdf8' : '#0284c7', borderRadius: 6, maxBarThickness: 28, yAxisID: 'y', order: 2 }];
     } else if (jjg === "PAUD") {
+      isStacked = true;
+      var tkS = c.tk_schools || [], kbS = c.kb_schools || [], spsS = c.sps_schools || [];
+      for (var m = 0; m < 12; m++) { schoolArr[m] = (tkS[m] || 0) + (kbS[m] || 0) + (spsS[m] || 0); }
       datasets = [
-        { label: 'TK', data: muriddash_trimTrailingZeros(c.tk || []), borderColor: isDark ? '#fbbf24' : '#d97706', backgroundColor: isDark ? 'rgba(251,191,36,0.12)' : 'rgba(217,119,6,0.08)', tension: 0.35, fill: true, spanGaps: false, borderWidth: 2.5, pointRadius: 3 },
-        { label: 'KB', data: muriddash_trimTrailingZeros(c.kb || []), borderColor: isDark ? '#34d399' : '#059669', backgroundColor: 'transparent', tension: 0.35, borderDash: [5,5], spanGaps: false, borderWidth: 2, pointRadius: 3 },
-        { label: 'SPS', data: muriddash_trimTrailingZeros(c.sps || []), borderColor: isDark ? '#38bdf8' : '#0284c7', backgroundColor: 'transparent', tension: 0.35, borderDash: [2,3], spanGaps: false, borderWidth: 2, pointRadius: 3 }
+        { type: 'bar', label: 'TK', data: c.tk || [], backgroundColor: isDark ? '#fbbf24' : '#d97706', borderRadius: 4, maxBarThickness: 26, stack: 'murid', yAxisID: 'y', order: 2 },
+        { type: 'bar', label: 'KB', data: c.kb || [], backgroundColor: isDark ? '#34d399' : '#059669', borderRadius: 4, maxBarThickness: 26, stack: 'murid', yAxisID: 'y', order: 2 },
+        { type: 'bar', label: 'SPS', data: c.sps || [], backgroundColor: isDark ? '#38bdf8' : '#0284c7', borderRadius: 4, maxBarThickness: 26, stack: 'murid', yAxisID: 'y', order: 2 }
       ];
     }
 
-    MURIDDASH_CHART = new Chart(canvasEl.getContext('2d'), {
+    datasets.push({
       type: 'line',
+      label: 'Sekolah Lapor',
+      data: muriddash_trimTrailingZeros(schoolArr),
+      borderColor: isDark ? '#34d399' : '#059669',
+      backgroundColor: isDark ? '#34d399' : '#059669',
+      borderWidth: 2.5,
+      pointRadius: 3.5,
+      pointHoverRadius: 5,
+      tension: 0.3,
+      spanGaps: false,
+      yAxisID: 'y1',
+      order: 1
+    });
+
+    MURIDDASH_CHART = new Chart(canvasEl.getContext('2d'), {
+      type: 'bar',
       data: {
         labels: ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],
         datasets: datasets
@@ -728,8 +754,24 @@
         interaction: { mode: 'index', intersect: false },
         plugins: { legend: { position: 'top', align: 'end', labels: { color: textColor, boxWidth: 12, boxHeight: 8, padding: 14, usePointStyle: true, pointStyle: 'rectRounded', font: { size: 11, weight: '600' } } } },
         scales: {
-          y: { beginAtZero: true, grid: { borderDash: [3,3], color: gridColor, drawBorder: false }, ticks: { color: textColor, font: { size: 11 }, precision: 0 } },
-          x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11, weight: '600' } } }
+          y: {
+            type: 'linear',
+            position: 'left',
+            stacked: isStacked,
+            beginAtZero: true,
+            title: { display: true, text: 'Murid', color: textColor, font: { size: 10, weight: '700' } },
+            grid: { borderDash: [3,3], color: gridColor, drawBorder: false },
+            ticks: { color: textColor, font: { size: 11 }, precision: 0 }
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            beginAtZero: true,
+            title: { display: true, text: 'Sekolah', color: isDark ? '#34d399' : '#059669', font: { size: 10, weight: '700' } },
+            grid: { drawOnChartArea: false },
+            ticks: { color: isDark ? '#34d399' : '#059669', font: { size: 11 }, precision: 0 }
+          },
+          x: { stacked: isStacked, grid: { display: false }, ticks: { color: textColor, font: { size: 11, weight: '600' } } }
         }
       }
     });
