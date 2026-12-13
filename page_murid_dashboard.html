@@ -727,17 +727,48 @@
       ];
     }
 
+    var master = window.DASHSK_MASTER_SEKOLAH || [];
+    var masterCount = 0;
+    if (jjg === "PAUD") {
+      masterCount = master.filter(function(s) {
+        var j = String(s.jenjang || "").toUpperCase();
+        return j === "TK" || j === "KB" || j === "SPS";
+      }).length;
+    } else {
+      masterCount = master.filter(function(s) { return String(s.jenjang || "").toUpperCase() === jjg; }).length;
+    }
+
+    var trimmedSchools = muriddash_trimTrailingZeros(schoolArr);
+    var greenCol = isDark ? '#34d399' : '#059669';
+    var warnCol = isDark ? '#fbbf24' : '#f59e0b';
+    var ptColors = trimmedSchools.map(function(v) {
+      if (v === null || v === undefined) return greenCol;
+      return (masterCount > 0 && v < masterCount) ? warnCol : greenCol;
+    });
+    var ptRadii = trimmedSchools.map(function(v) {
+      if (v === null || v === undefined) return 0;
+      return (masterCount > 0 && v < masterCount) ? 4.5 : 3.5;
+    });
+
     datasets.push({
       type: 'line',
       label: 'Sekolah Lapor',
-      data: muriddash_trimTrailingZeros(schoolArr),
-      borderColor: isDark ? '#34d399' : '#059669',
-      backgroundColor: isDark ? '#34d399' : '#059669',
+      data: trimmedSchools,
+      borderColor: greenCol,
+      backgroundColor: greenCol,
+      pointBackgroundColor: ptColors,
+      pointBorderColor: ptColors,
+      pointRadius: ptRadii,
+      pointHoverRadius: 6,
       borderWidth: 2.5,
-      pointRadius: 3.5,
-      pointHoverRadius: 5,
       tension: 0.3,
       spanGaps: false,
+      segment: {
+        borderColor: function(ctx) {
+          var v1 = ctx.p1 && ctx.p1.parsed ? ctx.p1.parsed.y : null;
+          return (masterCount > 0 && v1 !== null && v1 < masterCount) ? warnCol : greenCol;
+        }
+      },
       yAxisID: 'y1',
       order: 1
     });
