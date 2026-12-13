@@ -751,6 +751,28 @@
         </div>
       </div>
 
+      <!-- GRAFIK STATISTIK PENDIDIKAN (DONUT & GROUPED BAR) -->
+      <div class="row mb-2">
+        <div class="col-lg-5 col-12 mb-4">
+          <div class="headline-card p-4">
+            <h4 class="font-weight-bold mb-1" style="font-size: 1rem; color: var(--lp-text-primary);">Proporsi Peserta Didik</h4>
+            <p class="small mb-3" style="color: var(--lp-text-muted);">Perbandingan jumlah murid jenjang SD &amp; PAUD</p>
+            <div style="position: relative; height: 240px;">
+              <canvas id="lp_chart_murid_donut" aria-label="Grafik proporsi peserta didik SD dan PAUD" role="img"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7 col-12 mb-4">
+          <div class="headline-card p-4">
+            <h4 class="font-weight-bold mb-1" style="font-size: 1rem; color: var(--lp-text-primary);">Perbandingan Satpen &amp; SDM</h4>
+            <p class="small mb-3" style="color: var(--lp-text-muted);">Jumlah satuan pendidikan, guru, dan tendik per jenjang</p>
+            <div style="position: relative; height: 240px;">
+              <canvas id="lp_chart_sdm_bar" aria-label="Grafik perbandingan satpen, guru, dan tendik SD dan PAUD" role="img"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- TABEL AGREGASI STATISTIK PENDIDIKAN (GLOBAL SULTAN MATRIX TABLE) -->
       <div class="portal-stat-table-card mt-2">
         <div class="table-responsive sultan-scroll">
@@ -1258,6 +1280,100 @@
         });
       }
     };
+
+    // Render & sinkronisasi 2 grafik statistik (Donut & Grouped Bar) dari total tabel
+    (function initLandingCharts() {
+      var donutChart = null;
+      var barChart = null;
+
+      function parseNum(id) {
+        var el = document.getElementById(id);
+        if (!el) return 0;
+        var raw = (el.textContent || '').replace(/[^\d]/g, '');
+        return parseInt(raw, 10) || 0;
+      }
+
+      function renderCharts() {
+        if (typeof Chart === 'undefined') return;
+        var sdMurid = parseNum('lp_tot_sd_murid');
+        var paudMurid = parseNum('lp_tot_paud_murid');
+        var sdSekolah = parseNum('lp_tot_sd_sekolah');
+        var paudSekolah = parseNum('lp_tot_paud_sekolah');
+        var sdGuru = parseNum('lp_tot_sd_guru');
+        var paudGuru = parseNum('lp_tot_paud_guru');
+        var sdTendik = parseNum('lp_tot_sd_tendik');
+        var paudTendik = parseNum('lp_tot_paud_tendik');
+
+        if ((sdMurid + paudMurid + sdSekolah + paudSekolah) === 0) return;
+
+        var ctxDonut = document.getElementById('lp_chart_murid_donut');
+        var ctxBar = document.getElementById('lp_chart_sdm_bar');
+        if (!ctxDonut || !ctxBar) return;
+
+        if (donutChart) donutChart.destroy();
+        donutChart = new Chart(ctxDonut, {
+          type: 'doughnut',
+          data: {
+            labels: ['Sekolah Dasar (SD)', 'TK / PAUD'],
+            datasets: [{
+              data: [sdMurid, paudMurid],
+              backgroundColor: ['#730000', '#e5a900'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } }
+            }
+          }
+        });
+
+        if (barChart) barChart.destroy();
+        barChart = new Chart(ctxBar, {
+          type: 'bar',
+          data: {
+            labels: ['Satpen', 'Guru', 'Tendik'],
+            datasets: [
+              { label: 'SD', data: [sdSekolah, sdGuru, sdTendik], backgroundColor: '#730000', borderRadius: 6 },
+              { label: 'PAUD', data: [paudSekolah, paudGuru, paudTendik], backgroundColor: '#e5a900', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } }
+            },
+            scales: {
+              y: { beginAtZero: true, grid: { color: 'rgba(148, 163, 184, 0.15)' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      function ensureChartJsAndWatch() {
+        var foot = document.getElementById('lp_table_stat_foot');
+        if (foot && 'MutationObserver' in window) {
+          var obs = new MutationObserver(function() { renderCharts(); });
+          obs.observe(foot, { childList: true, subtree: true, characterData: true, attributes: true });
+        }
+        renderCharts();
+      }
+
+      if (typeof Chart === 'undefined') {
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+        s.onload = ensureChartJsAndWatch;
+        document.head.appendChild(s);
+      } else {
+        ensureChartJsAndWatch();
+      }
+    })();
 
     // Scroll-triggered reveal animation (lightweight, WCAG reduced-motion safe)
     (function initScrollReveal() {
