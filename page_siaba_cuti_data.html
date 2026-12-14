@@ -248,11 +248,26 @@
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <div class="form-group form-group-sultan mb-0">
-                        <label class="form-label-sultan">JUMLAH HARI <span class="text-danger">*</span></label>
-                        <input type="number" id="cuti_inputJumlahHari" class="form-control form-control-sultan font-weight-bold" placeholder="0" readonly required>
-                        <small id="cuti_infoHariEfektif" class="text-muted font-italic mt-1" style="display: none;"><i class="fas fa-info-circle mr-1"></i> Hitung hari efektif saja.</small>
+                    <div class="form-row">
+                        <div class="col-5">
+                            <div class="form-group form-group-sultan mb-0">
+                                <label class="form-label-sultan">JUMLAH <span class="text-danger">*</span></label>
+                                <input type="number" id="cuti_inputJumlahHari" class="form-control form-control-sultan font-weight-bold" placeholder="0" readonly required>
+                            </div>
+                        </div>
+                        <div class="col-7">
+                            <div class="form-group form-group-sultan mb-0">
+                                <label class="form-label-sultan">SATUAN <span class="text-danger">*</span></label>
+                                <select id="cuti_inputSatuan" class="form-control form-control-sultan font-weight-bold" required>
+                                    <option value="">Pilih</option>
+                                    <option value="Hari">Hari</option>
+                                    <option value="Bulan">Bulan</option>
+                                    <option value="Tahun">Tahun</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
+                    <small id="cuti_infoHariEfektif" class="text-muted font-italic mt-1" style="display: none;"><i class="fas fa-info-circle mr-1"></i> Hitung hari efektif saja.</small>
                 </div>
             </div>
 
@@ -742,7 +757,7 @@
             else if (j.includes("besar")) jenisSingkat = `<span class="badge badge-cuti-cb">CB</span>`;
             else if (j.includes("luar") || j.includes("tanggungan")) jenisSingkat = `<span class="badge badge-cuti-cltn">CLTN</span>`;
 
-            var jmlHari = row.jumlah ? `${cuti_escapeHtml(row.jumlah)} Hari` : '-';
+            var jmlHari = row.jumlah ? `${cuti_escapeHtml(row.jumlah)} ${cuti_escapeHtml(row.satuan || 'Hari')}` : '-';
             var badgeHari = `<span class="sultan-badge sultan-badge-info font-weight-bold px-2 py-0" style="font-size: 10.5px;">${jmlHari}</span>`;
 
             var rentangTgl = (row.tglMulai && row.tglSelesai) 
@@ -1002,6 +1017,7 @@
             setTimeout(() => {
                 $('#cuti_inputJenisCuti').val(data.jenis);
                 cuti_cekStatusReadOnlyHari();
+                if (data.satuan) $('#cuti_inputSatuan').val(data.satuan);
             }, 400);
 
             $('#cuti_inputTglPengajuan').val(cuti_indoDateToIso(data.tanggal));
@@ -1050,7 +1066,7 @@
             nama: finalNamaCuti, // Menggunakan nama dengan gelar untuk dokumen/form cuti
             nip: formAktif.find('#cuti_inputNIP').val(),
             jenisCuti: formAktif.find('#cuti_inputJenisCuti').val(), tglPengajuan: formAktif.find('#cuti_inputTglPengajuan').val(), tglMulai: formAktif.find('#cuti_inputTglMulai').val(), tglSelesai: formAktif.find('#cuti_inputTglSelesai').val(),
-            jumlahHari: formAktif.find('#cuti_inputJumlahHari').val(), alasan: formAktif.find('#cuti_inputAlasan').val(), alamat: formAktif.find('#cuti_inputAlamat').val(), hp: formAktif.find('#cuti_inputHP').val(),
+            jumlahHari: formAktif.find('#cuti_inputJumlahHari').val(), satuan: formAktif.find('#cuti_inputSatuan').val(), alasan: formAktif.find('#cuti_inputAlasan').val(), alamat: formAktif.find('#cuti_inputAlamat').val(), hp: formAktif.find('#cuti_inputHP').val(),
             userInput: CUTI_USER_AKTIF, npsn: finalNpsn
         };
 
@@ -1074,6 +1090,7 @@
                             CUTI_DATA_MASTER[i].tglMulai = payload.tglMulai;
                             CUTI_DATA_MASTER[i].tglSelesai = payload.tglSelesai;
                             CUTI_DATA_MASTER[i].jumlah = payload.jumlahHari;
+                            CUTI_DATA_MASTER[i].satuan = payload.satuan;
                             CUTI_DATA_MASTER[i].alasan = payload.alasan;
                             CUTI_DATA_MASTER[i].alamat = payload.alamat;
                             CUTI_DATA_MASTER[i].hp = payload.hp;
@@ -1227,7 +1244,7 @@
             $('#cuti_verifJenis').text(data.jenis || '-');
             var tglAjuanDisplay = data.tanggal ? data.tanggal : (data.tglInput ? data.tglInput.split(' ')[0] : '-'); $('#cuti_verifTglAjuan').text(tglAjuanDisplay);
             $('#cuti_verifTglMulai').text(data.tglMulai || '-'); $('#cuti_verifTglSelesai').text(data.tglSelesai || '-');
-            $('#cuti_verifLama').text((data.jumlah || '0') + ' Hari'); $('#cuti_verifSisaCT').text(data.sisaCT || '0'); $('#cuti_verifAlasan').text(data.alasan || '-');
+            $('#cuti_verifLama').text((data.jumlah || '0') + ' ' + (data.satuan || 'Hari')); $('#cuti_verifSisaCT').text(data.sisaCT || '0'); $('#cuti_verifAlasan').text(data.alasan || '-');
 
             var url = data.fileUrl || "";
             var previewUrl = url;
@@ -1537,6 +1554,14 @@
             $('#cuti_infoHariEfektif').show();
         } else {
             $('#cuti_infoHariEfektif').hide();
+        }
+
+        if (jenis === "Cuti Tahunan" || jenis === "Cuti Umroh" || jenis === "Cuti Sakit" || jenis === "Cuti Alasan Penting") {
+            $('#cuti_inputSatuan').val("Hari");
+        } else if (jenis === "Cuti Melahirkan" || jenis === "Cuti di Luar Tanggungan Negara") {
+            $('#cuti_inputSatuan').val("Bulan");
+        } else {
+            $('#cuti_inputSatuan').val("");
         }
 
         if (canEdit) {

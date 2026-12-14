@@ -108,7 +108,7 @@ function getDataCuti(tahun, bulan, unitFilter) {
     
     var lastRow = sheet.getLastRow();
     if (lastRow < 2) return JSON.stringify([]);
-    var dataDisplay = sheet.getRange(1, 1, lastRow, 52).getDisplayValues(); 
+    var dataDisplay = sheet.getRange(1, 1, lastRow, 53).getDisplayValues(); 
     var result = [];
     
     var cUnit = 0;
@@ -196,6 +196,7 @@ function getDataCuti(tahun, bulan, unitFilter) {
         sisaCT: realSisaCT,
         tanggal: rowTxt[cTanggal] || "", 
         npsn: rowTxt[cNpsn] || "", 
+        satuan: rowTxt[52] || "",
         timestamp: lastActivity
       });
     }
@@ -233,7 +234,7 @@ function simpanPengajuanCuti(payload) {
     var pData = setupPdfData(payload, dbData, pejabat, tglPengajuanFormat, tglMulaiIndo, tglSelesaiIndo);
     var linkPdf = generatePdfCuti(pData); 
 
-    var rowData = new Array(52).fill("");
+    var rowData = new Array(53).fill("");
     rowData[0]=payload.unit; rowData[1]=payload.nama; rowData[2]="'"+payload.nip; rowData[3]=payload.jenisCuti;
     rowData[4]=tglMulaiIndo; rowData[5]=tglSelesaiIndo; rowData[6]=payload.jumlahHari; rowData[7]=payload.alasan;
     rowData[8]=payload.alamat; rowData[9]="'"+payload.hp; rowData[10]="Diproses"; rowData[11]=""; rowData[12]=linkPdf;
@@ -245,6 +246,7 @@ function simpanPengajuanCuti(payload) {
     rowData[34]=pData.jabatan_atasan; rowData[35]=pData.nama_atasan; rowData[36]=pData.nip_atasan;
     rowData[37]=pData.jabatan_setuju; rowData[38]=pData.nama_setuju; rowData[39]=pData.nip_setuju; rowData[40]=pData.kepada;
     rowData[50]=payload.npsn; 
+    rowData[52]=payload.satuan || "Hari";
 
     sheet.appendRow(rowData);
     SpreadsheetApp.flush();
@@ -297,6 +299,7 @@ function updatePengajuanCuti(payload) {
     ]]);
 
     sheet.getRange(rowIndex, 51).setValue(payload.npsn);
+    sheet.getRange(rowIndex, 53).setValue(payload.satuan || "Hari");
     SpreadsheetApp.flush();
     if (typeof invalidateNotifCacheForModule === 'function') { invalidateNotifCacheForModule("cuti", "", ""); invalidateNotifCacheForModule("surat_cuti", "", ""); }
     return "Sukses";
