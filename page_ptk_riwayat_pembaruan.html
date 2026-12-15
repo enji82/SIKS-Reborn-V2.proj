@@ -486,7 +486,7 @@
         try {
             var user = getSesiUser() || {};
             RP_IS_ADMIN = ((typeof checkUserRoleIsAdmin === "function" && checkUserRoleIsAdmin()) || (user.role || "").toLowerCase().includes("admin"));
-            RP_USER_NPSN = user.npsn || user.username || "";
+            RP_USER_NPSN = String(user.npsn || user.username || user.unit || "").trim();
         } catch (e) { RP_IS_ADMIN = false; }
 
         /* ── 2. Render Filter Bar ── */
@@ -660,23 +660,25 @@
                 .withSuccessHandler(function (resUnit) {
                     try {
                         var dataUnit = JSON.parse(resUnit);
-                        if (dataUnit.error) {
-                            $('#rp_filterUnit').empty().append('<option value="">AKSES DITOLAK</option>');
-                            return;
-                        }
-                        RP_USER_UNIT = dataUnit.unitKerja;
-                        $('#rp_filterUnit')
-                            .empty()
-                            .append('<option value="' + rp_escHtml(RP_USER_UNIT) + '">' + rp_escHtml(RP_USER_UNIT) + '</option>')
-                            .prop('disabled', true);
-                        $('#rp_btnSync').prop('disabled', false);
-                        rp_tarikData();
+                        RP_USER_UNIT = (dataUnit && !dataUnit.error && dataUnit.unitKerja) ? dataUnit.unitKerja : RP_USER_NPSN;
                     } catch (e) {
-                        $('#rp_filterUnit').empty().append('<option value="">GAGAL MEMUAT AKSES</option>');
+                        RP_USER_UNIT = RP_USER_NPSN;
                     }
+                    $('#rp_filterUnit')
+                        .empty()
+                        .append('<option value="' + rp_escHtml(RP_USER_UNIT) + '">' + rp_escHtml(RP_USER_UNIT) + '</option>')
+                        .prop('disabled', true);
+                    $('#rp_btnSync').prop('disabled', false);
+                    rp_tarikData();
                 })
                 .withFailureHandler(function () {
-                    $('#rp_filterUnit').empty().append('<option value="">GAGAL MEMUAT AKSES</option>');
+                    RP_USER_UNIT = RP_USER_NPSN;
+                    $('#rp_filterUnit')
+                        .empty()
+                        .append('<option value="' + rp_escHtml(RP_USER_UNIT) + '">' + rp_escHtml(RP_USER_UNIT) + '</option>')
+                        .prop('disabled', true);
+                    $('#rp_btnSync').prop('disabled', false);
+                    rp_tarikData();
                 })
                 .getUnitKerjaByNpsnPTK(RP_USER_NPSN);
         }
@@ -738,7 +740,7 @@
         var filtered = RP_CACHE_DATA.filter(function (r) {
             if (!r.unit) return false;
             if (RP_IS_ADMIN && filterUnit !== 'SEMUA') return r.unit.trim() === filterUnit.trim();
-            if (!RP_IS_ADMIN) return r.unit.trim() === RP_USER_UNIT.trim();
+            if (!RP_IS_ADMIN) return String(r.npsn || "").trim() === String(RP_USER_NPSN).trim();
             return true;
         });
 
