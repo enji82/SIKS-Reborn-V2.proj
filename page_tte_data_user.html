@@ -4,6 +4,13 @@
       <div class="col-12">
 
         <div class="sultan-filter-pill-container shadow-sm mb-4">
+          <div class="sultan-filter-item" id="tte-filter-unit-container" style="display: none;">
+            <select id="tte-filter-unit" class="form-control">
+              <option value="">Semua Unit Kerja</option>
+            </select>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+
           <div class="sultan-filter-item">
             <select id="tte-filter-progress" class="form-control">
               <option value="">Semua Progress</option>
@@ -19,6 +26,17 @@
           <button type="button" id="tte-btn-refresh" class="sultan-btn-refresh" title="Segarkan Data" onclick="loadTteUserList()">
             <i class="fas fa-sync-alt"></i>
           </button>
+        </div>
+
+        <div class="card-sultan w-100 mb-4">
+          <div class="card-body p-3">
+            <div class="font-weight-bold text-maroon mb-2"><i class="fas fa-info-circle mr-2"></i>Informasi</div>
+            <ul class="mb-0 pl-3 small">
+              <li>Email merupakan username untuk membuka webmail dan sebagai username di website tte.</li>
+              <li>Panduan aktivasi tte bisa membuka menu Cara Aktivasi.</li>
+              <li>Setelah aktivasi agar melaporkan hasil aktivasi dengan klik tombol Edit di kolom AKSI.</li>
+            </ul>
+          </div>
         </div>
 
         <div class="card-sultan w-100 overflow-hidden">
@@ -116,11 +134,47 @@
     return '<span class="badge badge-secondary">Belum Aktivasi</span>';
   }
 
+  function isTteAdmin() {
+    return (typeof currentUser !== 'undefined' && currentUser && String(currentUser.role || '').toLowerCase() === 'admin');
+  }
+
+  function getTteUserUnit() {
+    if (typeof currentUser === 'undefined' || !currentUser) return '';
+    return String(currentUser.unit_kerja || currentUser.nama_sekolah || currentUser.unit || '').trim().toLowerCase();
+  }
+
+  function populateTteUnitFilter() {
+    var $sel = $('#tte-filter-unit');
+    var currentVal = $sel.val();
+    $sel.empty().append('<option value="">Semua Unit Kerja</option>');
+    var units = {};
+    tteUserData.forEach(function (item) {
+      var u = String(item.unit_kerja || '').trim();
+      if (u && u !== '-') units[u] = true;
+    });
+    Object.keys(units).sort().forEach(function (u) {
+      $sel.append($('<option>', { value: u, text: u }));
+    });
+    if (currentVal && units[currentVal]) {
+      $sel.val(currentVal);
+    }
+  }
+
   function renderTteUserTable() {
+    var isAdmin = isTteAdmin();
+    var userUnit = getTteUserUnit();
+    var filterUnit = isAdmin ? $('#tte-filter-unit').val() : '';
     var filterVal = $('#tte-filter-progress').val();
+
     var filtered = tteUserData.filter(function (item) {
-      if (!filterVal) return true;
-      return item.progress === filterVal;
+      if (!isAdmin && userUnit) {
+        if (String(item.unit_kerja || '').trim().toLowerCase() !== userUnit) return false;
+      }
+      if (isAdmin && filterUnit) {
+        if (String(item.unit_kerja || '').trim() !== filterUnit) return false;
+      }
+      if (filterVal && item.progress !== filterVal) return false;
+      return true;
     });
 
     if ($.fn.DataTable && tteDataTable) {
@@ -155,7 +209,7 @@
       tteDataTable = $('#tabel-tte-user').DataTable({
         responsive: true,
         autoWidth: false,
-        pageLength: 25,
+        pageLength: 10,
         language: {
           search: "Cari:",
           lengthMenu: "Tampilkan _MENU_ data",
@@ -220,6 +274,12 @@
           return;
         }
         tteUserData = res.data || [];
+        if (isTteAdmin()) {
+          $('#tte-filter-unit-container').show();
+          populateTteUnitFilter();
+        } else {
+          $('#tte-filter-unit-container').hide();
+        }
         renderTteUserTable();
       })
       .withFailureHandler(function (err) {
@@ -231,6 +291,7 @@
   }
 
   $(document).ready(function () {
+    $('#tte-filter-unit').on('change', renderTteUserTable);
     $('#tte-filter-progress').on('change', renderTteUserTable);
     $('#tte-modal-progress').on('change', toggleTteCatatanField);
 
