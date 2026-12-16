@@ -1,0 +1,240 @@
+<div class="container-fluid">
+  <div class="card card-outline card-primary shadow-sm">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fas fa-users mr-2"></i>Data User TTE ASN</h3>
+      <div class="card-tools">
+        <button type="button" class="btn btn-sm btn-primary" onclick="loadTteUserList()">
+          <i class="fas fa-sync-alt mr-1"></i>Refresh
+        </button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <label for="tte-filter-progress" class="font-weight-bold mb-1">Filter Progress</label>
+          <select id="tte-filter-progress" class="form-control form-control-sm">
+            <option value="">Semua Progress</option>
+            <option value="Belum Aktivasi">Belum Aktivasi</option>
+            <option value="Sudah Aktivasi">Sudah Aktivasi</option>
+            <option value="Gagal Aktivasi">Gagal Aktivasi</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table id="tabel-tte-user" class="table table-bordered table-striped table-hover table-sm w-100">
+          <thead>
+            <tr>
+              <th style="width: 40px;">No</th>
+              <th>Nama</th>
+              <th>NIP</th>
+              <th>Unit Kerja (Admin)</th>
+              <th>Email</th>
+              <th>Progress</th>
+              <th style="width: 100px;" class="text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-tte-user">
+            <tr>
+              <td colspan="7" class="text-center text-muted py-4">Memuat data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Update Progress TTE ASN -->
+<div class="modal fade" id="modalUpdateTte" tabindex="-1" role="dialog" aria-labelledby="modalUpdateTteLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="modalUpdateTteLabel"><i class="fas fa-edit mr-2"></i>Update Progress TTE ASN</h5>
+        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form id="formUpdateTte">
+        <div class="modal-body">
+          <input type="hidden" id="tte-modal-row-index">
+          <div class="form-group">
+            <label class="font-weight-bold mb-0">Nama</label>
+            <p id="tte-modal-nama" class="form-control-plaintext border-bottom pb-1 mb-2"></p>
+          </div>
+          <div class="form-group">
+            <label class="font-weight-bold mb-0">NIP</label>
+            <p id="tte-modal-nip" class="form-control-plaintext border-bottom pb-1 mb-2"></p>
+          </div>
+          <div class="form-group">
+            <label for="tte-modal-progress" class="font-weight-bold">Status Progress</label>
+            <select id="tte-modal-progress" class="form-control" required>
+              <option value="Belum Aktivasi">Belum Aktivasi</option>
+              <option value="Sudah Aktivasi">Sudah Aktivasi</option>
+              <option value="Gagal Aktivasi">Gagal Aktivasi</option>
+            </select>
+          </div>
+          <div class="form-group d-none" id="tte-modal-catatan-group">
+            <label for="tte-modal-catatan" class="font-weight-bold">Penjelasan Kegagalan <span class="text-danger">*</span></label>
+            <textarea id="tte-modal-catatan" class="form-control" rows="3" placeholder="Tuliskan alasan kegagalan aktivasi TTE..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnSimpanTte">
+            <i class="fas fa-save mr-1"></i>Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  var tteUserData = [];
+  var tteDataTable = null;
+
+  function getTteProgressBadge(progress, catatan) {
+    if (progress === 'Sudah Aktivasi') {
+      return '<span class="badge badge-success">Sudah Aktivasi</span>';
+    }
+    if (progress === 'Gagal Aktivasi') {
+      var titleAttr = catatan ? ' title="' + $('<div>').text(catatan).html() + '"' : '';
+      return '<span class="badge badge-danger"' + titleAttr + '>Gagal Aktivasi</span>' +
+        (catatan ? '<br><small class="text-danger">' + $('<div>').text(catatan).html() + '</small>' : '');
+    }
+    return '<span class="badge badge-secondary">Belum Aktivasi</span>';
+  }
+
+  function renderTteUserTable() {
+    var filterVal = $('#tte-filter-progress').val();
+    var filtered = tteUserData.filter(function (item) {
+      if (!filterVal) return true;
+      return item.progress === filterVal;
+    });
+
+    if ($.fn.DataTable && tteDataTable) {
+      tteDataTable.destroy();
+      tteDataTable = null;
+    }
+
+    var tbody = $('#tbody-tte-user');
+    tbody.empty();
+
+    if (filtered.length === 0) {
+      tbody.append('<tr><td colspan="7" class="text-center text-muted py-4">Tidak ada data ditemukan.</td></tr>');
+    } else {
+      filtered.forEach(function (item, idx) {
+        var tr = $('<tr>');
+        tr.append('<td>' + (idx + 1) + '</td>');
+        tr.append($('<td>').text(item.nama || '-'));
+        tr.append($('<td>').text(item.nip || '-'));
+        tr.append($('<td>').text(item.unit_kerja || '-'));
+        tr.append($('<td>').text(item.email || '-'));
+        tr.append('<td>' + getTteProgressBadge(item.progress, item.catatan) + '</td>');
+        var btn = $('<button type="button" class="btn btn-xs btn-warning"><i class="fas fa-edit mr-1"></i>Update</button>');
+        btn.on('click', function () {
+          openTteUpdateModal(item);
+        });
+        tr.append($('<td class="text-center">').append(btn));
+        tbody.append(tr);
+      });
+    }
+
+    if ($.fn.DataTable && filtered.length > 0) {
+      tteDataTable = $('#tabel-tte-user').DataTable({
+        responsive: true,
+        autoWidth: false,
+        pageLength: 25,
+        language: {
+          search: "Cari:",
+          lengthMenu: "Tampilkan _MENU_ data",
+          info: "Menampilkan _START_ - _END_ dari _TOTAL_ data",
+          paginate: { previous: "Sebelumnya", next: "Berikutnya" },
+          zeroRecords: "Data tidak ditemukan"
+        }
+      });
+    }
+  }
+
+  function openTteUpdateModal(item) {
+    $('#tte-modal-row-index').val(item.rowIndex);
+    $('#tte-modal-nama').text(item.nama || '-');
+    $('#tte-modal-nip').text(item.nip || '-');
+    $('#tte-modal-progress').val(item.progress || 'Belum Aktivasi');
+    $('#tte-modal-catatan').val(item.catatan || '');
+    toggleTteCatatanField();
+    $('#modalUpdateTte').modal('show');
+  }
+
+  function toggleTteCatatanField() {
+    var val = $('#tte-modal-progress').val();
+    if (val === 'Gagal Aktivasi') {
+      $('#tte-modal-catatan-group').removeClass('d-none');
+      $('#tte-modal-catatan').prop('required', true);
+    } else {
+      $('#tte-modal-catatan-group').addClass('d-none');
+      $('#tte-modal-catatan').prop('required', false);
+    }
+  }
+
+  function loadTteUserList() {
+    $('#tbody-tte-user').html('<tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin mr-1"></i>Memuat data...</td></tr>');
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || res.status !== 'success') {
+          $('#tbody-tte-user').html('<tr><td colspan="7" class="text-center text-danger py-4">Gagal memuat data.</td></tr>');
+          return;
+        }
+        tteUserData = res.data || [];
+        renderTteUserTable();
+      })
+      .withFailureHandler(function (err) {
+        $('#tbody-tte-user').html('<tr><td colspan="7" class="text-center text-danger py-4">' + (err.message || 'Terjadi kesalahan.') + '</td></tr>');
+      })
+      .getTteUserList();
+  }
+
+  $(document).ready(function () {
+    $('#tte-filter-progress').on('change', renderTteUserTable);
+    $('#tte-modal-progress').on('change', toggleTteCatatanField);
+
+    $('#formUpdateTte').on('submit', function (e) {
+      e.preventDefault();
+      var payload = {
+        rowIndex: $('#tte-modal-row-index').val(),
+        progress: $('#tte-modal-progress').val(),
+        catatan: $('#tte-modal-catatan').val(),
+        updatedBy: (typeof currentUser !== 'undefined' && currentUser && currentUser.nama) ? currentUser.nama : ''
+      };
+
+      var btn = $('#btnSimpanTte');
+      btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Menyimpan...');
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          btn.prop('disabled', false).html('<i class="fas fa-save mr-1"></i>Simpan Perubahan');
+          if (!res || res.status !== 'success') {
+            if (typeof Swal !== 'undefined') {
+              Swal.fire('Gagal', (res && res.message) ? res.message : 'Gagal menyimpan perubahan.', 'error');
+            }
+            return;
+          }
+          $('#modalUpdateTte').modal('hide');
+          if (typeof Swal !== 'undefined') {
+            Swal.fire('Berhasil', res.message, 'success');
+          }
+          loadTteUserList();
+        })
+        .withFailureHandler(function (err) {
+          btn.prop('disabled', false).html('<i class="fas fa-save mr-1"></i>Simpan Perubahan');
+          if (typeof Swal !== 'undefined') {
+            Swal.fire('Error', err.message || 'Terjadi kesalahan.', 'error');
+          }
+        })
+        .updateTteProgress(payload);
+    });
+
+    loadTteUserList();
+  });
+</script>
