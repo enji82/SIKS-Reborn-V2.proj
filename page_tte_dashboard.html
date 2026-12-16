@@ -208,6 +208,21 @@
 
   var tteDashCurrentBuckets = { sudah: [], belum: [], gagal: [] };
 
+  function showTteSultanNotif(icon, title, text) {
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        icon: icon,
+        title: title,
+        text: text,
+        customClass: {
+          popup: 'sultan-swal-popup',
+          confirmButton: 'sultan-btn sultan-btn-primary font-weight-bold'
+        },
+        buttonsStyling: false
+      });
+    }
+  }
+
   function copyTteWaList(type) {
     var items = tteDashCurrentBuckets[type] || [];
     var titles = {
@@ -216,27 +231,36 @@
       gagal: 'GAGAL AKTIVASI TTE ASN'
     };
     if (!items.length) {
-      if (typeof Swal !== 'undefined') {
-        Swal.fire('Kosong', 'Tidak ada data untuk disalin.', 'info');
-      }
+      showTteSultanNotif('info', 'Kosong', 'Tidak ada data untuk disalin.');
       return;
     }
-    var lines = ['*' + (titles[type] || 'DAFTAR TTE ASN') + '*', ''];
-    items.forEach(function (item, idx) {
-      var unit = (item.unit_kerja && item.unit_kerja !== '-') ? ' (' + item.unit_kerja + ')' : '';
-      lines.push((idx + 1) + '. ' + (item.nama || '-') + unit);
+
+    var grouped = {};
+    items.forEach(function (item) {
+      var unit = (item.unit_kerja && item.unit_kerja !== '-') ? item.unit_kerja : 'Unit Kerja Lainnya';
+      if (!grouped[unit]) grouped[unit] = [];
+      grouped[unit].push(item.nama || '-');
     });
-    var text = lines.join('\n');
+
+    var lines = ['*' + (titles[type] || 'DAFTAR TTE ASN') + '*', ''];
+    Object.keys(grouped).sort().forEach(function (unit) {
+      lines.push('*' + unit + '*');
+      grouped[unit].forEach(function (nama, idx) {
+        lines.push((idx + 1) + '. ' + nama);
+      });
+      lines.push('');
+    });
+    var text = lines.join('\n').trim();
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
-        if (typeof Swal !== 'undefined') Swal.fire('Tersalin', 'Daftar berhasil disalin ke clipboard untuk WhatsApp.', 'success');
+        showTteSultanNotif('success', 'Tersalin', 'Daftar berhasil disalin ke clipboard untuk WhatsApp.');
       });
     } else {
       var $temp = $('<textarea>').val(text).appendTo('body').select();
       document.execCommand('copy');
       $temp.remove();
-      if (typeof Swal !== 'undefined') Swal.fire('Tersalin', 'Daftar berhasil disalin ke clipboard untuk WhatsApp.', 'success');
+      showTteSultanNotif('success', 'Tersalin', 'Daftar berhasil disalin ke clipboard untuk WhatsApp.');
     }
   }
 
