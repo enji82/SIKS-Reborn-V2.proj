@@ -80,7 +80,12 @@
               <span class="font-weight-bold text-success small text-uppercase">
                 <i class="fas fa-check-circle mr-1"></i> Sudah Aktivasi
               </span>
-              <span class="badge badge-success badge-pill" id="tte-badge-sudah">0</span>
+              <div class="d-flex align-items-center" style="gap: 6px;">
+                <span class="badge badge-success badge-pill" id="tte-badge-sudah">0</span>
+                <button type="button" class="sultan-btn-wa-circular shadow-sm" onclick="copyTteWaList('sudah')" title="Salin daftar Sudah Aktivasi ke WhatsApp">
+                  <i class="fab fa-whatsapp"></i>
+                </button>
+              </div>
             </div>
             <div class="p-2 border-bottom">
               <input type="text" class="form-control form-control-sm form-control-sultan tte-dash-search" data-target="sudah" placeholder="Cari nama PTK...">
@@ -98,7 +103,12 @@
               <span class="font-weight-bold text-secondary small text-uppercase">
                 <i class="fas fa-clock mr-1"></i> Belum Aktivasi
               </span>
-              <span class="badge badge-secondary badge-pill" id="tte-badge-belum">0</span>
+              <div class="d-flex align-items-center" style="gap: 6px;">
+                <span class="badge badge-secondary badge-pill" id="tte-badge-belum">0</span>
+                <button type="button" class="sultan-btn-wa-circular shadow-sm" onclick="copyTteWaList('belum')" title="Salin daftar Belum Aktivasi ke WhatsApp">
+                  <i class="fab fa-whatsapp"></i>
+                </button>
+              </div>
             </div>
             <div class="p-2 border-bottom">
               <input type="text" class="form-control form-control-sm form-control-sultan tte-dash-search" data-target="belum" placeholder="Cari nama PTK...">
@@ -116,7 +126,12 @@
               <span class="font-weight-bold text-danger small text-uppercase">
                 <i class="fas fa-exclamation-triangle mr-1"></i> Gagal Aktivasi
               </span>
-              <span class="badge badge-danger badge-pill" id="tte-badge-gagal">0</span>
+              <div class="d-flex align-items-center" style="gap: 6px;">
+                <span class="badge badge-danger badge-pill" id="tte-badge-gagal">0</span>
+                <button type="button" class="sultan-btn-wa-circular shadow-sm" onclick="copyTteWaList('gagal')" title="Salin daftar Gagal Aktivasi ke WhatsApp">
+                  <i class="fab fa-whatsapp"></i>
+                </button>
+              </div>
             </div>
             <div class="p-2 border-bottom">
               <input type="text" class="form-control form-control-sm form-control-sultan tte-dash-search" data-target="gagal" placeholder="Cari nama PTK...">
@@ -191,6 +206,40 @@
     });
   }
 
+  var tteDashCurrentBuckets = { sudah: [], belum: [], gagal: [] };
+
+  function copyTteWaList(type) {
+    var items = tteDashCurrentBuckets[type] || [];
+    var titles = {
+      sudah: 'SUDAH AKTIVASI TTE ASN',
+      belum: 'BELUM AKTIVASI TTE ASN',
+      gagal: 'GAGAL AKTIVASI TTE ASN'
+    };
+    if (!items.length) {
+      if (typeof Swal !== 'undefined') {
+        Swal.fire('Kosong', 'Tidak ada data untuk disalin.', 'info');
+      }
+      return;
+    }
+    var lines = ['*' + (titles[type] || 'DAFTAR TTE ASN') + '*', ''];
+    items.forEach(function (item, idx) {
+      var unit = (item.unit_kerja && item.unit_kerja !== '-') ? ' (' + item.unit_kerja + ')' : '';
+      lines.push((idx + 1) + '. ' + (item.nama || '-') + unit);
+    });
+    var text = lines.join('\n');
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        if (typeof Swal !== 'undefined') Swal.fire('Tersalin', 'Daftar berhasil disalin ke clipboard untuk WhatsApp.', 'success');
+      });
+    } else {
+      var $temp = $('<textarea>').val(text).appendTo('body').select();
+      document.execCommand('copy');
+      $temp.remove();
+      if (typeof Swal !== 'undefined') Swal.fire('Tersalin', 'Daftar berhasil disalin ke clipboard untuk WhatsApp.', 'success');
+    }
+  }
+
   function renderTteDashboard() {
     var isAdmin = isTteDashAdmin();
     var userUnit = getTteDashUserUnit();
@@ -212,6 +261,7 @@
       else if (item.progress === 'Gagal Aktivasi') gagalList.push(item);
       else belumList.push(item);
     });
+    tteDashCurrentBuckets = { sudah: sudahList, belum: belumList, gagal: gagalList };
 
     var total = filtered.length;
     var sudah = sudahList.length;
