@@ -167,6 +167,12 @@
     return rStr.indexOf('admin') !== -1 || rStr.indexOf('verifikator') !== -1;
   }
 
+  function getTteDashUserNpsn() {
+    var u = getTteDashLoggedInUser();
+    if (!u) return '';
+    return String(u.npsn || '').trim();
+  }
+
   function getTteDashUserUnit() {
     var u = getTteDashLoggedInUser();
     if (!u) return '';
@@ -277,13 +283,19 @@
 
   function renderTteDashboard() {
     var isAdmin = isTteDashAdmin();
+    var userNpsn = getTteDashUserNpsn();
     var userUnit = getTteDashUserUnit();
     var filterUnit = isAdmin ? $('#tte_dash_filterUnit').val() : '';
 
     var filtered = tteDashAllData.filter(function (item) {
       if (!isAdmin) {
-        if (!userUnit) return false;
-        if (String(item.unit_kerja || '').trim().toLowerCase() !== userUnit) return false;
+        if (userNpsn && item.npsn) {
+          if (String(item.npsn).trim() !== userNpsn) return false;
+        } else if (userUnit) {
+          if (String(item.unit_kerja || '').trim().toLowerCase() !== userUnit) return false;
+        } else {
+          return false;
+        }
       }
       if (isAdmin && filterUnit) {
         if (String(item.unit_kerja || '').trim() !== filterUnit) return false;

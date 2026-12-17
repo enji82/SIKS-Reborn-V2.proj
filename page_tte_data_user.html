@@ -161,6 +161,12 @@
     return rStr.indexOf('admin') !== -1 || rStr.indexOf('verifikator') !== -1;
   }
 
+  function getTteUserNpsn() {
+    var u = getTteLoggedInUser();
+    if (!u) return '';
+    return String(u.npsn || '').trim();
+  }
+
   function getTteUserUnit() {
     var u = getTteLoggedInUser();
     if (!u) return '';
@@ -186,14 +192,20 @@
 
   function renderTteUserTable() {
     var isAdmin = isTteAdmin();
+    var userNpsn = getTteUserNpsn();
     var userUnit = getTteUserUnit();
     var filterUnit = isAdmin ? $('#tte-filter-unit').val() : '';
     var filterVal = $('#tte-filter-progress').val();
 
     var filtered = tteUserData.filter(function (item) {
       if (!isAdmin) {
-        if (!userUnit) return false;
-        if (String(item.unit_kerja || '').trim().toLowerCase() !== userUnit) return false;
+        if (userNpsn && item.npsn) {
+          if (String(item.npsn).trim() !== userNpsn) return false;
+        } else if (userUnit) {
+          if (String(item.unit_kerja || '').trim().toLowerCase() !== userUnit) return false;
+        } else {
+          return false;
+        }
       }
       if (isAdmin && filterUnit) {
         if (String(item.unit_kerja || '').trim() !== filterUnit) return false;

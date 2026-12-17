@@ -102,8 +102,12 @@ function getTteUserList() {
         var pNip = normalizeTteNip_(ptk.nip);
         if (!pNip) continue;
         var unit = ptk.unit_kerja || ptk["Unit Kerja"] || ptk.nama_sekolah || ptk["Nama Sekolah"] || ptk.satminkal || ptk["Satminkal"] || "";
-        if (unit) {
-          ptkMap[pNip] = String(unit).trim();
+        var npsn = ptk.npsn || ptk["NPSN"] || "";
+        if (unit || npsn) {
+          ptkMap[pNip] = {
+            unit_kerja: String(unit).trim(),
+            npsn: String(npsn).trim()
+          };
         }
       }
     }
@@ -126,7 +130,8 @@ function getTteUserList() {
         nik: idxNik !== undefined ? String(row[idxNik] || "").trim() : "",
         hp: idxHp !== undefined ? String(row[idxHp] || "").trim() : "",
         email: idxEmail !== undefined ? String(row[idxEmail] || "").trim() : "",
-        unit_kerja: ptkMap[nipNorm] || "-",
+        unit_kerja: (ptkMap[nipNorm] && ptkMap[nipNorm].unit_kerja) ? ptkMap[nipNorm].unit_kerja : "-",
+        npsn: (ptkMap[nipNorm] && ptkMap[nipNorm].npsn) ? ptkMap[nipNorm].npsn : "",
         progress: prog,
         catatan: idxCatatan !== undefined ? String(row[idxCatatan] || "").trim() : "",
         update_at: idxUpdateAt !== undefined ? String(row[idxUpdateAt] || "").trim() : "",
