@@ -224,3 +224,47 @@ function updateTteProgress(payload) {
     return { status: "error", message: "Gagal memperbarui progress: " + e.message };
   }
 }
+
+
+/**
+ * DIAGNOSA: Jalankan dari editor Apps Script untuk melacak kenapa NIP tidak tampil.
+ * Ubah nilai NIP & NPSN di bawah, lalu Run -> lihat "Execution log".
+ */
+function debugTteNip() {
+  var NIP = "ISI_NIP_PNS_DI_SINI";
+  var NPSN = "ISI_NPSN_TK_TRISULA_DI_SINI";
+  var target = normalizeTteNip_(NIP);
+
+  // 1. Cek tbl_tte
+  var tte = getTteSheet_().getDataRange().getDisplayValues();
+  Logger.log("tbl_tte header: " + JSON.stringify(tte[0]));
+  var foundTte = tte.filter(function (r) { return normalizeTteNip_(r[0]) === target; });
+  Logger.log("1. Di tbl_tte: " + (foundTte.length ? JSON.stringify(foundTte[0]) : "TIDAK DITEMUKAN"));
+
+  // 2. Cek tbl_ptk mentah (langsung dari sheet, bukan cache)
+  var ptkSheet = getMasterSpreadsheet_().getSheetByName("tbl_ptk");
+  var ptk = ptkSheet.getDataRange().getDisplayValues();
+  Logger.log("tbl_ptk header: " + JSON.stringify(ptk[0]));
+  var rawRow = null;
+  for (var i = 1; i < ptk.length; i++) {
+    for (var c = 0; c < ptk[i].length; c++) {
+      if (normalizeTteNip_(ptk[i][c]) === target) { rawRow = ptk[i]; break; }
+    }
+    if (rawRow) break;
+  }
+  Logger.log("2. Di tbl_ptk (sheet): " + (rawRow ? JSON.stringify(rawRow) : "TIDAK DITEMUKAN"));
+
+  // 3. Cek hasil getMasterPTK (yang dipakai sistem, termasuk cache)
+  var all = getMasterPTK() || [];
+  var obj = all.filter(function (p) {
+    return [p.nip, p["NIP"], p["ID"], p.id].some(function (v) { return normalizeTteNip_(v) === target; });
+  })[0];
+  Logger.log("3. Di getMasterPTK: " + (obj ? JSON.stringify({ nama: obj.nama_lengkap, nip: obj.nip, ID: obj["ID"], npsn: obj.npsn }) : "TIDAK DITEMUKAN (baris mungkin dilewati / cache lama)"));
+
+  // 4. Cek hasil akhir per NPSN
+  var res = getTteUserList(NPSN);
+  Logger.log("4. getTteUserList('" + NPSN + "'): " + (res.data ? res.data.length + " data" : res.message));
+  var resAll = getTteUserList("");
+  var me = (resAll.data || []).filter(function (d) { return normalizeTteNip_(d.nip) === target; })[0];
+  Logger.log("5. Hasil tanpa filter untuk NIP ini: " + JSON.stringify(me || "TIDAK ADA"));
+}
