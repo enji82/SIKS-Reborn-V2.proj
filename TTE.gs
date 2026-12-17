@@ -206,11 +206,12 @@ function updateTteProgress(payload) {
     var updater = String(payload.updatedBy || "").trim();
     if (!updater) {
       try {
-        updater = Session.getActiveUser().getEmail() || "Admin";
+        updater = Session.getActiveUser().getEmail() || "User";
       } catch (err) {
-        updater = "Admin";
+        updater = "User";
       }
     }
+    var actorLabel = "Update: " + updater;
 
     if (hMap["progress"] !== undefined) {
       sheet.getRange(rowIndex, hMap["progress"] + 1).setValue(progress);
@@ -225,7 +226,7 @@ function updateTteProgress(payload) {
       sheet.getRange(rowIndex, hMap["update_at"] + 1).setValue(nowStr);
     }
     if (hMap["update_by"] !== undefined) {
-      sheet.getRange(rowIndex, hMap["update_by"] + 1).setValue(updater);
+      sheet.getRange(rowIndex, hMap["update_by"] + 1).setValue(actorLabel);
     }
 
     return {
@@ -273,12 +274,13 @@ function saveTteAdminReply(payload) {
     }
 
     var nowStr = Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd HH:mm:ss");
-    var updater = String(payload.updatedBy || "").trim() || "Admin";
+    var updater = String(payload.updatedBy || "").trim() || "Administrator";
+    var actorLabel = "Verif: " + updater;
     if (hMap["update_at"] !== undefined) {
       sheet.getRange(rowIndex, hMap["update_at"] + 1).setValue(nowStr);
     }
     if (hMap["update_by"] !== undefined) {
-      sheet.getRange(rowIndex, hMap["update_by"] + 1).setValue(updater);
+      sheet.getRange(rowIndex, hMap["update_by"] + 1).setValue(actorLabel);
     }
 
     return { status: "success", message: "Jawaban admin berhasil disimpan." };
