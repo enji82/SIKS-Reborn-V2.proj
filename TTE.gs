@@ -158,6 +158,15 @@ function getTteUserList(filterNpsn) {
       });
     }
 
+    list.sort(function (a, b) {
+      var ta = a.update_at || "";
+      var tb = b.update_at || "";
+      if (ta === tb) return 0;
+      if (!ta) return 1;
+      if (!tb) return -1;
+      return tb.localeCompare(ta);
+    });
+
     return { status: "success", data: list };
   } catch (e) {
     return { status: "error", message: e.message };
