@@ -115,9 +115,13 @@ function getTteUserList(filterNpsn) {
         var npsn = String(ptk.npsn || ptk["NPSN"] || "").trim();
         var unit = ptk.unit_kerja || ptk["Unit Kerja"] || ptk.nama_sekolah || ptk["Nama Sekolah"] || sekolahMap[npsn] || "";
         var info = { unit_kerja: String(unit).trim(), npsn: npsn };
-        var pNip = normalizeTteNip_(ptk.nip);
-        var pNik = normalizeTteNip_(ptk.nik);
-        if (pNip) ptkMap[pNip] = info;
+        // NIP bisa berada di kolom "nip"/"NIP" (SD) atau "ID" (PAUD)
+        var nipCandidates = [ptk.nip, ptk["NIP"], ptk["ID"], ptk.id];
+        for (var k = 0; k < nipCandidates.length; k++) {
+          var cNip = normalizeTteNip_(nipCandidates[k]);
+          if (cNip && !ptkMap[cNip]) ptkMap[cNip] = info;
+        }
+        var pNik = normalizeTteNip_(ptk.nik || ptk["NIK"]);
         if (pNik) ptkMapNik[pNik] = info;
       }
     }
