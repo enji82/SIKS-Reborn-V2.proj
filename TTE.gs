@@ -209,7 +209,7 @@ function updateTteProgress(payload) {
     if (hMap["catatan"] !== undefined) {
       sheet.getRange(rowIndex, hMap["catatan"] + 1).setValue(catatan);
     }
-    if (progress !== "Gagal Aktivasi" && hMap["jawaban_admin"] !== undefined) {
+    if (hMap["jawaban_admin"] !== undefined) {
       sheet.getRange(rowIndex, hMap["jawaban_admin"] + 1).setValue("");
     }
     if (hMap["update_at"] !== undefined) {
