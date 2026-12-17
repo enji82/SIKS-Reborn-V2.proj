@@ -91,6 +91,7 @@ function getTteUserList(filterNpsn) {
     var idxEmail = hMap["email"];
     var idxProgress = hMap["progress"];
     var idxCatatan = hMap["catatan"];
+    var idxJawaban = hMap["jawaban_admin"];
     var idxUpdateAt = hMap["update_at"];
     var idxUpdateBy = hMap["update_by"];
 
@@ -151,6 +152,7 @@ function getTteUserList(filterNpsn) {
         npsn: ptkInfo ? ptkInfo.npsn : "",
         progress: prog,
         catatan: idxCatatan !== undefined ? String(row[idxCatatan] || "").trim() : "",
+        jawaban_admin: idxJawaban !== undefined ? String(row[idxJawaban] || "").trim() : "",
         update_at: idxUpdateAt !== undefined ? String(row[idxUpdateAt] || "").trim() : "",
         update_by: idxUpdateBy !== undefined ? String(row[idxUpdateBy] || "").trim() : ""
       });
@@ -222,6 +224,54 @@ function updateTteProgress(payload) {
     };
   } catch (e) {
     return { status: "error", message: "Gagal memperbarui progress: " + e.message };
+  }
+}
+
+/**
+ * Menyimpan jawaban/tindak lanjut admin terhadap kendala aktivasi TTE ASN.
+ */
+function saveTteAdminReply(payload) {
+  try {
+    if (!payload || !payload.rowIndex) {
+      return { status: "error", message: "Data baris tidak valid." };
+    }
+    var jawaban = String(payload.jawaban_admin || "").trim();
+    if (!jawaban) {
+      return { status: "error", message: "Jawaban admin wajib diisi." };
+    }
+
+    var sheet = getTteSheet_();
+    var rowIndex = parseInt(payload.rowIndex, 10);
+    var lastCol = sheet.getLastColumn();
+    var headers = sheet.getRange(1, 1, 1, lastCol).getDisplayValues()[0];
+    var hMap = getTteHeaderMap_(headers);
+
+    if (hMap["jawaban_admin"] === undefined) {
+      var newCol = lastCol + 1;
+      sheet.getRange(1, newCol).setValue("jawaban_admin");
+      hMap["jawaban_admin"] = newCol - 1;
+    }
+
+    sheet.getRange(rowIndex, hMap["jawaban_admin"] + 1).setValue(jawaban);
+
+    if (payload.progress && ["Belum Aktivasi", "Sudah Aktivasi", "Gagal Aktivasi"].indexOf(payload.progress) !== -1) {
+      if (hMap["progress"] !== undefined) {
+        sheet.getRange(rowIndex, hMap["progress"] + 1).setValue(payload.progress);
+      }
+    }
+
+    var nowStr = Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd HH:mm:ss");
+    var updater = String(payload.updatedBy || "").trim() || "Admin";
+    if (hMap["update_at"] !== undefined) {
+      sheet.getRange(rowIndex, hMap["update_at"] + 1).setValue(nowStr);
+    }
+    if (hMap["update_by"] !== undefined) {
+      sheet.getRange(rowIndex, hMap["update_by"] + 1).setValue(updater);
+    }
+
+    return { status: "success", message: "Jawaban admin berhasil disimpan." };
+  } catch (e) {
+    return { status: "error", message: "Gagal menyimpan jawaban: " + e.message };
   }
 }
 

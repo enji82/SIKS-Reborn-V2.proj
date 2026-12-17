@@ -60,6 +60,7 @@
                       <th class="text-left align-middle col-sticky-left"><span class="sultan-th-title">Nama PTK</span></th>
                       <th class="text-left align-middle"><span class="sultan-th-title">Email</span></th>
                       <th class="text-left align-middle"><span class="sultan-th-title">Progress</span></th>
+                      <th class="text-left align-middle"><span class="sultan-th-title">Keterangan / Jawaban Admin</span></th>
                       <th class="text-center align-middle text-nowrap" style="width: 110px;"><span class="sultan-th-title">Aksi</span></th>
                     </tr>
                   </thead>
@@ -123,6 +124,64 @@
       </button>
       <button type="submit" class="sultan-btn sultan-btn-primary font-weight-bold" id="btnSimpanTte">
         <i class="fas fa-save mr-2"></i>SIMPAN PERUBAHAN
+      </button>
+    </div>
+  </form>
+
+  <form id="formTteAdminReply">
+    <div class="modal-body modal-body-sultan p-4">
+      <input type="hidden" id="tte-reply-row-index">
+      <div class="row mb-3">
+        <div class="col-12">
+          <div class="form-group form-group-sultan mb-0">
+            <label class="form-label-sultan">NAMA</label>
+            <input type="text" id="tte-reply-nama" class="form-control form-control-sultan font-weight-bold" readonly>
+          </div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <div class="col-12">
+          <div class="form-group form-group-sultan mb-0">
+            <label class="form-label-sultan">NIP</label>
+            <input type="text" id="tte-reply-nip" class="form-control form-control-sultan" readonly>
+          </div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <div class="col-12">
+          <div class="form-group form-group-sultan mb-0">
+            <label class="form-label-sultan">CATATAN KENDALA USER</label>
+            <textarea id="tte-reply-catatan" class="form-control form-control-sultan" rows="2" readonly></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <div class="col-12">
+          <div class="form-group form-group-sultan mb-0">
+            <label for="tte-reply-progress" class="form-label-sultan">STATUS PROGRESS</label>
+            <select id="tte-reply-progress" class="form-control form-control-sultan font-weight-bold border-maroon">
+              <option value="Belum Aktivasi">Belum Aktivasi</option>
+              <option value="Sudah Aktivasi">Sudah Aktivasi</option>
+              <option value="Gagal Aktivasi">Gagal Aktivasi</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="row mb-0">
+        <div class="col-12">
+          <div class="form-group form-group-sultan mb-0">
+            <label for="tte-reply-jawaban" class="form-label-sultan">JAWABAN / TINDAK LANJUT ADMIN <span class="text-danger">*</span></label>
+            <textarea id="tte-reply-jawaban" class="form-control form-control-sultan border-maroon" rows="3" placeholder="Tuliskan jawaban atau solusi untuk kendala user..." required></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer modal-footer-tambah-edit justify-content-end align-items-center">
+      <button type="button" class="sultan-btn sultan-btn-secondary font-weight-bold" data-dismiss="modal">
+        <i class="fas fa-times mr-2"></i>BATAL
+      </button>
+      <button type="submit" class="sultan-btn sultan-btn-primary font-weight-bold" id="btnSimpanTteReply">
+        <i class="fas fa-paper-plane mr-2"></i>KIRIM JAWABAN
       </button>
     </div>
   </form>
@@ -222,7 +281,7 @@
     tbody.empty();
 
     if (filtered.length === 0) {
-      tbody.append('<tr><td colspan="4" class="text-center text-muted py-4">Tidak ada data ditemukan.</td></tr>');
+      tbody.append('<tr><td colspan="5" class="text-center text-muted py-4">Tidak ada data ditemukan.</td></tr>');
     } else {
       filtered.forEach(function (item) {
         var tr = $('<tr>');
@@ -232,11 +291,33 @@
         tr.append($('<td class="col-sticky-left" data-label="Nama PTK">').html(namaHtml));
         tr.append($('<td data-label="Email">').text(item.email || '-'));
         tr.append($('<td data-label="Progress">').html(getTteProgressBadge(item.progress, item.catatan)));
-        var btn = $('<button type="button" class="sultan-btn-aksi sultan-btn-aksi-warning" title="Update Progress"><i class="fas fa-pencil-alt"></i></button>');
+
+        var ketHtml = '';
+        if (item.catatan) {
+          ketHtml += '<div class="small text-danger mb-1"><b>Kendala:</b> ' + $('<div>').text(item.catatan).html() + '</div>';
+        }
+        if (item.jawaban_admin) {
+          ketHtml += '<div class="small text-primary"><b>Admin:</b> ' + $('<div>').text(item.jawaban_admin).html() + '</div>';
+        }
+        if (!ketHtml) ketHtml = '<span class="text-muted small">-</span>';
+        tr.append($('<td data-label="Keterangan / Jawaban Admin">').html(ketHtml));
+
+        var $aksiTd = $('<td class="text-center text-nowrap" data-label="Aksi">');
+        var btn = $('<button type="button" class="sultan-btn-aksi sultan-btn-aksi-warning mr-1" title="Update Progress"><i class="fas fa-pencil-alt"></i></button>');
         btn.on('click', function () {
           openTteUpdateModal(item);
         });
-        tr.append($('<td class="text-center" data-label="Aksi">').append(btn));
+        $aksiTd.append(btn);
+
+        if (isTteAdmin()) {
+          var btnReply = $('<button type="button" class="sultan-btn-aksi sultan-btn-aksi-primary" title="Jawab Kendala / Verifikasi"><i class="fas fa-reply"></i></button>');
+          btnReply.on('click', function () {
+            openTteAdminReplyModal(item);
+          });
+          $aksiTd.append(btnReply);
+        }
+
+        tr.append($aksiTd);
         tbody.append(tr);
       });
     }
@@ -283,6 +364,32 @@
     $('#global_modalForm').modal('show');
   }
 
+  function openTteAdminReplyModal(item) {
+    $('#tte-reply-row-index').val(item.rowIndex);
+    $('#tte-reply-nama').val(item.nama || '-');
+    $('#tte-reply-nip').val(item.nip || '-');
+    $('#tte-reply-catatan').val(item.catatan || '-');
+    $('#tte-reply-progress').val(item.progress || 'Belum Aktivasi');
+    $('#tte-reply-jawaban').val(item.jawaban_admin || '');
+
+    $('#global_modalFormSize .modal-content > form').not('#formTteAdminReply').remove();
+    $('#global_modalFormSize').removeClass('modal-xl modal-md modal-lg').addClass('modal-md');
+    $('#global_modalFormHeader')
+      .removeClass('modal-header-sultan-primary modal-header-sultan-warning modal-header-sultan-danger modal-header-sultan-success modal-header-sultan-info modal-header-sultan-dark modal-header-edit modal-header-tambah-edit modal-header-hapus')
+      .addClass('modal-header-sultan-primary');
+    $('#global_modalFormTitle').html('<i class="fas fa-reply mr-3 shadow-sm"></i> VERIFIKASI & JAWABAN ADMIN');
+
+    $('#global_modalFormBody, #global_modalFormFooter').empty().hide();
+    $('#formTteAdminReply').appendTo('#global_modalFormSize .modal-content').show();
+
+    $('#global_modalForm').off('hidden.bs.modal.tte').on('hidden.bs.modal.tte', function () {
+      $('#formTteAdminReply').appendTo('#tte_templates');
+      $('#global_modalFormBody, #global_modalFormFooter').show();
+    });
+
+    $('#global_modalForm').modal('show');
+  }
+
   function toggleTteCatatanField() {
     var val = $('#tte-modal-progress').val();
     if (val === 'Gagal Aktivasi') {
@@ -297,7 +404,7 @@
   function loadTteUserList() {
     $('#tte_tableState').hide();
     if (typeof SultanUI !== 'undefined' && SultanUI.renderSkeletonTable) {
-      SultanUI.renderSkeletonTable('#tte_loadingState', 4);
+      SultanUI.renderSkeletonTable('#tte_loadingState', 5);
     }
     $('#tte_loadingState').show();
 
@@ -306,7 +413,7 @@
         $('#tte_loadingState').hide();
         $('#tte_tableState').show();
         if (!res || res.status !== 'success') {
-          $('#tbody-tte-user').html('<tr><td colspan="4" class="text-center text-danger py-4">Gagal memuat data.</td></tr>');
+          $('#tbody-tte-user').html('<tr><td colspan="5" class="text-center text-danger py-4">Gagal memuat data.</td></tr>');
           return;
         }
         tteUserData = res.data || [];
@@ -321,7 +428,7 @@
       .withFailureHandler(function (err) {
         $('#tte_loadingState').hide();
         $('#tte_tableState').show();
-        $('#tbody-tte-user').html('<tr><td colspan="4" class="text-center text-danger py-4">' + (err.message || 'Terjadi kesalahan.') + '</td></tr>');
+        $('#tbody-tte-user').html('<tr><td colspan="5" class="text-center text-danger py-4">' + (err.message || 'Terjadi kesalahan.') + '</td></tr>');
       })
       .getTteUserList(isTteAdmin() ? '' : getTteUserNpsn());
   }
@@ -356,7 +463,44 @@
           if (typeof Swal !== 'undefined') {
             Swal.fire('Berhasil', res.message, 'success');
           }
+          $('#formTteAdminReply').on('submit', function (e) {
+      e.preventDefault();
+      var u = getTteLoggedInUser();
+      var payload = {
+        rowIndex: $('#tte-reply-row-index').val(),
+        progress: $('#tte-reply-progress').val(),
+        jawaban_admin: $('#tte-reply-jawaban').val(),
+        updatedBy: (u && (u.nama_lengkap || u.nama || u.username)) ? (u.nama_lengkap || u.nama || u.username) : 'Admin'
+      };
+
+      var btn = $('#btnSimpanTteReply');
+      btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Mengirim...');
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-2"></i>KIRIM JAWABAN');
+          if (!res || res.status !== 'success') {
+            if (typeof Swal !== 'undefined') {
+              Swal.fire('Gagal', (res && res.message) ? res.message : 'Gagal menyimpan jawaban.', 'error');
+            }
+            return;
+          }
+          $('#global_modalForm').modal('hide');
+          if (typeof Swal !== 'undefined') {
+            Swal.fire('Berhasil', res.message, 'success');
+          }
           loadTteUserList();
+        })
+        .withFailureHandler(function (err) {
+          btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-2"></i>KIRIM JAWABAN');
+          if (typeof Swal !== 'undefined') {
+            Swal.fire('Error', err.message || 'Terjadi kesalahan.', 'error');
+          }
+        })
+        .saveTteAdminReply(payload);
+    });
+
+    loadTteUserList();
         })
         .withFailureHandler(function (err) {
           btn.prop('disabled', false).html('<i class="fas fa-save mr-1"></i>Simpan Perubahan');
@@ -365,6 +509,43 @@
           }
         })
         .updateTteProgress(payload);
+    });
+
+    $('#formTteAdminReply').on('submit', function (e) {
+      e.preventDefault();
+      var u = getTteLoggedInUser();
+      var payload = {
+        rowIndex: $('#tte-reply-row-index').val(),
+        progress: $('#tte-reply-progress').val(),
+        jawaban_admin: $('#tte-reply-jawaban').val(),
+        updatedBy: (u && (u.nama_lengkap || u.nama || u.username)) ? (u.nama_lengkap || u.nama || u.username) : 'Admin'
+      };
+
+      var btn = $('#btnSimpanTteReply');
+      btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Mengirim...');
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-2"></i>KIRIM JAWABAN');
+          if (!res || res.status !== 'success') {
+            if (typeof Swal !== 'undefined') {
+              Swal.fire('Gagal', (res && res.message) ? res.message : 'Gagal menyimpan jawaban.', 'error');
+            }
+            return;
+          }
+          $('#global_modalForm').modal('hide');
+          if (typeof Swal !== 'undefined') {
+            Swal.fire('Berhasil', res.message, 'success');
+          }
+          loadTteUserList();
+        })
+        .withFailureHandler(function (err) {
+          btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-2"></i>KIRIM JAWABAN');
+          if (typeof Swal !== 'undefined') {
+            Swal.fire('Error', err.message || 'Terjadi kesalahan.', 'error');
+          }
+        })
+        .saveTteAdminReply(payload);
     });
 
     loadTteUserList();
