@@ -74,7 +74,8 @@ function getTteDashboardData() {
 /**
  * Mengambil daftar user TTE ASN beserta Unit Kerja (Admin) dari Data PTK (semua jenjang).
  */
-function getTteUserList() {
+function getTteUserList(filterNpsn) {
+  var targetNpsn = String(filterNpsn || "").trim();
   try {
     var sheet = getTteSheet_();
     var data = sheet.getDataRange().getDisplayValues();
@@ -94,21 +95,30 @@ function getTteUserList() {
     var idxUpdateBy = hMap["update_by"];
 
     // Bangun peta NIP -> Unit Kerja dari Data PTK (semua jenjang)
+    // Peta NPSN -> Nama Sekolah
+    var sekolahMap = {};
+    if (typeof getMasterSekolah === "function") {
+      var sekList = getMasterSekolah() || [];
+      for (var s = 0; s < sekList.length; s++) {
+        var sNpsn = String(sekList[s].npsn || "").trim();
+        if (sNpsn) sekolahMap[sNpsn] = String(sekList[s].nama_sekolah || "").trim();
+      }
+    }
+
+    // Peta NIP/NIK -> {unit_kerja, npsn} dari Data PTK (semua jenjang)
     var ptkMap = {};
+    var ptkMapNik = {};
     if (typeof getMasterPTK === "function") {
-      var allPtk = getMasterPTK();
+      var allPtk = getMasterPTK() || [];
       for (var p = 0; p < allPtk.length; p++) {
         var ptk = allPtk[p];
+        var npsn = String(ptk.npsn || ptk["NPSN"] || "").trim();
+        var unit = ptk.unit_kerja || ptk["Unit Kerja"] || ptk.nama_sekolah || ptk["Nama Sekolah"] || sekolahMap[npsn] || "";
+        var info = { unit_kerja: String(unit).trim(), npsn: npsn };
         var pNip = normalizeTteNip_(ptk.nip);
-        if (!pNip) continue;
-        var unit = ptk.unit_kerja || ptk["Unit Kerja"] || ptk.nama_sekolah || ptk["Nama Sekolah"] || ptk.satminkal || ptk["Satminkal"] || "";
-        var npsn = ptk.npsn || ptk["NPSN"] || "";
-        if (unit || npsn) {
-          ptkMap[pNip] = {
-            unit_kerja: String(unit).trim(),
-            npsn: String(npsn).trim()
-          };
-        }
+        var pNik = normalizeTteNip_(ptk.nik);
+        if (pNip) ptkMap[pNip] = info;
+        if (pNik) ptkMapNik[pNik] = info;
       }
     }
 
@@ -120,6 +130,9 @@ function getTteUserList() {
       if (!nipRaw && !nama) continue;
 
       var nipNorm = normalizeTteNip_(nipRaw);
+      var nikNorm = idxNik !== undefined ? normalizeTteNip_(row[idxNik]) : "";
+      var ptkInfo = ptkMap[nipNorm] || (nikNorm ? ptkMapNik[nikNorm] : null) || null;
+      if (targetNpsn && (!ptkInfo || ptkInfo.npsn !== targetNpsn)) continue;
       var prog = idxProgress !== undefined ? String(row[idxProgress] || "").trim() : "";
       if (!prog) prog = "Belum Aktivasi";
 
@@ -130,8 +143,8 @@ function getTteUserList() {
         nik: idxNik !== undefined ? String(row[idxNik] || "").trim() : "",
         hp: idxHp !== undefined ? String(row[idxHp] || "").trim() : "",
         email: idxEmail !== undefined ? String(row[idxEmail] || "").trim() : "",
-        unit_kerja: (ptkMap[nipNorm] && ptkMap[nipNorm].unit_kerja) ? ptkMap[nipNorm].unit_kerja : "-",
-        npsn: (ptkMap[nipNorm] && ptkMap[nipNorm].npsn) ? ptkMap[nipNorm].npsn : "",
+        unit_kerja: (ptkInfo && ptkInfo.unit_kerja) ? ptkInfo.unit_kerja : "-",
+        npsn: ptkInfo ? ptkInfo.npsn : "",
         progress: prog,
         catatan: idxCatatan !== undefined ? String(row[idxCatatan] || "").trim() : "",
         update_at: idxUpdateAt !== undefined ? String(row[idxUpdateAt] || "").trim() : "",
