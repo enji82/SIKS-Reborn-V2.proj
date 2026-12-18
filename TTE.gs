@@ -183,7 +183,7 @@ function updateTteProgress(payload) {
     }
 
     var progress = String(payload.progress || "").trim();
-    var validStatuses = ["Belum Aktivasi", "Sudah Aktivasi", "Gagal Aktivasi"];
+    var validStatuses = ["Belum Aktivasi", "Sudah Aktivasi", "Sudah Passphrase", "Gagal Aktivasi"];
     if (validStatuses.indexOf(progress) === -1) {
       return { status: "error", message: "Status progress tidak valid." };
     }
@@ -267,7 +267,7 @@ function saveTteAdminReply(payload) {
 
     sheet.getRange(rowIndex, hMap["jawaban_admin"] + 1).setValue(jawaban);
 
-    if (payload.progress && ["Belum Aktivasi", "Sudah Aktivasi", "Gagal Aktivasi"].indexOf(payload.progress) !== -1) {
+    if (payload.progress && ["Belum Aktivasi", "Sudah Aktivasi", "Sudah Passphrase", "Gagal Aktivasi"].indexOf(payload.progress) !== -1) {
       if (hMap["progress"] !== undefined) {
         sheet.getRange(rowIndex, hMap["progress"] + 1).setValue(payload.progress);
       }
