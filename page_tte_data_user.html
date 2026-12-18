@@ -253,7 +253,23 @@
     }
   }
 
-  function renderTteUserTable() {
+  function showTteToast(icon, title) {
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: icon,
+        title: title,
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+        customClass: { popup: 'sultan-swal-popup' }
+      });
+    }
+  }
+
+  function renderTteUserTable(preservePage) {
+    var savedPage = (preservePage && tteDataTable) ? tteDataTable.page() : 0;
     var isAdmin = isTteAdmin();
     var userNpsn = getTteUserNpsn();
     var userUnit = getTteUserUnit();
@@ -357,6 +373,11 @@
           zeroRecords: "Data tidak ditemukan"
         }
       });
+      if (preservePage && savedPage > 0) {
+        var pageInfo = tteDataTable.page.info();
+        var targetPage = Math.min(savedPage, Math.max(0, pageInfo.pages - 1));
+        tteDataTable.page(targetPage).draw(false);
+      }
     }
   }
 
@@ -482,15 +503,29 @@
         .withSuccessHandler(function (res) {
           btn.prop('disabled', false).html('<i class="fas fa-save mr-1"></i>Simpan Perubahan');
           if (!res || res.status !== 'success') {
-            if (typeof Swal !== 'undefined') {
-              Swal.fire('Gagal', (res && res.message) ? res.message : 'Gagal menyimpan perubahan.', 'error');
-            }
+            showTteToast('error', (res && res.message) ? res.message : 'Gagal menyimpan perubahan.');
             return;
           }
           $('#global_modalForm').modal('hide');
-          if (typeof Swal !== 'undefined') {
-            Swal.fire('Berhasil', res.message, 'success');
+          showTteToast('success', res.message || 'Progress TTE ASN berhasil diperbarui.');
+          for (var i = 0; i < tteUserData.length; i++) {
+            if (String(tteUserData[i].rowIndex) === String(payload.rowIndex)) {
+              tteUserData[i].progress = payload.progress;
+              tteUserData[i].catatan = payload.progress === 'Gagal Aktivasi' ? payload.catatan : '';
+              tteUserData[i].jawaban_admin = '';
+              if (res.update_at) tteUserData[i].update_at = res.update_at;
+              tteUserData[i].update_by = 'Update: ' + (payload.updatedBy || 'User');
+              break;
+            }
           }
+          renderTteUserTable(true);
+        })
+        .withFailureHandler(function (err) {
+          btn.prop('disabled', false).html('<i class="fas fa-save mr-2"></i>SIMPAN PERUBAHAN');
+          showTteToast('error', err.message || 'Terjadi kesalahan.');
+        })
+        .updateTteProgress(payload);
+    });
           $('#formTteAdminReply').on('submit', function (e) {
       e.preventDefault();
       var u = getTteLoggedInUser();
@@ -508,22 +543,24 @@
         .withSuccessHandler(function (res) {
           btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-2"></i>KIRIM JAWABAN');
           if (!res || res.status !== 'success') {
-            if (typeof Swal !== 'undefined') {
-              Swal.fire('Gagal', (res && res.message) ? res.message : 'Gagal menyimpan jawaban.', 'error');
-            }
+            showTteToast('error', (res && res.message) ? res.message : 'Gagal menyimpan jawaban.');
             return;
           }
           $('#global_modalForm').modal('hide');
-          if (typeof Swal !== 'undefined') {
-            Swal.fire('Berhasil', res.message, 'success');
+          showTteToast('success', res.message || 'Jawaban admin berhasil disimpan.');
+          for (var i = 0; i < tteUserData.length; i++) {
+            if (String(tteUserData[i].rowIndex) === String(payload.rowIndex)) {
+              tteUserData[i].jawaban_admin = payload.jawaban_admin;
+              if (payload.progress) tteUserData[i].progress = payload.progress;
+              tteUserData[i].update_by = 'Verif: ' + (payload.updatedBy || 'Administrator');
+              break;
+            }
           }
-          loadTteUserList();
+          renderTteUserTable(true);
         })
         .withFailureHandler(function (err) {
           btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-2"></i>KIRIM JAWABAN');
-          if (typeof Swal !== 'undefined') {
-            Swal.fire('Error', err.message || 'Terjadi kesalahan.', 'error');
-          }
+          showTteToast('error', err.message || 'Terjadi kesalahan.');
         })
         .saveTteAdminReply(payload);
     });
@@ -556,22 +593,24 @@
         .withSuccessHandler(function (res) {
           btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-2"></i>KIRIM JAWABAN');
           if (!res || res.status !== 'success') {
-            if (typeof Swal !== 'undefined') {
-              Swal.fire('Gagal', (res && res.message) ? res.message : 'Gagal menyimpan jawaban.', 'error');
-            }
+            showTteToast('error', (res && res.message) ? res.message : 'Gagal menyimpan jawaban.');
             return;
           }
           $('#global_modalForm').modal('hide');
-          if (typeof Swal !== 'undefined') {
-            Swal.fire('Berhasil', res.message, 'success');
+          showTteToast('success', res.message || 'Jawaban admin berhasil disimpan.');
+          for (var i = 0; i < tteUserData.length; i++) {
+            if (String(tteUserData[i].rowIndex) === String(payload.rowIndex)) {
+              tteUserData[i].jawaban_admin = payload.jawaban_admin;
+              if (payload.progress) tteUserData[i].progress = payload.progress;
+              tteUserData[i].update_by = 'Verif: ' + (payload.updatedBy || 'Administrator');
+              break;
+            }
           }
-          loadTteUserList();
+          renderTteUserTable(true);
         })
         .withFailureHandler(function (err) {
           btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-2"></i>KIRIM JAWABAN');
-          if (typeof Swal !== 'undefined') {
-            Swal.fire('Error', err.message || 'Terjadi kesalahan.', 'error');
-          }
+          showTteToast('error', err.message || 'Terjadi kesalahan.');
         })
         .saveTteAdminReply(payload);
     });
