@@ -110,11 +110,26 @@
           </div>
         </div>
       </div>
-      <div class="row mb-0" id="tte-modal-catatan-group" style="display: none;">
-        <div class="col-12">
-          <div class="form-group form-group-sultan mb-0">
-            <label for="tte-modal-catatan" class="form-label-sultan">PENJELASAN KEGAGALAN <span class="text-danger">*</span></label>
-            <textarea id="tte-modal-catatan" class="form-control form-control-sultan border-maroon" rows="3" placeholder="Tuliskan alasan kegagalan aktivasi TTE..."></textarea>
+      <div id="tte-modal-catatan-group" style="display: none;">
+        <div class="row mb-3">
+          <div class="col-12">
+            <div class="form-group form-group-sultan mb-0">
+              <label for="tte-modal-kendala-select" class="form-label-sultan">KATEGORI KENDALA <span class="text-danger">*</span></label>
+              <select id="tte-modal-kendala-select" class="form-control form-control-sultan border-maroon">
+                <option value="Gagal login webmail">Gagal login webmail</option>
+                <option value="NIP/NRP tidak ditemukan">NIP/NRP tidak ditemukan</option>
+                <option value="Inbox Set Passphrase tidak muncul">Inbox Set Passphrase tidak muncul</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="row mb-0">
+          <div class="col-12">
+            <div class="form-group form-group-sultan mb-0">
+              <label for="tte-modal-catatan" class="form-label-sultan">PENJELASAN KEGAGALAN <span class="text-danger">*</span></label>
+              <textarea id="tte-modal-catatan" class="form-control form-control-sultan border-maroon" rows="3" placeholder="Tuliskan detail kendala kegagalan aktivasi TTE..."></textarea>
+            </div>
           </div>
         </div>
       </div>
@@ -386,7 +401,24 @@
     $('#tte-modal-nama').val(item.nama || '-');
     $('#tte-modal-nip').val(item.nip || '-');
     $('#tte-modal-progress').val(item.progress || 'Belum Aktivasi');
-    $('#tte-modal-catatan').val(item.catatan || '');
+    var rawCat = String(item.catatan || '');
+    var matchedKat = 'Lainnya';
+    var detailCat = rawCat;
+    var katOpts = ['Gagal login webmail', 'NIP/NRP tidak ditemukan', 'Inbox Set Passphrase tidak muncul'];
+    for (var k = 0; k < katOpts.length; k++) {
+      var prefix = '[' + katOpts[k] + '] ';
+      if (rawCat.indexOf(prefix) === 0) {
+        matchedKat = katOpts[k];
+        detailCat = rawCat.substring(prefix.length);
+        break;
+      } else if (rawCat === katOpts[k]) {
+        matchedKat = katOpts[k];
+        detailCat = '';
+        break;
+      }
+    }
+    $('#tte-modal-kendala-select').val(matchedKat);
+    $('#tte-modal-catatan').val(detailCat);
     toggleTteCatatanField();
 
     $('#global_modalFormSize .modal-content > form').not('#formUpdateTte').remove();
@@ -489,10 +521,17 @@
       e.preventDefault();
       var u = getTteLoggedInUser();
       var updaterName = (u && (u.nama_lengkap || u.nama || u.username)) ? (u.nama_lengkap || u.nama || u.username) : '';
+      var progVal = $('#tte-modal-progress').val();
+      var katVal = $('#tte-modal-kendala-select').val();
+      var detailVal = String($('#tte-modal-catatan').val() || '').trim();
+      var combinedCatatan = detailVal;
+      if (progVal === 'Gagal Aktivasi' && katVal && katVal !== 'Lainnya') {
+        combinedCatatan = '[' + katVal + '] ' + detailVal;
+      }
       var payload = {
         rowIndex: $('#tte-modal-row-index').val(),
-        progress: $('#tte-modal-progress').val(),
-        catatan: $('#tte-modal-catatan').val(),
+        progress: progVal,
+        catatan: combinedCatatan,
         updatedBy: updaterName
       };
 
