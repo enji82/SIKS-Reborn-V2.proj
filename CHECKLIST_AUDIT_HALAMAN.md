@@ -79,9 +79,9 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 61 | `page_ptk_dashboard_sds.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.157 baris, tanpa `<style>` lokal, 64 inline style, 0 `innerHTML`, 2 pemanggilan `google.script.run`, role dicek. |
 | 62 | `page_ptk_keadaan_paud.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 517 baris, tanpa `<style>` lokal, 45 inline style, 0 `innerHTML`, 2 pemanggilan `google.script.run`, role dicek. |
 | 63 | `page_ptk_keadaan_sdn.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
-| 64 | `page_ptk_keadaan_sds.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 64 | `page_ptk_keadaan_sds.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 65 | `page_ptk_kebutuhan_sdn.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
-| 66 | `page_ptk_kebutuhan_sds.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 66 | `page_ptk_kebutuhan_sds.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 536 baris, tanpa `<style>` lokal, hanya 6 inline style, 0 `innerHTML`, 2 pemanggilan `google.script.run`, role dicek. |
 | 67 | `page_ptk_kelola_paud.html` | [ ] | [x] | [x] | [x] | [x] | [x] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Tersisa 10 pemanggilan `google.script.run` langsung. |
 | 68 | `page_ptk_kelola_sdn.html` | [ ] | [x] | [x] | [x] | [x] | [x] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Tersisa 11 pemanggilan `google.script.run` langsung. |
 | 69 | `page_ptk_kelola_sds.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.396 baris, tanpa `<style>` lokal, 21 inline style, 0 `innerHTML`, 9 pemanggilan `google.script.run`, role dicek. |
