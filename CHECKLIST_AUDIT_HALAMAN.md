@@ -121,7 +121,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 103 | `page_siaba_presensi_unduh.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 104 | `page_sk_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 105 | `page_sk_data.html` | [ ] | [x] | [x] | [x] | [x] | [x] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Tersisa 10 pemanggilan `google.script.run` langsung. |
-| 106 | `page_sk_status.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 106 | `page_sk_status.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 513 baris, tanpa `<style>` lokal, hanya 5 inline style, 0 `innerHTML`, 3 pemanggilan `google.script.run`, role dicek. |
 | 107 | `page_tata_naskah_dinas.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 108 | `page_tata_naskah_dinas_klasifikasi.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 109 | `page_tata_naskah_dinas_kode_sdn.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
