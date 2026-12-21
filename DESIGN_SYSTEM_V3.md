@@ -4,7 +4,8 @@ Dokumen ini adalah acuan standar elemen UI terpusat (`css_v3.html`) yang dirumus
 
 ---
 
-## 1. Warna & Tema (*Design Tokens*)
+## 1. Warna, Tipografi & Tema (*Design Tokens*)
+- **Font Standar:** `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif` (ukuran tabel `13px`, header tabel `11px`, badge `12px`).
 - **Warna Utama (Primary):** Indigo Modern (`#4f46e5` di mode terang, `#6366f1` di *dark mode*).
 - **Radius Standar:**
   - Card & Modal: `12px` (`--sr-radius`)
