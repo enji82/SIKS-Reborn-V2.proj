@@ -119,7 +119,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 101 | `page_siaba_presensi_terlambat.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 102 | `page_siaba_presensi_tidak.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 103 | `page_siaba_presensi_unduh.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 104 | `page_sk_dashboard.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 104 | `page_sk_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 105 | `page_sk_data.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 106 | `page_sk_status.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 107 | `page_tata_naskah_dinas.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
