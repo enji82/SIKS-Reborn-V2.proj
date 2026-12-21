@@ -282,7 +282,27 @@ function getAdmSekolahData(npsnFilter) {
             });
         }
     }
-    result.sort(function(a,b) { return b.rowId - a.rowId; });
+    function parseAdmSekolahTs(str) {
+      var s = String(str || "").replace(/^'/, "").trim();
+      if (!s || s === "-") return 0;
+      var m = s.match(/^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}):(\d{2}):(\d{2}))?$/);
+      if (m) {
+        return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)).getTime();
+      }
+      var t = Date.parse(s);
+      return isNaN(t) ? 0 : t;
+    }
+    function getLastActivityTs(item) {
+      return Math.max(
+        parseAdmSekolahTs(item.tgl_upload),
+        parseAdmSekolahTs(item.tgl_verif),
+        parseAdmSekolahTs(item.tgl_edit)
+      );
+    }
+    result.sort(function(a, b) {
+      var diff = getLastActivityTs(b) - getLastActivityTs(a);
+      return diff !== 0 ? diff : (b.rowId - a.rowId);
+    });
     return JSON.stringify({ success: true, data: result });
   } catch(e) {
     Logger.log("Error pada getAdmSekolahData: " + e.toString() + "\n" + (e.stack || ""));
