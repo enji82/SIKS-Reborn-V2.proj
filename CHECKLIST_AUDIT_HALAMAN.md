@@ -77,13 +77,13 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 59 | `page_ptk_dashboard_paud.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 933 baris, tanpa `<style>` lokal, 59 inline style, 0 `innerHTML`, 1 pemanggilan `google.script.run`, role dicek. |
 | 60 | `page_ptk_dashboard_sdn.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.824 baris, tanpa `<style>` lokal, 89 inline style, 0 `innerHTML`, 3 pemanggilan `google.script.run`, role dicek. |
 | 61 | `page_ptk_dashboard_sds.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.157 baris, tanpa `<style>` lokal, 64 inline style, 0 `innerHTML`, 2 pemanggilan `google.script.run`, role dicek. |
-| 62 | `page_ptk_keadaan_paud.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 62 | `page_ptk_keadaan_paud.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 517 baris, tanpa `<style>` lokal, 45 inline style, 0 `innerHTML`, 2 pemanggilan `google.script.run`, role dicek. |
 | 63 | `page_ptk_keadaan_sdn.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 64 | `page_ptk_keadaan_sds.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 65 | `page_ptk_kebutuhan_sdn.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 66 | `page_ptk_kebutuhan_sds.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 67 | `page_ptk_kelola_paud.html` | [ ] | [x] | [x] | [x] | [x] | [x] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Tersisa 10 pemanggilan `google.script.run` langsung. |
-| 68 | `page_ptk_kelola_sdn.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 68 | `page_ptk_kelola_sdn.html` | [ ] | [x] | [x] | [x] | [x] | [x] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Tersisa 11 pemanggilan `google.script.run` langsung. |
 | 69 | `page_ptk_kelola_sds.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 70 | `page_ptk_mutasi_paud.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.353 baris, tanpa `<style>` lokal, 28 inline style, 0 `innerHTML`, 7 pemanggilan `google.script.run`, role dicek. |
 | 71 | `page_ptk_mutasi_sdn.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
