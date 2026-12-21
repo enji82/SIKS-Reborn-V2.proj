@@ -37,16 +37,16 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 19 | `page_adm_sekolah_kelola.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.313 baris, tanpa `<style>` lokal, 37 inline style, 0 `innerHTML`, 6 pemanggilan `google.script.run`, role dicek. |
 | 20 | `page_adm_sekolah_master.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 21 | `page_adm_sekolah_viewer.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
-| 22 | `page_aduan.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 23 | `page_aduan_dashboard.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 24 | `page_aduan_kelola.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 22 | `page_aduan.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1054 baris, 5 google.script.run, 17 inline style, 0 innerHTML. |
+| 23 | `page_aduan_dashboard.html` | [x] | [x] | [x] | [x] | [ ] | [x] | Perlu Perbaikan (1) | 314 baris, 1 google.script.run, 17 inline style, 1 innerHTML. Catatan: tanpa cek role. |
+| 24 | `page_aduan_kelola.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 1068 baris, 5 google.script.run, 21 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
 | 25 | `page_efile_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 26 | `page_efile_kelola.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 27 | `page_efile_master.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 28 | `page_efile_viewer.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 640 baris, tanpa `<style>` lokal, 36 inline style, 0 `innerHTML`, 2 pemanggilan `google.script.run`, role dicek. |
-| 29 | `page_emading.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 30 | `page_emading_tulis.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 31 | `page_home.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 29 | `page_emading.html` | [ ] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (2) | 2585 baris, 9 google.script.run, 72 inline style, 1 innerHTML. Catatan: 9 google.script.run, ada <style> lokal. |
+| 30 | `page_emading_tulis.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 890 baris, 1 google.script.run, 8 inline style, 1 innerHTML. Catatan: ada <style> lokal. |
+| 31 | `page_home.html` | [ ] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (2) | 2347 baris, 9 google.script.run, 169 inline style, 7 innerHTML. Catatan: 9 google.script.run, ada <style> lokal. |
 | 32 | `page_kemitraan_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1388 baris, 3 google.script.run, 84 inline style, 1 innerHTML. |
 | 33 | `page_kemitraan_kelola.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1329 baris, 7 google.script.run, 31 inline style, 0 innerHTML. |
 | 34 | `page_kemitraan_master.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 596 baris, 4 google.script.run, 19 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
@@ -54,12 +54,12 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 36 | `page_kombel_info.html` | [x] | [x] | [x] | [ ] | [ ] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (2) | 69 baris, 0 google.script.run, 15 inline style, 0 innerHTML. Catatan: ada <style> lokal, tanpa cek role. |
 | 37 | `page_kombel_kelola.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1419 baris, 6 google.script.run, 40 inline style, 0 innerHTML. |
 | 38 | `page_kombel_master.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 676 baris, 4 google.script.run, 22 inline style, 0 innerHTML. |
-| 39 | `page_landing.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 39 | `page_landing.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 1398 baris, 2 google.script.run, 133 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
 | 40 | `page_lapbul_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
-| 41 | `page_lapbul_format.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 41 | `page_lapbul_format.html` | [x] | [x] | [x] | [x] | [ ] | [x] | Perlu Perbaikan (1) | 70 baris, 0 google.script.run, 2 inline style, 0 innerHTML. Catatan: tanpa cek role. |
 | 42 | `page_lapbul_kelola.html` | [ ] | [x] | [x] | [x] | [x] | [x] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Masih tersisa 24 pemanggilan `google.script.run` langsung. |
 | 43 | `page_lapbul_status.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 522 baris, tanpa `<style>` lokal, hanya 4 inline style, 0 `innerHTML`, 1 pemanggilan `google.script.run`, role dicek. |
-| 44 | `page_login.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 44 | `page_login.html` | [x] | [x] | [x] | [ ] | [ ] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (2) | 447 baris, 1 google.script.run, 6 inline style, 0 innerHTML. Catatan: ada <style> lokal, tanpa cek role. |
 | 45 | `page_monitoring.html` | [x] | [x] | [x] | [x] | [ ] | [x] | Selesai (Perlu Cek Role) | 511 baris, tanpa `<style>` lokal, 14 inline style, 2 `innerHTML`, 2 pemanggilan `google.script.run`. Catatan: tanpa pengecekan role di frontend. |
 | 46 | `page_murid_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 892 baris, 2 google.script.run, 41 inline style, 2 innerHTML. |
 | 47 | `page_murid_paud_jenis_kelamin.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 631 baris, 2 google.script.run, 5 inline style, 2 innerHTML. |
@@ -73,7 +73,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 55 | `page_pppkpw_spmt.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1362 baris, 7 google.script.run, 27 inline style, 0 innerHTML. |
 | 56 | `page_pppkpw_unggah.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1449 baris, 7 google.script.run, 32 inline style, 0 innerHTML. |
 | 57 | `page_ptk_bezetting_sdn.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
-| 58 | `page_ptk_dashboard.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 58 | `page_ptk_dashboard.html` | [ ] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (2) | 1606 baris, 10 google.script.run, 91 inline style, 0 innerHTML. Catatan: 10 google.script.run, ada <style> lokal. |
 | 59 | `page_ptk_dashboard_paud.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 933 baris, tanpa `<style>` lokal, 59 inline style, 0 `innerHTML`, 1 pemanggilan `google.script.run`, role dicek. |
 | 60 | `page_ptk_dashboard_sdn.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.824 baris, tanpa `<style>` lokal, 89 inline style, 0 `innerHTML`, 3 pemanggilan `google.script.run`, role dicek. |
 | 61 | `page_ptk_dashboard_sds.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.157 baris, tanpa `<style>` lokal, 64 inline style, 0 `innerHTML`, 2 pemanggilan `google.script.run`, role dicek. |
@@ -132,4 +132,4 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 114 | `page_tte_cara_aktivasi.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 25 baris (halaman panduan statis), tanpa `<style>` lokal, 2 inline style, 0 `innerHTML`. |
 | 115 | `page_tte_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 423 baris, tanpa `<style>` lokal, 46 inline style, 0 `innerHTML`, 1 pemanggilan `google.script.run`, role dicek. |
 | 116 | `page_tte_data_user.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 627 baris, tanpa `<style>` lokal, hanya 9 inline style, 0 `innerHTML`, 3 pemanggilan `google.script.run`, role dicek. |
-| 117 | `page_ui_kit.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 117 | `page_ui_kit.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 270 baris, 0 google.script.run, 15 inline style, 0 innerHTML. |
