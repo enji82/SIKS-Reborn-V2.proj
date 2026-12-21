@@ -93,32 +93,32 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 75 | `page_ptk_riwayat_pembaruan_sds.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 76 | `page_ptk_validasi_koreksi_ktp_sdn.html` | [x] | [x] | [x] | [x] | [ ] | [x] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Masih perlu pengecekan role Admin. |
 | 77 | `page_setting.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 78 | `page_siaba_cuti_data.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 79 | `page_siaba_cuti_informasi.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 80 | `page_siaba_cuti_peraturan.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 81 | `page_siaba_cuti_rekap.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 82 | `page_siaba_cuti_sisa.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 83 | `page_siaba_cuti_unggah.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 84 | `page_siaba_dashboard.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 85 | `page_siaba_dinas_cek.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 86 | `page_siaba_dinas_edit.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 87 | `page_siaba_dinas_unduh.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 88 | `page_siaba_dinas_unggah.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 89 | `page_siaba_format_panduan.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 90 | `page_siaba_import_presensi.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 91 | `page_siaba_konfig_jadwal.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 92 | `page_siaba_lokasi_upacara.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 93 | `page_siaba_menu.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 94 | `page_siaba_perjalanan_dinas.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 95 | `page_siaba_presensi_apel.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 96 | `page_siaba_presensi_arsip.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 97 | `page_siaba_presensi_harian.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 98 | `page_siaba_presensi_lupa.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 99 | `page_siaba_presensi_pulang.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 100 | `page_siaba_presensi_salah.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 101 | `page_siaba_presensi_terlambat.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 102 | `page_siaba_presensi_tidak.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 103 | `page_siaba_presensi_unduh.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 78 | `page_siaba_cuti_data.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1631 baris, 8 google.script.run, 37 inline style, 0 innerHTML. |
+| 79 | `page_siaba_cuti_informasi.html` | [x] | [x] | [x] | [ ] | [ ] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (2) | 229 baris, 0 google.script.run, 12 inline style, 0 innerHTML. Catatan: ada <style> lokal, tanpa cek role. |
+| 80 | `page_siaba_cuti_peraturan.html` | [x] | [x] | [x] | [x] | [ ] | [x] | Perlu Perbaikan (1) | 174 baris, 1 google.script.run, 25 inline style, 0 innerHTML. Catatan: tanpa cek role. |
+| 81 | `page_siaba_cuti_rekap.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 441 baris, 3 google.script.run, 6 inline style, 3 innerHTML. Catatan: ada <style> lokal. |
+| 82 | `page_siaba_cuti_sisa.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 438 baris, 2 google.script.run, 5 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
+| 83 | `page_siaba_cuti_unggah.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1350 baris, 4 google.script.run, 26 inline style, 0 innerHTML. |
+| 84 | `page_siaba_dashboard.html` | [x] | [x] | [x] | [x] | [ ] | [x] | Selesai (Perlu Cek Role) | 1.192 baris, tanpa `<style>` lokal, 49 inline style, 0 `innerHTML`, 4 pemanggilan `google.script.run`. Catatan: tidak ditemukan pengecekan `isAdmin`/`role` di frontend. |
+| 85 | `page_siaba_dinas_cek.html` | [x] | [x] | [x] | [x] | [ ] | [x] | Perlu Perbaikan (1) | 55 baris, 0 google.script.run, 2 inline style, 0 innerHTML. Catatan: tanpa cek role. |
+| 86 | `page_siaba_dinas_edit.html` | [x] | [x] | [x] | [x] | [ ] | [x] | Perlu Perbaikan (1) | 152 baris, 0 google.script.run, 2 inline style, 0 innerHTML. Catatan: tanpa cek role. |
+| 87 | `page_siaba_dinas_unduh.html` | [x] | [x] | [x] | [x] | [ ] | [x] | Perlu Perbaikan (1) | 22 baris, 0 google.script.run, 3 inline style, 0 innerHTML. Catatan: tanpa cek role. |
+| 88 | `page_siaba_dinas_unggah.html` | [x] | [x] | [x] | [x] | [ ] | [x] | Perlu Perbaikan (1) | 144 baris, 0 google.script.run, 2 inline style, 0 innerHTML. Catatan: tanpa cek role. |
+| 89 | `page_siaba_format_panduan.html` | [x] | [x] | [x] | [x] | [ ] | [x] | Perlu Perbaikan (1) | 86 baris, 0 google.script.run, 8 inline style, 0 innerHTML. Catatan: tanpa cek role. |
+| 90 | `page_siaba_import_presensi.html` | [x] | [x] | [x] | [ ] | [ ] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (2) | 521 baris, 4 google.script.run, 13 inline style, 0 innerHTML. Catatan: ada <style> lokal, tanpa cek role. |
+| 91 | `page_siaba_konfig_jadwal.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 782 baris, 8 google.script.run, 11 inline style, 2 innerHTML. Catatan: ada <style> lokal. |
+| 92 | `page_siaba_lokasi_upacara.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1373 baris, 8 google.script.run, 30 inline style, 0 innerHTML. |
+| 93 | `page_siaba_menu.html` | [x] | [x] | [x] | [x] | [ ] | [x] | Perlu Perbaikan (1) | 54 baris, 0 google.script.run, 12 inline style, 0 innerHTML. Catatan: tanpa cek role. |
+| 94 | `page_siaba_perjalanan_dinas.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 1711 baris, 8 google.script.run, 53 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
+| 95 | `page_siaba_presensi_apel.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 731 baris, 3 google.script.run, 4 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
+| 96 | `page_siaba_presensi_arsip.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 1243 baris, 7 google.script.run, 34 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
+| 97 | `page_siaba_presensi_harian.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 1378 baris, 3 google.script.run, 27 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
+| 98 | `page_siaba_presensi_lupa.html` | [ ] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (2) | 1679 baris, 10 google.script.run, 36 inline style, 0 innerHTML. Catatan: 10 google.script.run, ada <style> lokal. |
+| 99 | `page_siaba_presensi_pulang.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 518 baris, 3 google.script.run, 2 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
+| 100 | `page_siaba_presensi_salah.html` | [ ] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (2) | 1456 baris, 10 google.script.run, 32 inline style, 0 innerHTML. Catatan: 10 google.script.run, ada <style> lokal. |
+| 101 | `page_siaba_presensi_terlambat.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 518 baris, 3 google.script.run, 2 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
+| 102 | `page_siaba_presensi_tidak.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 660 baris, 3 google.script.run, 6 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
+| 103 | `page_siaba_presensi_unduh.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 514 baris, 1 google.script.run, 17 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
 | 104 | `page_sk_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 105 | `page_sk_data.html` | [ ] | [x] | [x] | [x] | [x] | [x] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Tersisa 10 pemanggilan `google.script.run` langsung. |
 | 106 | `page_sk_status.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 513 baris, tanpa `<style>` lokal, hanya 5 inline style, 0 `innerHTML`, 3 pemanggilan `google.script.run`, role dicek. |
@@ -129,7 +129,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 111 | `page_tpg_dashboard.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 112 | `page_tpg_peraturan.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 113 | `page_tpg_perbaikan_gaji.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 114 | `page_tte_cara_aktivasi.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 115 | `page_tte_dashboard.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 116 | `page_tte_data_user.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 114 | `page_tte_cara_aktivasi.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 25 baris (halaman panduan statis), tanpa `<style>` lokal, 2 inline style, 0 `innerHTML`. |
+| 115 | `page_tte_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 423 baris, tanpa `<style>` lokal, 46 inline style, 0 `innerHTML`, 1 pemanggilan `google.script.run`, role dicek. |
+| 116 | `page_tte_data_user.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 627 baris, tanpa `<style>` lokal, hanya 9 inline style, 0 `innerHTML`, 3 pemanggilan `google.script.run`, role dicek. |
 | 117 | `page_ui_kit.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
