@@ -34,9 +34,9 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 16 | `page_adm_ptk_master.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 17 | `page_adm_ptk_viewer.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 18 | `page_adm_sekolah_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
-| 19 | `page_adm_sekolah_kelola.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 19 | `page_adm_sekolah_kelola.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.313 baris, tanpa `<style>` lokal, 37 inline style, 0 `innerHTML`, 6 pemanggilan `google.script.run`, role dicek. |
 | 20 | `page_adm_sekolah_master.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 21 | `page_adm_sekolah_viewer.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 21 | `page_adm_sekolah_viewer.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 22 | `page_aduan.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 23 | `page_aduan_dashboard.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 24 | `page_aduan_kelola.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
