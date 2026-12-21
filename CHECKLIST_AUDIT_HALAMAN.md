@@ -50,10 +50,10 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 32 | `page_kemitraan_dashboard.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 33 | `page_kemitraan_kelola.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 34 | `page_kemitraan_master.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 35 | `page_kombel_dashboard.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 36 | `page_kombel_info.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 37 | `page_kombel_kelola.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 38 | `page_kombel_master.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 35 | `page_kombel_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1459 baris, 3 google.script.run, 84 inline style, 1 innerHTML. |
+| 36 | `page_kombel_info.html` | [x] | [x] | [x] | [ ] | [ ] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (2) | 69 baris, 0 google.script.run, 15 inline style, 0 innerHTML. Catatan: ada <style> lokal, tanpa cek role. |
+| 37 | `page_kombel_kelola.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1419 baris, 6 google.script.run, 40 inline style, 0 innerHTML. |
+| 38 | `page_kombel_master.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 676 baris, 4 google.script.run, 22 inline style, 0 innerHTML. |
 | 39 | `page_landing.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 40 | `page_lapbul_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 41 | `page_lapbul_format.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
