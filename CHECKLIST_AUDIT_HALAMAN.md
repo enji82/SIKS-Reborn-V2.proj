@@ -58,7 +58,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 40 | `page_lapbul_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 41 | `page_lapbul_format.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 42 | `page_lapbul_kelola.html` | [ ] | [x] | [x] | [x] | [x] | [x] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Masih tersisa 24 pemanggilan `google.script.run` langsung. |
-| 43 | `page_lapbul_status.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 43 | `page_lapbul_status.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 522 baris, tanpa `<style>` lokal, hanya 4 inline style, 0 `innerHTML`, 1 pemanggilan `google.script.run`, role dicek. |
 | 44 | `page_login.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 45 | `page_monitoring.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 46 | `page_murid_dashboard.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
