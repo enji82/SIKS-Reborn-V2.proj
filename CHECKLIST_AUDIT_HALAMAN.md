@@ -126,9 +126,9 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 108 | `page_tata_naskah_dinas_klasifikasi.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 109 | `page_tata_naskah_dinas_kode_sdn.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
 | 110 | `page_tata_naskah_dinas_template.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 111 | `page_tpg_dashboard.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 112 | `page_tpg_peraturan.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
-| 113 | `page_tpg_perbaikan_gaji.html` | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | Belum Dicek | - |
+| 111 | `page_tpg_dashboard.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (1) | 844 baris, 1 google.script.run, 99 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
+| 112 | `page_tpg_peraturan.html` | [x] | [x] | [x] | [x] | [ ] | [x] | Perlu Perbaikan (1) | 170 baris, 1 google.script.run, 25 inline style, 0 innerHTML. Catatan: tanpa cek role. |
+| 113 | `page_tpg_perbaikan_gaji.html` | [ ] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | Perlu Perbaikan (2) | 1957 baris, 9 google.script.run, 41 inline style, 0 innerHTML. Catatan: 9 google.script.run, ada <style> lokal. |
 | 114 | `page_tte_cara_aktivasi.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 25 baris (halaman panduan statis), tanpa `<style>` lokal, 2 inline style, 0 `innerHTML`. |
 | 115 | `page_tte_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 423 baris, tanpa `<style>` lokal, 46 inline style, 0 `innerHTML`, 1 pemanggilan `google.script.run`, role dicek. |
 | 116 | `page_tte_data_user.html` | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 627 baris, tanpa `<style>` lokal, hanya 9 inline style, 0 `innerHTML`, 3 pemanggilan `google.script.run`, role dicek. |
