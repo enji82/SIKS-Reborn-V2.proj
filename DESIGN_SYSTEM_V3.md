@@ -23,7 +23,7 @@ Dokumen ini adalah acuan standar elemen UI terpusat (`css_v3.html`) yang dirumus
 | **Filter Bar** | Baris filter & tombol tambah | `.sr-filter-bar` | Flex wrap, gap `0.65rem` |
 | **Tombol Utama (Tambah)** | `+ Tambah`, `Ajukan`, `Simpan` (data baru) | `.sr-btn .sr-btn-primary` | Tinggi `34px`, radius `8px`, ikon + teks |
 | **Tombol Unduh Format** | Download template langsung dari Drive | `.sr-btn .sr-btn-secondary` | Tinggi `34px`, radius `8px`, ikon file + teks |
-| **Tombol Export Tabel** | Export `Excel` / `PDF` (dari tampilan tabel) | `.sr-btn .sr-btn-secondary .sr-btn-icon` | **Hanya ikon** (bulat `32px`, tanpa teks), ikon `text-success` (Excel) / `text-danger` (PDF) + tooltip |
+| **Tombol Export Tabel** | Export `Excel` / `PDF` (dari tampilan tabel) | `.sr-btn .sr-btn-secondary .sr-btn-square` | **Hanya ikon** (kotak `34px`, radius `8px`, tanpa teks), ikon `text-success` (Excel) / `text-danger` (PDF) + tooltip |
 | **Tombol Sekunder** | `Batal`, `Tutup`, `Reset` | `.sr-btn .sr-btn-secondary` | Tinggi `38px`, radius `8px`, outline |
 | **Tombol Ikon Tabel** | `Edit`, `Hapus`, `Refresh` | `.sr-btn .sr-btn-icon` | **Bulat penuh** `32px × 32px` (`50%`) |
 | **Tombol Mini** | `Lihat PDF`, `Baca Catatan` | `.sr-btn .sr-btn-mini` | Tinggi `28px`, radius `6px` |
