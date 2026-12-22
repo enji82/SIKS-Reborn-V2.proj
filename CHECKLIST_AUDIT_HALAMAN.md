@@ -28,7 +28,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 10 | `page_adm_murid_seragam_laporan.html` | [ ] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (2) | 2288 baris, 9 google.script.run, 42 inline style, 0 innerHTML. Catatan: 9 google.script.run, ada <style> lokal. |
 | 11 | `page_adm_murid_seragam_penyerahan.html` | [ ] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (2) | 2349 baris, 12 google.script.run, 42 inline style, 0 innerHTML. Catatan: 12 google.script.run, ada <style> lokal. |
 | 12 | `page_adm_murid_seragam_rekap.html` | [x] | [x] | [x] | [ ] | [ ] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (2) | 389 baris, 2 google.script.run, 4 inline style, 0 innerHTML. Catatan: ada <style> lokal, tanpa cek role. |
-| 13 | `page_adm_murid_spmb.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 1238 baris, 5 google.script.run, 35 inline style, 0 innerHTML. |
+| 13 | `page_adm_murid_spmb.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1238 baris, 5 google.script.run, 35 inline style, 0 innerHTML. |
 | 14 | `page_adm_ptk_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 1365 baris, 3 google.script.run, 75 inline style, 0 innerHTML. |
 | 15 | `page_adm_ptk_kelola.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 1535 baris, 7 google.script.run, 44 inline style, 0 innerHTML. |
 | 16 | `page_adm_ptk_master.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (1) | 638 baris, 3 google.script.run, 12 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
