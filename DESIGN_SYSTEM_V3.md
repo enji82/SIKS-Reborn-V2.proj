@@ -36,6 +36,9 @@ Dokumen ini adalah acuan standar elemen UI terpusat (`css_v3.html`) yang dirumus
 | **Alert / Peringatan** | Kotak info/peringatan di form | `.sr-alert` + `.sr-alert-info` / `warning` / `danger` | Radius `8px`, *soft background* |
 | **Input Angka Mikro** | Input angka kecil di tabel form | `.sr-input-micro` | Tinggi `30px`, radius `6px`, rata tengah |
 | **Card Pilihan Jenjang** | Kartu pilihan SD / PAUD | `.sr-choice-card` | Radius `12px`, efek hover border primary |
+| **Dokumen Viewer** | Preview PDF di dalam modal | `.sr-modal-content` + `iframe` penuh | Tinggi penuh di modal (`global-modal-preview`) |
+| **Tabel Viewer** | Tabel angka/rekap di dalam modal | `.sr-table .sr-table--bordered` | Border vertikal & horizontal untuk angka |
+| **Notifikasi / Konfirmasi** | Toast sukses/error & dialog hapus | `SultanUI.toast` / `Swal.fire` | Terpusat di `ui_helpers.html` |
 
 ---
 
