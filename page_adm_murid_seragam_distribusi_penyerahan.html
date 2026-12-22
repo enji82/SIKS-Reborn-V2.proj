@@ -9,21 +9,26 @@
         <div id="seragamdist_filterBarArea"></div>
 
         <!-- MAIN DATA TABLE CARD -->
-        <div class="card card-sultan">
-          <div class="card-body p-3">
+        <div class="card sr-card">
+          <div class="card-body py-2 px-3">
             
             <div id="seragamdist_loadingState"></div>
 
             <div id="seragamdist_tableState" style="display: none;">
+              <div id="seragamdist_actionsWrap" class="d-none">
+                <button type="button" id="seragamdist_btnExcel" class="sr-btn sr-btn-secondary sr-btn-square" data-toggle="tooltip" title="Ekspor Excel">
+                  <i class="fas fa-file-excel"></i>
+                </button>
+              </div>
               <div class="sultan-swipe-hint" aria-hidden="true">
                 <i class="fas fa-arrows-alt-h"></i>
                 <span>Geser tabel ke samping untuk melihat rincian distribusi penyerahan seragam</span>
                 <i class="fas fa-chevron-right ml-auto"></i>
               </div>
-              <table id="seragamdist_tabelUtama" class="table table-bordered table-hover table-premium table-sultan-compact table-matrix-responsive text-nowrap mb-0 w-100">
+              <table id="seragamdist_tabelUtama" class="table table-bordered table-hover sr-table sr-table--sticky-first sr-table--mobile-cards table-matrix-responsive text-nowrap mb-0 w-100">
                   <thead class="thead-sultan-premium thead-tiered text-uppercase font-weight-bold text-center">
                     <tr>
-                      <th rowspan="2" class="align-middle text-left col-sticky-left py-2 px-3 border-size-group" style="min-width: 220px; z-index: 5;">NAMA SEKOLAH</th>
+                      <th rowspan="2" class="align-middle text-left py-2 px-3 border-size-group" style="min-width: 220px; z-index: 5;">NAMA SEKOLAH</th>
                       <th colspan="3" class="align-middle py-1 px-2 border-size-group">S</th>
                       <th colspan="3" class="align-middle py-1 px-2 border-size-group">M</th>
                       <th colspan="3" class="align-middle py-1 px-2 border-size-group">L</th>
@@ -111,9 +116,6 @@
         <div class="divider-vertical d-none d-md-block mx-2"></div>
         <button type="button" id="seragamdist_btnSync" class="sultan-btn-refresh" title="Segarkan Data dari Server">
           <i class="fas fa-sync-alt"></i>
-        </button>
-        <button type="button" id="seragamdist_btnExcel" class="sultan-btn-excel ml-2" title="Ekspor Excel">
-          <i class="fas fa-file-excel mr-1"></i> EKSPOR EXCEL
         </button>
       `;
 
@@ -251,25 +253,38 @@
           colDefs.push({ targets: [i], width: "1%", className: "text-center align-middle font-weight-bold" });
         }
 
-        SERAGAMDIST_TABEL_INSTANCE = SultanTable.init('#seragamdist_tabelUtama', {
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+        SERAGAMDIST_TABEL_INSTANCE = $('#seragamdist_tabelUtama').DataTable({
           destroy: true,
           ordering: false,
-          pageLength: 20, // 5 schools at 4 rows each
+          pageLength: 10,
+          lengthMenu: [[10, 25, 50, 100, -1], ["10", "25", "50", "100", "Semua"]],
           autoWidth: false,
           deferRender: true,
           responsive: false,
-          dom: "<'row mb-2'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
-               "<'row'<'col-sm-12'<'table-responsive sultan-scroll'tr>>>" +
-               "<'row mt-2'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+          dom: "<'d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2'f<'sr-dt-actions'>>r<'sr-table-wrap't><'d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2'lip>",
           columnDefs: colDefs,
+          initComplete: function () {
+            var $wrap = $('#seragamdist_actionsWrap');
+            if ($wrap.length) {
+              $wrap.removeClass('d-none').appendTo('#seragamdist_tableState .sr-dt-actions');
+            }
+          },
           drawCallback: function () {
             if (window.SultanUI && typeof SultanUI.initResponsiveTables === 'function') {
               SultanUI.initResponsiveTables('#seragamdist_tableState');
             }
           },
           language: {
-            url: "//cdn.datatables.net/plug-ins/1.10.25/i18n/Indonesian.json",
-            emptyTable: "Belum ada data rincian distribusi seragam."
+            emptyTable: "Belum ada data rincian distribusi seragam.",
+            zeroRecords: "Tidak ditemukan data yang sesuai.",
+            info: "_START_ - _END_ dari _TOTAL_",
+            infoEmpty: "0 dari 0",
+            infoFiltered: "(disaring dari _MAX_)",
+            lengthMenu: "_MENU_ entri",
+            search: "",
+            searchPlaceholder: "Cari...",
+            paginate: { previous: "<<", next: ">>" }
           },
           rowCallback: function(row, data, index) {
             var typeIdx = index % 4;
