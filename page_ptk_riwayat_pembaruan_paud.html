@@ -81,11 +81,6 @@
                                 <i class="fas fa-table text-maroon"></i>
                                 <h6 id="rp_judulRekap" class="mb-0">Rekapitulasi Pembaruan</h6>
                             </div>
-                            <button type="button" id="rp_btnExportRekap"
-                                class="btn btn-sm btn-success font-weight-bold shadow-sm rounded-pill px-3"
-                                title="Unduh Rekap ke Excel" style="font-size: 11px;">
-                                <i class="fas fa-file-excel mr-1"></i> UNDUH EXCEL
-                            </button>
                         </div>
 
 
@@ -97,6 +92,13 @@
                         </div>
 
                         <div id="rp_rekapTableState" style="display:none;">
+                            <div id="rp_rekapActionsWrap" class="d-none">
+                                <button type="button" id="rp_btnExportRekap"
+                                    class="sr-btn sr-btn-secondary sr-btn-square"
+                                    data-toggle="tooltip" title="Unduh Rekap ke Excel">
+                                    <i class="fas fa-file-excel"></i>
+                                </button>
+                            </div>
                             <div class="sultan-swipe-hint">
                                 <span><i class="fas fa-arrows-alt-h mr-1 text-maroon"></i> Geser tabel ke samping untuk melihat rincian &amp; Capaian</span>
                                 <i class="fas fa-chevron-right opacity-75"></i>
@@ -571,12 +573,47 @@
         '<td>' + rp_renderProgressBar(pctAll, barClrAll) + '</td>' +
         '</tr>';
 
+        var $rekapWrap = $('#rp_rekapActionsWrap');
+        if ($rekapWrap.length) {
+            $rekapWrap.addClass('d-none').appendTo('#rp_rekapTableState');
+        }
+        if ($.fn.DataTable.isDataTable('#rp_tabelRekap')) {
+            $('#rp_tabelRekap').DataTable().destroy();
+        }
         $('#rp_tbodyRekap').html(html);
         $('#rp_rekapTableState').show();
         $('#rp_rekapCutoffPrompt').hide();
-        if (window.SultanUI && typeof SultanUI.initResponsiveTables === 'function') {
-            SultanUI.initResponsiveTables('#rp_rekapTableState');
-        }
+
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+        $('#rp_tabelRekap').DataTable({
+            "ordering": false,
+            "pageLength": 10,
+            "lengthMenu": [[10, 25, 50, 100, -1], ["10", "25", "50", "100", "Semua"]],
+            "autoWidth": false,
+            "dom": "<'d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2'f<'sr-dt-actions'>>r<'sr-table-wrap't><'d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2'lip>",
+            "language": {
+                "emptyTable": "Belum ada data rekapitulasi.",
+                "zeroRecords": "Tidak ditemukan data yang sesuai.",
+                "info": "_START_ - _END_ dari _TOTAL_",
+                "infoEmpty": "0 dari 0",
+                "infoFiltered": "(disaring dari _MAX_)",
+                "lengthMenu": "_MENU_ entri",
+                "search": "",
+                "searchPlaceholder": "Cari...",
+                "paginate": { "previous": "<<", "next": ">>" }
+            },
+            "initComplete": function () {
+                var $wrap = $('#rp_rekapActionsWrap');
+                if ($wrap.length) {
+                    $wrap.removeClass('d-none').appendTo('#rp_rekapTableState .sr-dt-actions');
+                }
+            },
+            "drawCallback": function () {
+                if (window.SultanUI && typeof SultanUI.initResponsiveTables === 'function') {
+                    SultanUI.initResponsiveTables('#rp_rekapTableState');
+                }
+            }
+        });
     }
 
     function rp_renderProgressBar(pct, color) {
@@ -668,7 +705,7 @@
             'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
         var bln = parseInt(parts[1], 10);
         var thn = parts[0];
-        $('#rp_judulRekap').text('Rekapitulasi Pembaruan per ' + (bulanArr[bln] || bln) + ' ' + thn);
+        $('#rp_judulRekap').text('Rekapitulasi Pembaruan Per ' + (bulanArr[bln] || bln) + ' ' + thn);
     }
 
     /** Ubah "YYYY-MM-DD" → ms timestamp (awal hari, zona lokal) */
