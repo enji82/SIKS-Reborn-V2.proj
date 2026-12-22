@@ -89,7 +89,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 71 | `page_ptk_mutasi_sdn.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.240 baris, tanpa `<style>` lokal, 28 inline style, 0 `innerHTML`, 7 pemanggilan `google.script.run`, role dicek. |
 | 72 | `page_ptk_mutasi_sds.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.313 baris, tanpa `<style>` lokal, 28 inline style, 0 `innerHTML`, 7 pemanggilan `google.script.run`, role dicek. |
 | 73 | `page_ptk_riwayat_pembaruan.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
-| 74 | `page_ptk_riwayat_pembaruan_paud.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
+| 74 | `page_ptk_riwayat_pembaruan_paud.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 75 | `page_ptk_riwayat_pembaruan_sds.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 76 | `page_ptk_validasi_koreksi_ktp_sdn.html` | [x] | [x] | [x] | [x] | [ ] | [x] | [x] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Masih perlu pengecekan role Admin. |
 | 77 | `page_setting.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 536 baris, tanpa `<style>` lokal, 22 inline style, 0 `innerHTML`, 7 pemanggilan `google.script.run`, role dicek. |
