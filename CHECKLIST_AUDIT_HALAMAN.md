@@ -131,5 +131,5 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 113 | `page_tpg_perbaikan_gaji.html` | [ ] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (2) | 1957 baris, 9 google.script.run, 41 inline style, 0 innerHTML. Catatan: 9 google.script.run, ada <style> lokal. |
 | 114 | `page_tte_cara_aktivasi.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 25 baris (halaman panduan statis), tanpa `<style>` lokal, 2 inline style, 0 `innerHTML`. |
 | 115 | `page_tte_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 423 baris, tanpa `<style>` lokal, 46 inline style, 0 `innerHTML`, 1 pemanggilan `google.script.run`, role dicek. |
-| 116 | `page_tte_data_user.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 627 baris, tanpa `<style>` lokal, hanya 9 inline style, 0 `innerHTML`, 3 pemanggilan `google.script.run`, role dicek. |
+| 116 | `page_tte_data_user.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 627 baris, tanpa `<style>` lokal, hanya 9 inline style, 0 `innerHTML`, 3 pemanggilan `google.script.run`, role dicek. |
 | 117 | `page_ui_kit.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 270 baris, 0 google.script.run, 15 inline style, 0 innerHTML. |
