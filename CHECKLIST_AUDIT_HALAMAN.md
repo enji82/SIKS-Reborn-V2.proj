@@ -121,7 +121,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 103 | `page_siaba_presensi_unduh.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (1) | 514 baris, 1 google.script.run, 17 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
 | 104 | `page_sk_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 105 | `page_sk_data.html` | [ ] | [x] | [x] | [x] | [x] | [x] | [x] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Tersisa 10 pemanggilan `google.script.run` langsung. |
-| 106 | `page_sk_status.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 513 baris, tanpa `<style>` lokal, hanya 5 inline style, 0 `innerHTML`, 3 pemanggilan `google.script.run`, role dicek. |
+| 106 | `page_sk_status.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 513 baris, tanpa `<style>` lokal, hanya 5 inline style, 0 `innerHTML`, 3 pemanggilan `google.script.run`, role dicek. |
 | 107 | `page_tata_naskah_dinas.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 187 baris, 1 google.script.run, 9 inline style, 0 innerHTML. |
 | 108 | `page_tata_naskah_dinas_klasifikasi.html` | [x] | [x] | [x] | [ ] | [ ] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (2) | 449 baris, 1 google.script.run, 13 inline style, 0 innerHTML. Catatan: ada <style> lokal, tanpa cek role. |
 | 109 | `page_tata_naskah_dinas_kode_sdn.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (1) | 293 baris, 1 google.script.run, 23 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
