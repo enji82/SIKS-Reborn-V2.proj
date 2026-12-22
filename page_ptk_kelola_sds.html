@@ -5,7 +5,7 @@
         <div class="row justify-content-center">
             <div class="col-12">
 
-                <div class="sultan-info-card">
+                <div class="sr-info-card">
                     <div class="card-body">
                         <div class="info-header" data-toggle="collapse" data-target="#ptksds_infoCollapse"
                             aria-expanded="false">
@@ -34,8 +34,13 @@
 
                 <div id="ptksds_filterBarArea"></div>
 
-                <div class="card-sultan">
-                    <div class="card-body p-3">
+                <div class="sr-card">
+                    <div id="ptksds_actionsWrap" class="sr-filter-right d-none">
+                        <button type="button" id="ptksds_btnTambah" class="sr-btn sr-btn-primary" disabled>
+                            <i class="fas fa-plus"></i> Tambah Data
+                        </button>
+                    </div>
+                    <div class="card-body py-2 px-3">
 
                         <div id="ptksds_loadingState">
                             <!-- Spinner Otomatis via SultanUI.showLoading -->
@@ -43,7 +48,7 @@
 
                         <div id="ptksds_tableState" style="display: none;">
                             <table id="ptksds_tabelUtama"
-                                class="table table-hover table-premium table-sultan-compact table-mobile-card w-100 text-nowrap">
+                                class="sr-table sr-table--sticky-first sr-table--mobile-cards table-mobile-card mb-0 w-100">
                                 <thead class="thead-sultan-premium text-uppercase font-weight-bold">
                                     <tr>
                                         <th class="col-sticky-left align-middle text-left" style="min-width: 250px; z-index: 5;">
@@ -493,8 +498,7 @@
             { id: 'ptksds_filterAktif', value: 'AKTIF', text: 'Aktif' }
         ];
         $('#ptksds_filterBarArea').html(SultanUI.renderFilterBar(filtersConfig, {
-            refresh: { id: 'ptksds_btnSync', title: 'Segarkan Data Server', disabled: true },
-            tambah: { id: 'ptksds_btnTambah', label: 'Tambah Data', disabled: true }
+            refresh: { id: 'ptksds_btnSync', title: 'Segarkan Data Server', disabled: true }
         }));
         if (PTKSDS_IS_ADMIN) {
             $('#ptksds_filterUnit_container').addClass('sultan-filter-unit-width');
@@ -554,19 +558,35 @@
 
         if ($.fn.DataTable.isDataTable('#ptksds_tabelUtama')) { $('#ptksds_tabelUtama').DataTable().clear().destroy(); }
 
-        PTKSDS_TABEL_INSTANCE = SultanTable.init('#ptksds_tabelUtama', {
+        if ($.fn.DataTable.ext && $.fn.DataTable.ext.pager) {
+            $.fn.DataTable.ext.pager.numbers_length = 5;
+        }
+        PTKSDS_TABEL_INSTANCE = $('#ptksds_tabelUtama').DataTable({
             "destroy": true, "ordering": false, "pageLength": 10, "autoWidth": false,
             "deferRender": true,
-            "dom": "<'row mb-2'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
-                "<'row'<'col-sm-12'<'table-responsive sultan-scroll'tr>>>" +
-                "<'row mt-2'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            "dom": "<'d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2'f<'sr-dt-actions'>>r<'sr-table-wrap't><'d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2'lip>",
             "columnDefs": [
-                { "targets": 0, "className": "col-sticky-left align-middle border-right text-left px-3 mobile-card-title", "orderable": false },
+                { "targets": 0, "className": "align-middle text-left px-3 mobile-card-title", "orderable": false },
                 { "targets": [4, 5], "className": "text-left align-middle" },
                 { "targets": [1, 2, 3, 6, 7, 8, 9, 10, 11, 12], "className": "text-left align-middle mobile-card-detail" },
-                { "targets": 13, "className": "text-center align-middle px-2 mobile-card-actions", "width": "1%", "orderable": false }
+                { "targets": 13, "className": "text-center align-middle px-2 mobile-card-actions", "orderable": false }
             ],
-            "language": { "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/Indonesian.json", "emptyTable": msg },
+            "language": {
+                "emptyTable": msg,
+                "info": "_START_ - _END_ dari _TOTAL_",
+                "infoEmpty": "0 dari 0",
+                "infoFiltered": "(disaring dari _MAX_)",
+                "lengthMenu": "_MENU_ entri",
+                "search": "",
+                "searchPlaceholder": "Cari...",
+                "paginate": { "previous": "<<", "next": ">>" }
+            },
+            "initComplete": function () {
+                var $wrap = $('#ptksds_actionsWrap');
+                if ($wrap.length) {
+                    $wrap.removeClass('d-none').appendTo('#ptksds_tableState .sr-dt-actions');
+                }
+            },
             "drawCallback": function () {
                 if (window.SultanUI && typeof SultanUI.initResponsiveTables === 'function') {
                     SultanUI.initResponsiveTables('#ptksds_tableState');
