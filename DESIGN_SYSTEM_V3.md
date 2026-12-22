@@ -60,3 +60,6 @@ Gunakan urutan struktur berikut saat memigrasi halaman lain:
      - `language`: `info: "_START_ - _END_ dari _TOTAL_"`, `lengthMenu: "_MENU_ entri"`, `paginate: { previous: "<<", next: ">>" }`
      - `numbers_length = 5`, `order: []`, `autoWidth: false`
 4. **Modal:** `<div class="modal-content sr-modal-content ...">`
+
+### Judul Tabel (Halaman Multi-Tabel)
+- Jika halaman memiliki lebih dari satu tabel dan membutuhkan nama/judul pembeda, letakkan judul di **atas/luar** `.sr-card` sebagai teks biasa (`<h6 class="font-weight-bold text-dark mb-2">...</h6>`) **tanpa hiasan** (tanpa ikon, border kiri, atau background).
