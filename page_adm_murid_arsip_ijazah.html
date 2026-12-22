@@ -5,7 +5,7 @@
     <div class="row justify-content-center">
       <div class="col-12">
 
-        <div class="sultan-info-card">
+        <div class="sr-info-card">
           <div class="card-body">
             <div class="info-header" data-toggle="collapse" data-target="#arsipijazah_infoCollapse"
               aria-expanded="false">
@@ -31,17 +31,22 @@
         <!-- FILTER BAR SULTAN -->
         <div id="arsipijazah_filterBarArea"></div>
 
-        <div class="card card-sultan">
-          <div class="card-body p-3">
+        <div class="card sr-card">
+          <div class="card-body py-2 px-3">
             <div id="arsipijazah_loadingState"></div>
 
             <div id="arsipijazah_tableState" style="display: none;">
+              <div id="arsipijazah_actionsWrap" class="d-none">
+                <button type="button" id="arsipijazah_btnTambah" class="sr-btn sr-btn-primary" disabled>
+                  <i class="fas fa-plus"></i> <span>Tambah Data</span>
+                </button>
+              </div>
               <div class="table-responsive sultan-scroll">
                 <table id="arsipijazah_tabelUtama"
-                  class="table table-hover table-premium table-sultan-compact table-mobile-card text-nowrap mb-0 w-100">
+                  class="table table-hover sr-table sr-table--sticky-first sr-table--mobile-cards table-mobile-card text-nowrap mb-0 w-100">
                   <thead class="thead-sultan-premium thead-tiered">
                     <tr>
-                      <th rowspan="2" class="th-main align-middle text-maroon text-left px-3 py-1 col-sticky-left" style="z-index: 5;">NAMA SEKOLAH</th>
+                      <th rowspan="2" class="th-main align-middle text-maroon text-left px-3 py-1" style="z-index: 5;">NAMA SEKOLAH</th>
                       <th rowspan="2" class="th-main align-middle text-center px-2 py-1">TAHUN AJARAN</th>
 
                       <th colspan="3" class="th-main align-middle text-center sultan-cell-success px-2 py-1">JUMLAH MURID</th>
@@ -110,7 +115,7 @@
       </div>
 
       <!-- BARIS 1: User Sekolah Mode (Read-Only Context Banner Info Sekolah) -->
-      <div class="card card-sultan shadow-sm mb-3" id="arsipijazah_user_sekolah_banner" style="display:none;">
+      <div class="card sr-card shadow-sm mb-3" id="arsipijazah_user_sekolah_banner" style="display:none;">
         <div class="card-body p-3">
           <div class="row align-items-center">
             <div class="col-md-8">
@@ -284,8 +289,7 @@
       { id: 'arsipijazah_filterStatus', placeholder: 'Pilih Status...', disabled: false }
     ];
     $('#arsipijazah_filterBarArea').html(SultanUI.renderFilterBar(filtersConfig, {
-      refresh: { id: 'arsipijazah_btnRefresh', title: 'Segarkan Data Server' },
-      tambah: { id: 'arsipijazah_btnTambah', label: 'Tambah Data', disabled: true }
+      refresh: { id: 'arsipijazah_btnRefresh', title: 'Segarkan Data Server' }
     }));
     if (ARSIPIJAZAH_IS_ADMIN) {
       $('#arsipijazah_filterSekolah_container').addClass('sultan-filter-unit-width');
@@ -420,9 +424,15 @@
           ARSIPIJAZAH_CACHE_DATA = res.data || [];
 
           if (!$.fn.DataTable.isDataTable('#arsipijazah_tabelUtama')) {
-            ARSIPIJAZAH_TABEL_INSTANCE = SultanTable.init('#arsipijazah_tabelUtama', {
+            $.fn.DataTable.ext.pager.numbers_length = 5;
+            ARSIPIJAZAH_TABEL_INSTANCE = $('#arsipijazah_tabelUtama').DataTable({
+              autoWidth: false,
+              order: [],
+              pageLength: 10,
+              lengthMenu: [[10, 25, 50, 100, -1], ["10", "25", "50", "100", "Semua"]],
+              dom: "<'d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2'f<'sr-dt-actions'>>r<'sr-table-wrap't><'d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2'lip>",
               columnDefs: [
-                { targets: 0, width: "22%", className: "text-left align-middle col-sticky-left mobile-card-title" },
+                { targets: 0, width: "22%", className: "text-left align-middle mobile-card-title" },
                 { targets: 1, width: "9%", className: "text-center align-middle text-nowrap" },
                 { targets: 2, width: "5%", className: "text-center align-middle mobile-card-detail" },
                 { targets: 3, width: "5%", className: "text-center align-middle mobile-card-detail" },
@@ -433,7 +443,23 @@
                 { targets: 8, width: "11%", className: "text-left align-middle text-nowrap col-hide-tablet mobile-card-detail" },
                 { targets: 9, width: "8%", className: "text-center align-middle text-nowrap mobile-card-actions" }
               ],
-              language: { emptyTable: "Belum ada arsip ijazah yang diunggah." },
+              language: {
+                emptyTable: "Belum ada arsip ijazah yang diunggah.",
+                zeroRecords: "Tidak ditemukan data yang sesuai.",
+                info: "_START_ - _END_ dari _TOTAL_",
+                infoEmpty: "0 dari 0",
+                infoFiltered: "(disaring dari _MAX_)",
+                lengthMenu: "_MENU_ entri",
+                search: "",
+                searchPlaceholder: "Cari...",
+                paginate: { previous: "<<", next: ">>" }
+              },
+              initComplete: function () {
+                var $wrap = $('#arsipijazah_actionsWrap');
+                if ($wrap.length) {
+                  $wrap.removeClass('d-none').appendTo('#arsipijazah_tableState .sr-dt-actions');
+                }
+              },
               drawCallback: function () {
                 if (window.SultanUI && typeof SultanUI.initResponsiveTables === 'function') {
                   SultanUI.initResponsiveTables('#arsipijazah_tableState');
