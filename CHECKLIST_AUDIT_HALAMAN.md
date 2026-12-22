@@ -85,7 +85,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 67 | `page_ptk_kelola_paud.html` | [ ] | [x] | [x] | [x] | [x] | [x] | [x] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Tersisa 10 pemanggilan `google.script.run` langsung. |
 | 68 | `page_ptk_kelola_sdn.html` | [ ] | [x] | [x] | [x] | [x] | [x] | [ ] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Tersisa 11 pemanggilan `google.script.run` langsung. |
 | 69 | `page_ptk_kelola_sds.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 1.396 baris, tanpa `<style>` lokal, 21 inline style, 0 `innerHTML`, 9 pemanggilan `google.script.run`, role dicek. |
-| 70 | `page_ptk_mutasi_paud.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 1.353 baris, tanpa `<style>` lokal, 28 inline style, 0 `innerHTML`, 7 pemanggilan `google.script.run`, role dicek. |
+| 70 | `page_ptk_mutasi_paud.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.353 baris, tanpa `<style>` lokal, 28 inline style, 0 `innerHTML`, 7 pemanggilan `google.script.run`, role dicek. |
 | 71 | `page_ptk_mutasi_sdn.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 1.240 baris, tanpa `<style>` lokal, 28 inline style, 0 `innerHTML`, 7 pemanggilan `google.script.run`, role dicek. |
 | 72 | `page_ptk_mutasi_sds.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 1.313 baris, tanpa `<style>` lokal, 28 inline style, 0 `innerHTML`, 7 pemanggilan `google.script.run`, role dicek. |
 | 73 | `page_ptk_riwayat_pembaruan.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |

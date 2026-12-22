@@ -1,5 +1,5 @@
 <!-- SECTION: INFORMASI (GLOBAL SULTAN) -->
-<div class="sultan-info-card">
+<div class="sr-info-card">
   <div class="card-body">
     <div class="info-header" data-toggle="collapse" data-target="#ptkpaud_infoCollapse" aria-expanded="false">
       <div class="info-title">
@@ -23,8 +23,13 @@
 <div id="ptkpaud_filterBarArea"></div>
 
 <!-- TABEL RIWAYAT USULAN MUTASI PAUD -->
-<div class="card-sultan">
-  <div class="card-body p-3">
+<div class="sr-card">
+  <div id="ptkpaud_mutasi_actionsWrap" class="sr-filter-right d-none">
+    <button type="button" id="ptkpaud_btnMutasiGlobal" class="sr-btn sr-btn-primary">
+      <i class="fas fa-exchange-alt"></i> Ajukan Mutasi
+    </button>
+  </div>
+  <div class="card-body py-2 px-3">
     <div id="ptkpaud_userHeaderArea"></div>
     <!-- Loading State Standar -->
     <div id="ptkpaud_loadingUsulan">
@@ -32,7 +37,7 @@
     </div>
     <!-- Tabel -->
     <div id="ptkpaud_tableUsulanState" style="display:none;">
-        <table id="ptkpaud_tabelUsulan" class="table table-premium table-sultan-compact table-mobile-card mb-0 w-100 text-nowrap">
+        <table id="ptkpaud_tabelUsulan" class="sr-table sr-table--sticky-first sr-table--mobile-cards table-mobile-card mb-0 w-100">
             <thead class="thead-sultan-premium text-uppercase font-weight-bold">
               <tr>
                  <th class="col-sticky-left text-left align-middle" style="min-width:220px; z-index: 5;"><span class="sultan-th-title">NAMA PTK</span></th>
@@ -807,14 +812,15 @@ function ptkpaud_initDataTablesUsulan() {
         if ($.fn.DataTable.isDataTable('#ptkpaud_tabelUsulan')) { $('#ptkpaud_tabelUsulan').DataTable().destroy(); }
     } catch(e) { console.warn("DataTable destroy failed", e); }
 
-    PTKPAUD_TABEL_USULAN_INSTANCE = SultanTable.init('#ptkpaud_tabelUsulan', {
+    if ($.fn.DataTable.ext && $.fn.DataTable.ext.pager) {
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+    }
+    PTKPAUD_TABEL_USULAN_INSTANCE = $('#ptkpaud_tabelUsulan').DataTable({
         "destroy": true, "ordering": false, "pageLength": 10, "autoWidth": false,
-        "deferRender": true, 
-        "dom": "<'row mb-2'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
-               "<'row'<'col-sm-12'<'ptkpaud-scroll-container sultan-scroll'tr>>>" +
-               "<'row mt-2'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-        "columnDefs": [ 
-            { "targets": 0, "className": "col-sticky-left text-left align-middle mobile-card-title" },
+        "deferRender": true,
+        "dom": "<'d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2'f<'sr-dt-actions'>>r<'sr-table-wrap ptkpaud-scroll-container't><'d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2'lip>",
+        "columnDefs": [
+            { "targets": 0, "className": "text-left align-middle mobile-card-title" },
             { "targets": [1, 2], "className": "text-left align-middle" },
             { "targets": 3, "className": "text-left align-middle mobile-card-detail" },
             { "targets": 4, "className": "text-center align-middle mobile-card-detail" },
@@ -827,13 +833,22 @@ function ptkpaud_initDataTablesUsulan() {
                 SultanUI.initResponsiveTables('#ptkpaud_tableUsulanState');
             }
         },
-        "language": { 
-            "url": "https://cdn.datatables.net/plug-ins/1.10.21/i18n/Indonesian.json", 
-            "emptyTable": "<div class='p-4 text-center text-muted'><i class='fas fa-inbox fa-3x mb-3 opacity-50'></i><br>Belum ada data mutasi.</div>" 
+        "language": {
+            "emptyTable": "<div class='p-4 text-center text-muted'><i class='fas fa-inbox fa-3x mb-3 opacity-50'></i><br>Belum ada data mutasi.</div>",
+            "info": "_START_ - _END_ dari _TOTAL_",
+            "infoEmpty": "0 dari 0",
+            "infoFiltered": "(disaring dari _MAX_)",
+            "lengthMenu": "_MENU_ entri",
+            "search": "",
+            "searchPlaceholder": "Cari...",
+            "paginate": { "previous": "<<", "next": ">>" }
         },
         "initComplete": function(settings, json) {
+            var $wrap = $('#ptkpaud_mutasi_actionsWrap');
+            if ($wrap.length) {
+                $wrap.removeClass('d-none').appendTo('#ptkpaud_tableUsulanState .sr-dt-actions');
+            }
             var $container = $('.ptkpaud-scroll-container');
-            // Membuat container bisa menerima fokus keyboard
             $container.attr('tabindex', '0').css('outline', 'none');
             
             // Membuat tabel juga bisa menerima fokus agar event bubbling bekerja
@@ -866,8 +881,7 @@ function ptkpaud_renderFilterBar() {
         ];
         if (typeof SultanUI !== "undefined") {
             $("#ptkpaud_filterBarArea").html(SultanUI.renderFilterBar(filtersConfig, {
-                refresh: { id: "ptkpaud_btnSync", title: "Segarkan Data Server" },
-                tambah: { id: "ptkpaud_btnMutasiGlobal", label: "Ajukan Mutasi", icon: "fa-exchange-alt" }
+                refresh: { id: "ptkpaud_btnSync", title: "Segarkan Data Server" }
             }));
             $("#ptkpaud_filterUnit_container").addClass("sultan-filter-unit-width");
         }
