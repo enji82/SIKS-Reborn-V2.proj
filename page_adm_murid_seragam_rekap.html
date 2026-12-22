@@ -33,6 +33,11 @@
             <div id="seragamrekap_loadingState"></div>
 
             <div id="seragamrekap_tableState" style="display: none;">
+              <div id="seragamrekap_actionsWrap" class="d-none">
+                <button type="button" id="seragamrekap_btnExcel" class="sr-btn sr-btn-secondary sr-btn-square" data-toggle="tooltip" title="Unduh Excel">
+                  <i class="fas fa-file-excel"></i>
+                </button>
+              </div>
               <div class="sultan-swipe-hint" aria-hidden="true">
                 <i class="fas fa-arrows-alt-h"></i>
                 <span>Geser tabel ke samping untuk melihat rincian ukuran seragam</span>
@@ -127,8 +132,7 @@
       ];
 
       $('#seragamrekap_filterBarArea').html(SultanUI.renderFilterBar(filtersConfig, {
-        refresh: { id: 'seragamrekap_btnSync', title: 'Segarkan Data Server' },
-        excel: { id: 'seragamrekap_btnExcel', label: 'Unduh Excel', title: 'Unduh Data ke Excel' }
+        refresh: { id: 'seragamrekap_btnSync', title: 'Segarkan Data Server' }
       }));
       if (typeof SultanUI !== 'undefined' && typeof SultanUI.adjustFilterBarWidths === 'function') {
         SultanUI.adjustFilterBarWidths('#seragamrekap_filterBarArea');
@@ -213,7 +217,9 @@
       });
 
       // Initialize DataTable dengan footerCallback (Pilihan B: Hitung Ulang Tiap Halaman)
-      if (!SERAGAMREKAP_TABEL_INSTANCE) {
+      if ($.fn.DataTable.isDataTable('#seragamrekap_tabelUtama')) {
+        SERAGAMREKAP_TABEL_INSTANCE = $('#seragamrekap_tabelUtama').DataTable();
+      } else {
         $.fn.DataTable.ext.pager.numbers_length = 5;
         SERAGAMREKAP_TABEL_INSTANCE = $('#seragamrekap_tabelUtama').DataTable({
           autoWidth: false,
@@ -228,6 +234,12 @@
             { targets: 27, className: "table-rekap-total-col text-center align-middle font-weight-bold" },
             { targets: '_all', className: "text-center align-middle" }
           ],
+          initComplete: function () {
+            var $wrap = $('#seragamrekap_actionsWrap');
+            if ($wrap.length) {
+              $wrap.removeClass('d-none').appendTo('#seragamrekap_tableState .sr-dt-actions');
+            }
+          },
           drawCallback: function () {
             if (window.SultanUI && typeof SultanUI.initResponsiveTables === 'function') {
               SultanUI.initResponsiveTables('#seragamrekap_tableState');
