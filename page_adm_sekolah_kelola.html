@@ -6,11 +6,16 @@
         <!-- FILTER BAR SULTAN (GLOBAL COMPLIANCE) -->
         <div id="admsekolahkelola_filterBarArea"></div>
 
-        <div class="card-sultan w-100 overflow-hidden">
-          <div class="card-body p-3 w-100">
+        <div class="sr-card w-100 overflow-hidden">
+          <div id="admsekolahkelola_actionsWrap" class="sr-filter-right d-none">
+            <button type="button" id="admsekolahkelola_btnTambah" class="sr-btn sr-btn-primary" disabled>
+              <i class="fas fa-plus"></i> Tambah Data
+            </button>
+          </div>
+          <div class="card-body py-2 px-3 w-100">
             <div id="admsekolahkelola_loadingState"></div>
             <div id="admsekolahkelola_tableState" style="display: none;">
-                <table id="admsekolahkelola_tabelUtama" class="table table-hover table-premium table-sultan-compact table-mobile-card mb-0 w-100">
+                <table id="admsekolahkelola_tabelUtama" class="sr-table sr-table--sticky-first sr-table--mobile-cards table-mobile-card mb-0 w-100">
                     <thead class="thead-sultan-premium text-uppercase font-weight-bold">
                       <tr>
                         <th class="text-left align-middle col-sticky-left" style="width: 24%;"><span class="sultan-th-title">NAMA SEKOLAH</span></th>
@@ -415,8 +420,7 @@ function admsekolahkelola_renderFilterBar() {
 
     if (typeof SultanUI !== 'undefined') {
         $('#admsekolahkelola_filterBarArea').html(SultanUI.renderFilterBar(filtersConfig, {
-            refresh: { id: 'admsekolahkelola_btnRefresh', title: 'Segarkan Data' },
-            tambah: { id: 'admsekolahkelola_btnTambah', label: 'Tambah Data', disabled: true }
+            refresh: { id: 'admsekolahkelola_btnRefresh', title: 'Segarkan Data' }
         }));
     }
     if (ADMSEKOLAHKELOLA_IS_ADMIN) {
@@ -566,17 +570,38 @@ function admsekolahkelola_tarikDataServer() {
 }
 
 function admsekolahkelola_initDataTables() {
-    ADMSEKOLAHKELOLA_TABEL_INSTANCE = SultanTable.init('#admsekolahkelola_tabelUtama', {
+    if ($.fn.DataTable.ext && $.fn.DataTable.ext.pager) {
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+    }
+    ADMSEKOLAHKELOLA_TABEL_INSTANCE = $('#admsekolahkelola_tabelUtama').DataTable({
+        "autoWidth": false,
+        "order": [],
         "columnDefs": [
-            { "targets": 0, "className": "text-left align-middle col-sticky-left mobile-card-title", "width": "24%" },
-            { "targets": 1, "className": "text-left align-middle", "width": "24%" },
-            { "targets": 2, "className": "text-center align-middle text-nowrap", "width": "8%" },
-            { "targets": 3, "className": "text-center align-middle text-nowrap mobile-card-detail", "width": "9%" },
-            { "targets": 4, "className": "text-left align-middle text-nowrap mobile-card-badge", "width": "11%" },
-            { "targets": 5, "className": "text-left align-middle text-nowrap col-hide-tablet mobile-card-detail", "width": "11%" },
-            { "targets": 6, "className": "text-center align-middle text-nowrap mobile-card-actions", "width": "13%" }
+            { "targets": 0, "className": "text-left align-middle mobile-card-title" },
+            { "targets": 1, "className": "text-left align-middle" },
+            { "targets": 2, "className": "text-center align-middle" },
+            { "targets": 3, "className": "text-center align-middle mobile-card-detail" },
+            { "targets": 4, "className": "text-left align-middle mobile-card-badge" },
+            { "targets": 5, "className": "text-left align-middle col-hide-tablet mobile-card-detail" },
+            { "targets": 6, "className": "text-center align-middle mobile-card-actions" }
         ],
-        "language": { "emptyTable": "Belum ada data Administrasi yang diunggah." },
+        "dom": "<'d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2'f<'sr-dt-actions'>>r<'sr-table-wrap't><'d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2'lip>",
+        "language": {
+            "emptyTable": "Belum ada data Administrasi yang diunggah.",
+            "info": "_START_ - _END_ dari _TOTAL_",
+            "infoEmpty": "0 dari 0",
+            "infoFiltered": "(disaring dari _MAX_)",
+            "lengthMenu": "_MENU_ entri",
+            "search": "",
+            "searchPlaceholder": "Cari...",
+            "paginate": { "previous": "<<", "next": ">>" }
+        },
+        "initComplete": function () {
+            var $wrap = $('#admsekolahkelola_actionsWrap');
+            if ($wrap.length) {
+                $wrap.removeClass('d-none').appendTo('#admsekolahkelola_tableState .sr-dt-actions');
+            }
+        },
         "drawCallback": function () {
             if (window.SultanUI && typeof SultanUI.initResponsiveTables === 'function') {
                 SultanUI.initResponsiveTables('#admsekolahkelola_tableState');
