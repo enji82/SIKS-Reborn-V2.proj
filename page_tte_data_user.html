@@ -53,6 +53,11 @@
         </div>
 
         <div class="sr-card w-100 overflow-hidden">
+          <div id="tte_actionsWrap" class="sr-filter-right d-none">
+            <button type="button" id="tte_btnUpdateProgres" class="sr-btn sr-btn-primary">
+              <i class="fas fa-edit"></i> UPDATE PROGRES
+            </button>
+          </div>
           <div class="card-body py-2 px-3 w-100">
             <div id="tte_loadingState" style="display: none;"></div>
             <div id="tte_tableState" style="display: none;">
@@ -83,11 +88,20 @@
   <form id="formUpdateTte">
     <div class="modal-body modal-body-sultan p-4">
       <input type="hidden" id="tte-modal-row-index">
+      <div class="row mb-3" id="tte-modal-sekolah-group" style="display: none;">
+        <div class="col-12">
+          <div class="form-group form-group-sultan mb-0">
+            <label class="form-label-sultan">NAMA SEKOLAH / UNIT KERJA</label>
+            <select id="tte-modal-sekolah" class="form-control form-control-sultan font-weight-bold"></select>
+          </div>
+        </div>
+      </div>
       <div class="row mb-3">
         <div class="col-12">
           <div class="form-group form-group-sultan mb-0">
             <label class="form-label-sultan">NAMA</label>
             <input type="text" id="tte-modal-nama" class="form-control form-control-sultan font-weight-bold" readonly>
+            <select id="tte-modal-nama-select" class="form-control form-control-sultan font-weight-bold" style="display: none;"></select>
           </div>
         </div>
       </div>
@@ -397,6 +411,12 @@
         order: [],
         pageLength: 10,
         dom: "<'d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2'f<'sr-dt-actions'>>r<'sr-table-wrap't><'d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2'lip>",
+        initComplete: function () {
+          var $wrap = $('#tte_actionsWrap');
+          if ($wrap.length) {
+            $wrap.removeClass('d-none').appendTo('#tabel-tte-user_wrapper .sr-dt-actions');
+          }
+        },
         language: {
           search: "",
           searchPlaceholder: "Cari...",
@@ -417,6 +437,9 @@
   }
 
   function openTteUpdateModal(item) {
+    $('#tte-modal-sekolah-group').hide();
+    $('#tte-modal-nama-select').hide();
+    $('#tte-modal-nama').show();
     $('#tte-modal-row-index').val(item.rowIndex);
     $('#tte-modal-nama').val(item.nama || '-');
     $('#tte-modal-nip').val(item.nip || '-');
@@ -622,6 +645,69 @@
           showTteToast('error', err.message || 'Terjadi kesalahan.');
         })
         .saveTteAdminReply(payload);
+    });
+
+    $(document).off('click', '#tte_btnUpdateProgres').on('click', '#tte_btnUpdateProgres', function () {
+      var dataList = (typeof tteAllData !== 'undefined' && Array.isArray(tteAllData)) ? tteAllData : [];
+      if (!dataList.length) {
+        if (typeof showTteToast === 'function') showTteToast('warning', 'Data belum dimuat.');
+        return;
+      }
+      var isAdmin = (typeof checkUserRoleIsAdmin === 'function' && checkUserRoleIsAdmin());
+      var userUnit = String((window.currentUser && (window.currentUser.unitKerja || window.currentUser.namaSekolah)) || '').trim();
+
+      var $selSekolah = $('#tte-modal-sekolah').empty();
+      var sekolahSet = {};
+      dataList.forEach(function (d) {
+        var u = String(d.unitKerja || d.sekolah || d.unit || '').trim();
+        if (u && !sekolahSet[u]) sekolahSet[u] = true;
+      });
+      var sekolahList = Object.keys(sekolahSet).sort();
+
+      if (isAdmin) {
+        $selSekolah.append('<option value="">- Pilih Sekolah / Unit Kerja -</option>');
+        sekolahList.forEach(function (s) { $selSekolah.append($('<option>').val(s).text(s)); });
+        $selSekolah.prop('disabled', false);
+      } else {
+        var targetUnit = userUnit || (sekolahList[0] || '');
+        $selSekolah.append($('<option>').val(targetUnit).text(targetUnit)).prop('disabled', true);
+      }
+
+      var populateNama = function (unitVal) {
+        var $selNama = $('#tte-modal-nama-select').empty().append('<option value="">- Pilih Nama -</option>');
+        dataList.forEach(function (d) {
+          var u = String(d.unitKerja || d.sekolah || d.unit || '').trim();
+          if (!unitVal || u.toLowerCase() === unitVal.toLowerCase()) {
+            $selNama.append($('<option>').val(d.rowIndex).text(d.nama || '-'));
+          }
+        });
+        $('#tte-modal-row-index').val('');
+        $('#tte-modal-nip').val('-');
+      };
+
+      $selSekolah.off('change.tteUpd').on('change.tteUpd', function () {
+        populateNama($(this).val());
+      });
+
+      $('#tte-modal-nama-select').off('change.tteUpd').on('change.tteUpd', function () {
+        var rIdx = $(this).val();
+        var item = dataList.find(function (d) { return String(d.rowIndex) === String(rIdx); });
+        if (item) {
+          $('#tte-modal-row-index').val(item.rowIndex);
+          $('#tte-modal-nip').val(item.nip || '-');
+          $('#tte-modal-progress').val(item.progress || '').trigger('change');
+          $('#tte-modal-catatan').val(item.catatan || '');
+        } else {
+          $('#tte-modal-row-index').val('');
+          $('#tte-modal-nip').val('-');
+        }
+      });
+
+      $('#tte-modal-sekolah-group').show();
+      $('#tte-modal-nama').hide();
+      $('#tte-modal-nama-select').show();
+      populateNama($selSekolah.val());
+      $('#global_modalForm').modal('show');
     });
 
     loadTteUserList();
