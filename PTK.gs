@@ -4749,6 +4749,17 @@ function getUsulanMutasiPTKPAUD() {
     var lastRow = sheet.getLastRow();
     if (lastRow < 2) return JSON.stringify([]);
     
+    var nonAktifNipMap = {};
+    var sheetNonAktif = getSheet(KONFIG_PTK.DB_KEY, "gtk_non_aktif");
+    if (sheetNonAktif && sheetNonAktif.getLastRow() >= 2) {
+      var naData = sheetNonAktif.getRange(2, 1, sheetNonAktif.getLastRow() - 1, 8).getDisplayValues();
+      for (var k = 0; k < naData.length; k++) {
+        var naId = String(naData[k][0] || "").trim();
+        var naNip = String(naData[k][7] || "").trim();
+        if (naId && naNip) nonAktifNipMap[naId] = naNip;
+      }
+    }
+
     var data = sheet.getRange(2, 1, lastRow - 1, 14).getDisplayValues();
     var result = [];
     
@@ -4757,6 +4768,7 @@ function getUsulanMutasiPTKPAUD() {
       result.push({
         id_usulan: row[0],
         id_ptk: row[1],
+        nip: nonAktifNipMap[String(row[1] || "").trim()] || "",
         nama_ptk: row[2],
         jenis_mutasi: row[3],
         lembaga_asal: row[4],
@@ -5113,6 +5125,17 @@ function getUsulanMutasiPTKSDN() {
     var lastRow = sheet.getLastRow();
     if (lastRow < 2) return JSON.stringify([]);
     
+    var nonAktifNipMap = {};
+    var sheetNonAktif = getSheet(KONFIG_PTK.DB_KEY, "gtk_non_aktif");
+    if (sheetNonAktif && sheetNonAktif.getLastRow() >= 2) {
+      var naData = sheetNonAktif.getRange(2, 1, sheetNonAktif.getLastRow() - 1, 8).getDisplayValues();
+      for (var k = 0; k < naData.length; k++) {
+        var naId = String(naData[k][0] || "").trim();
+        var naNip = String(naData[k][7] || "").trim();
+        if (naId && naNip) nonAktifNipMap[naId] = naNip;
+      }
+    }
+
     var data = sheet.getRange(2, 1, lastRow - 1, 14).getDisplayValues();
     var result = [];
     
@@ -5121,6 +5144,7 @@ function getUsulanMutasiPTKSDN() {
       result.push({
         id_usulan: row[0],
         id_ptk: row[1],
+        nip: nonAktifNipMap[String(row[1] || "").trim()] || "",
         nama_ptk: row[2],
         jenis_mutasi: row[3],
         lembaga_asal: row[4],
@@ -5468,6 +5492,17 @@ function getUsulanMutasiPTKSDS() {
     var lastRow = sheet.getLastRow();
     if (lastRow < 2) return JSON.stringify([]);
     
+    var nonAktifNipMap = {};
+    var sheetNonAktif = getSheet(KONFIG_PTK.DB_KEY, "gtk_non_aktif");
+    if (sheetNonAktif && sheetNonAktif.getLastRow() >= 2) {
+      var naData = sheetNonAktif.getRange(2, 1, sheetNonAktif.getLastRow() - 1, 8).getDisplayValues();
+      for (var k = 0; k < naData.length; k++) {
+        var naId = String(naData[k][0] || "").trim();
+        var naNip = String(naData[k][7] || "").trim();
+        if (naId && naNip) nonAktifNipMap[naId] = naNip;
+      }
+    }
+
     var data = sheet.getRange(2, 1, lastRow - 1, 14).getDisplayValues();
     var result = [];
     
@@ -5476,6 +5511,7 @@ function getUsulanMutasiPTKSDS() {
       result.push({
         id_usulan: row[0],
         id_ptk: row[1],
+        nip: nonAktifNipMap[String(row[1] || "").trim()] || "",
         nama_ptk: row[2],
         jenis_mutasi: row[3],
         lembaga_asal: row[4],
