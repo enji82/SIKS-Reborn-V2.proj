@@ -35,7 +35,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 17 | `page_adm_ptk_viewer.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (1) | 328 baris, 2 google.script.run, 31 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
 | 18 | `page_adm_sekolah_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 19 | `page_adm_sekolah_kelola.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.313 baris, tanpa `<style>` lokal, 37 inline style, 0 `innerHTML`, 6 pemanggilan `google.script.run`, role dicek. |
-| 20 | `page_adm_sekolah_master.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
+| 20 | `page_adm_sekolah_master.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 21 | `page_adm_sekolah_viewer.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 22 | `page_aduan.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 1054 baris, 5 google.script.run, 17 inline style, 0 innerHTML. |
 | 23 | `page_aduan_dashboard.html` | [x] | [x] | [x] | [x] | [ ] | [x] | [ ] | Perlu Perbaikan (1) | 314 baris, 1 google.script.run, 17 inline style, 1 innerHTML. Catatan: tanpa cek role. |
