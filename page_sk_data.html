@@ -4,7 +4,7 @@
         <div class="row justify-content-center">
             <div class="col-12">
 
-                <div class="sultan-info-card">
+                <div class="sr-info-card">
           <div class="card-body">
             <div class="info-header" data-toggle="collapse" data-target="#tugas_infoCollapse" aria-expanded="false">
               <div class="info-title">
@@ -35,8 +35,13 @@
                 <!-- FILTER BAR SULTAN (GLOBAL COMPLIANCE) -->
                 <div id="tugas_filterBarArea"></div>
 
-                <div class="card-sultan">
-                    <div class="card-body p-3">
+                <div class="sr-card">
+                    <div id="tugas_actionsWrap" class="sr-filter-right d-none">
+                        <button type="button" id="tugas_btnTambah" class="sr-btn sr-btn-primary" disabled>
+                            <i class="fas fa-plus"></i> Tambah Data
+                        </button>
+                    </div>
+                    <div class="card-body py-2 px-3">
 
                         <div id="tugas_loadingState">
                             <div class="d-flex flex-column justify-content-center align-items-center" style="min-height: 400px;">
@@ -50,7 +55,7 @@
 
                         <div id="tugas_tableState" style="display: none;">
                             <table id="tugas_tabelUtama"
-                                class="table table-hover table-premium table-sultan-compact table-mobile-card text-nowrap mb-0 w-100">
+                                class="sr-table sr-table--sticky-first sr-table--mobile-cards table-mobile-card mb-0 w-100">
                                 <thead class="thead-sultan-premium text-uppercase font-weight-bold">
                                     <tr>
                                         <th class="text-left align-middle col-sticky-left" style="width: 22%;"><span class="sultan-th-title">NAMA SEKOLAH</span></th>
@@ -361,8 +366,7 @@
 
         if (typeof SultanUI !== 'undefined') {
             $('#tugas_filterBarArea').html(SultanUI.renderFilterBar(filtersConfig, {
-                refresh: { id: 'tugas_btnCari', title: 'Segarkan Data Server', disabled: true },
-                tambah: { id: 'tugas_btnTambah', label: 'Tambah Data', disabled: true }
+                refresh: { id: 'tugas_btnCari', title: 'Segarkan Data Server', disabled: true }
             }));
         }
         if (TUGAS_IS_ADMIN) {
@@ -484,17 +488,37 @@
 
                     // Inisialisasi DataTables terpusat standar SultanTable
                     if (!$.fn.DataTable.isDataTable('#tugas_tabelUtama')) {
-                        TUGAS_TABEL_INSTANCE = SultanTable.init('#tugas_tabelUtama', {
+                        if ($.fn.DataTable.ext && $.fn.DataTable.ext.pager) {
+                            $.fn.DataTable.ext.pager.numbers_length = 5;
+                        }
+                        TUGAS_TABEL_INSTANCE = $('#tugas_tabelUtama').DataTable({
+                            "autoWidth": false,
                             "columnDefs": [
-                                { "targets": 0, "className": "text-left align-middle col-sticky-left mobile-card-title", "width": "22%" }, // Nama Sekolah
-                                { "targets": 1, "className": "text-left align-middle", "width": "26%" }, // Data SK
-                                { "targets": 2, "className": "text-center align-middle text-nowrap mobile-card-detail", "width": "13%" }, // Dokumen
-                                { "targets": 3, "className": "text-left align-middle text-nowrap mobile-card-badge", "width": "13%" }, // Status
-                                { "targets": 4, "className": "text-left align-middle text-nowrap col-hide-tablet mobile-card-detail", "width": "14%" }, // Aktivitas
-                                { "targets": 5, "className": "text-center align-middle text-nowrap mobile-card-actions", "width": "12%" } // Aksi
+                                { "targets": 0, "className": "text-left align-middle mobile-card-title" },
+                                { "targets": 1, "className": "text-left align-middle" },
+                                { "targets": 2, "className": "text-center align-middle mobile-card-detail" },
+                                { "targets": 3, "className": "text-left align-middle mobile-card-badge" },
+                                { "targets": 4, "className": "text-left align-middle col-hide-tablet mobile-card-detail" },
+                                { "targets": 5, "className": "text-center align-middle mobile-card-actions" }
                             ],
-                            "order": [[4, "desc"]],
-                            "language": { "emptyTable": "Tidak ditemukan data SK untuk filter tersebut." },
+                            "order": [],
+                            "dom": "<'d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2'f<'sr-dt-actions'>>r<'sr-table-wrap't><'d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2'lip>",
+                            "language": {
+                                "emptyTable": "Tidak ditemukan data SK untuk filter tersebut.",
+                                "info": "_START_ - _END_ dari _TOTAL_",
+                                "infoEmpty": "0 dari 0",
+                                "infoFiltered": "(disaring dari _MAX_)",
+                                "lengthMenu": "_MENU_ entri",
+                                "search": "",
+                                "searchPlaceholder": "Cari...",
+                                "paginate": { "previous": "<<", "next": ">>" }
+                            },
+                            "initComplete": function () {
+                                var $wrap = $('#tugas_actionsWrap');
+                                if ($wrap.length) {
+                                    $wrap.removeClass('d-none').appendTo('#tugas_tableState .sr-dt-actions');
+                                }
+                            },
                             "drawCallback": function () {
                                 if (window.SultanUI && typeof SultanUI.initResponsiveTables === 'function') {
                                     SultanUI.initResponsiveTables('#tugas_tableState');

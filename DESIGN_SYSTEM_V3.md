@@ -45,3 +45,16 @@ Dokumen ini adalah acuan standar elemen UI terpusat (`css_v3.html`) yang dirumus
 ## 3. Catatan Pengembangan Halaman Lain & Transisi AdminLTE
 - Jika di halaman lain ditemukan elemen baru yang belum ada di daftar ini (misalnya *tab*, *stepper*, atau *progress bar*), tambahkan class baru dengan prefix `.sr-*` ke `css_v3.html` dan catat di dokumen ini.
 - **Catatan Transisi AdminLTE:** Selama AdminLTE masih dimuat di `index.html` untuk halaman yang belum dimigrasi, beberapa aturan bawaan AdminLTE (seperti garis vertikal tipis pada tabel DataTables di *dark mode*) masih ikut aktif. Setelah seluruh halaman selesai dimigrasi ke `css_v3.html`, AdminLTE dapat dihapus total dari `index.html`.
+
+## 4. Template Struktur Halaman Standar V3 (Acuan Cepat)
+Gunakan urutan struktur berikut saat memigrasi halaman lain:
+1. **Info Card:** `<div class="sr-info-card">...</div>`
+2. **Filter Bar:** `<div id="..._filterBarArea"></div>` (hanya dropdown filter + tombol reload)
+3. **Card Tabel & DataTables:**
+   - Pembungkus: `<div class="sr-card"><div class="card-body py-2 px-3">...</div></div>`
+   - Tabel: `<table class="sr-table sr-table--sticky-first sr-table--mobile-cards table-mobile-card mb-0 w-100">`
+   - Opsi DataTables:
+     - `dom`: `"<'d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2'f<'sr-dt-actions'>>r<'sr-table-wrap't><'d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2'lip>"`
+     - `language`: `info: "_START_ - _END_ dari _TOTAL_"`, `lengthMenu: "_MENU_ entri"`, `paginate: { previous: "<<", next: ">>" }`
+     - `numbers_length = 5`, `order: []`, `autoWidth: false`
+4. **Modal:** `<div class="modal-content sr-modal-content ...">`
