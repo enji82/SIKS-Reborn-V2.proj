@@ -39,5 +39,6 @@ Dokumen ini adalah acuan standar elemen UI terpusat (`css_v3.html`) yang dirumus
 
 ---
 
-## 3. Catatan Pengembangan Halaman Lain
-Jika di halaman lain ditemukan elemen baru yang belum ada di daftar ini (misalnya *tab*, *stepper*, atau *progress bar*), tambahkan class baru dengan prefix `.sr-*` ke `css_v3.html` dan catat di dokumen ini.
+## 3. Catatan Pengembangan Halaman Lain & Transisi AdminLTE
+- Jika di halaman lain ditemukan elemen baru yang belum ada di daftar ini (misalnya *tab*, *stepper*, atau *progress bar*), tambahkan class baru dengan prefix `.sr-*` ke `css_v3.html` dan catat di dokumen ini.
+- **Catatan Transisi AdminLTE:** Selama AdminLTE masih dimuat di `index.html` untuk halaman yang belum dimigrasi, beberapa aturan bawaan AdminLTE (seperti garis vertikal tipis pada tabel DataTables di *dark mode*) masih ikut aktif. Setelah seluruh halaman selesai dimigrasi ke `css_v3.html`, AdminLTE dapat dihapus total dari `index.html`.
