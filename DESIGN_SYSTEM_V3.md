@@ -63,3 +63,9 @@ Gunakan urutan struktur berikut saat memigrasi halaman lain:
 
 ### Judul Tabel (Halaman Multi-Tabel)
 - Jika halaman memiliki lebih dari satu tabel dan membutuhkan nama/judul pembeda, letakkan judul di **atas/luar** `.sr-card` sebagai teks biasa (`<h6 class="font-weight-bold text-dark mb-2">...</h6>`) **tanpa hiasan** (tanpa ikon, border kiri, atau background).
+
+### Segmented View Toggle (Peralihan Mode Tabel)
+- **Fungsi:** Tombol toggle (*segmented switch*, misalnya `Jabatan | Status` atau `Matriks | Rekap`) untuk beralih antar tabel/tampilan.
+- **Penempatan:**
+  - **Di dalam Filter Bar (paling kiri, sebelum dropdown filter)** jika toggle mengubah mode tampilan/dataset utama yang dipengaruhi oleh filter halaman.
+  - **Di atas card tabel (sejajar dengan `.sr-table-title`)** jika toggle hanya untuk membuka/menutup tabel sekunder/tambahan.
