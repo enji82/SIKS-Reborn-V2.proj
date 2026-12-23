@@ -94,7 +94,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 76 | `page_ptk_validasi_koreksi_ktp_sdn.html` | [x] | [x] | [x] | [x] | [ ] | [x] | [x] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Masih perlu pengecekan role Admin. |
 | 77 | `page_setting.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 536 baris, tanpa `<style>` lokal, 22 inline style, 0 `innerHTML`, 7 pemanggilan `google.script.run`, role dicek. |
 | 78 | `page_siaba_cuti_data.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1631 baris, 8 google.script.run, 37 inline style, 0 innerHTML. |
-| 79 | `page_siaba_cuti_informasi.html` | [x] | [x] | [x] | [ ] | [ ] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (2) | 229 baris, 0 google.script.run, 12 inline style, 0 innerHTML. Catatan: ada <style> lokal, tanpa cek role. |
+| 79 | `page_siaba_cuti_informasi.html` | [x] | [x] | [x] | [ ] | [ ] | Sudah Diperbaiki (CSS Terpusat) | [x] | Perlu Perbaikan (2) | 229 baris, 0 google.script.run, 12 inline style, 0 innerHTML. Catatan: ada <style> lokal, tanpa cek role. |
 | 80 | `page_siaba_cuti_peraturan.html` | [x] | [x] | [x] | [x] | [ ] | [x] | [ ] | Perlu Perbaikan (1) | 174 baris, 1 google.script.run, 25 inline style, 0 innerHTML. Catatan: tanpa cek role. |
 | 81 | `page_siaba_cuti_rekap.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [x] | Perlu Perbaikan (1) | 441 baris, 3 google.script.run, 6 inline style, 3 innerHTML. Catatan: ada <style> lokal. |
 | 82 | `page_siaba_cuti_sisa.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [x] | Perlu Perbaikan (1) | 438 baris, 2 google.script.run, 5 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
