@@ -63,7 +63,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 45 | `page_monitoring.html` | [x] | [x] | [x] | [x] | [ ] | [x] | [ ] | Selesai (Perlu Cek Role) | 511 baris, tanpa `<style>` lokal, 14 inline style, 2 `innerHTML`, 2 pemanggilan `google.script.run`. Catatan: tanpa pengecekan role di frontend. |
 | 46 | `page_murid_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 892 baris, 2 google.script.run, 41 inline style, 2 innerHTML. |
 | 47 | `page_murid_paud_jenis_kelamin.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 631 baris, 2 google.script.run, 5 inline style, 2 innerHTML. |
-| 48 | `page_murid_paud_rombel.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 603 baris, 2 google.script.run, 5 inline style, 2 innerHTML. |
+| 48 | `page_murid_paud_rombel.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 603 baris, 2 google.script.run, 5 inline style, 2 innerHTML. |
 | 49 | `page_murid_peraturan.html` | [x] | [x] | [x] | [x] | [ ] | [x] | [ ] | Perlu Perbaikan (1) | 170 baris, 1 google.script.run, 25 inline style, 0 innerHTML. Catatan: tanpa cek role. |
 | 50 | `page_murid_sd_agama.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (1) | 1018 baris, 2 google.script.run, 4 inline style, 1 innerHTML. Catatan: ada <style> lokal. |
 | 51 | `page_murid_sd_kelas.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (1) | 623 baris, 2 google.script.run, 5 inline style, 1 innerHTML. Catatan: ada <style> lokal. |
