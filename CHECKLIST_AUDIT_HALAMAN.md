@@ -60,7 +60,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 42 | `page_lapbul_kelola.html` | [ ] | [x] | [x] | [x] | [x] | [x] | [x] | Sebagian Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. Masih tersisa 24 pemanggilan `google.script.run` langsung. |
 | 43 | `page_lapbul_status.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 522 baris, tanpa `<style>` lokal, hanya 4 inline style, 0 `innerHTML`, 1 pemanggilan `google.script.run`, role dicek. |
 | 44 | `page_login.html` | [x] | [x] | [x] | [ ] | [ ] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (2) | 447 baris, 1 google.script.run, 6 inline style, 0 innerHTML. Catatan: ada <style> lokal, tanpa cek role. |
-| 45 | `page_monitoring.html` | [x] | [x] | [x] | [x] | [ ] | [x] | [ ] | Selesai (Perlu Cek Role) | 511 baris, tanpa `<style>` lokal, 14 inline style, 2 `innerHTML`, 2 pemanggilan `google.script.run`. Catatan: tanpa pengecekan role di frontend. |
+| 45 | `page_monitoring.html` | [x] | [x] | [x] | [x] | [ ] | [x] | [x] | Selesai (Perlu Cek Role) | 511 baris, tanpa `<style>` lokal, 14 inline style, 2 `innerHTML`, 2 pemanggilan `google.script.run`. Catatan: tanpa pengecekan role di frontend. |
 | 46 | `page_murid_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 892 baris, 2 google.script.run, 41 inline style, 2 innerHTML. |
 | 47 | `page_murid_paud_jenis_kelamin.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 631 baris, 2 google.script.run, 5 inline style, 2 innerHTML. |
 | 48 | `page_murid_paud_rombel.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 603 baris, 2 google.script.run, 5 inline style, 2 innerHTML. |
