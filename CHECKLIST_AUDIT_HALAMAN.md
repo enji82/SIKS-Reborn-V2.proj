@@ -106,7 +106,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 88 | `page_siaba_dinas_unggah.html` | [x] | [x] | [x] | [x] | [ ] | [x] | [ ] | Perlu Perbaikan (1) | 144 baris, 0 google.script.run, 2 inline style, 0 innerHTML. Catatan: tanpa cek role. |
 | 89 | `page_siaba_format_panduan.html` | [x] | [x] | [x] | [x] | [ ] | [x] | [ ] | Perlu Perbaikan (1) | 86 baris, 0 google.script.run, 8 inline style, 0 innerHTML. Catatan: tanpa cek role. |
 | 90 | `page_siaba_import_presensi.html` | [x] | [x] | [x] | [ ] | [ ] | Sudah Diperbaiki (CSS Terpusat) | [x] | Perlu Perbaikan (2) | 521 baris, 4 google.script.run, 13 inline style, 0 innerHTML. Catatan: ada <style> lokal, tanpa cek role. |
-| 91 | `page_siaba_konfig_jadwal.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (1) | 782 baris, 8 google.script.run, 11 inline style, 2 innerHTML. Catatan: ada <style> lokal. |
+| 91 | `page_siaba_konfig_jadwal.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [x] | Perlu Perbaikan (1) | 782 baris, 8 google.script.run, 11 inline style, 2 innerHTML. Catatan: ada <style> lokal. |
 | 92 | `page_siaba_lokasi_upacara.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1373 baris, 8 google.script.run, 30 inline style, 0 innerHTML. |
 | 93 | `page_siaba_menu.html` | [x] | [x] | [x] | [x] | [ ] | [x] | [ ] | Perlu Perbaikan (1) | 54 baris, 0 google.script.run, 12 inline style, 0 innerHTML. Catatan: tanpa cek role. |
 | 94 | `page_siaba_perjalanan_dinas.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [x] | Perlu Perbaikan (1) | 1711 baris, 8 google.script.run, 53 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
