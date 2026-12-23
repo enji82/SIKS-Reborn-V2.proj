@@ -6,7 +6,7 @@
             <div class="col-12">
 
                 <!-- BAGIAN INFORMASI (GLOBAL SULTAN STYLE) -->
-                <div class="sultan-info-card">
+                <div class="sr-info-card">
                     <div class="card-body">
                         <div class="info-header" data-toggle="collapse" data-target="#arsipsiaba_infoCollapse"
                             aria-expanded="false">
@@ -61,21 +61,10 @@
                         <i class="fas fa-sync-alt"></i>
                     </button>
 
-                    <div class="ml-auto d-none d-md-block"></div>
-
-                    <button type="button" id="arsipsiaba_btnDashboard"
-                        class="sultan-btn-excel" style="display: none;" title="Pantau Sekolah Belum Lapor">
-                        <i class="fas fa-tachometer-alt mr-2"></i> MONITORING
-                    </button>
-
-                    <button type="button" id="arsipsiaba_btnTambah" class="sultan-btn-tambah"
-                        style="display: none;" title="Unggah Arsip Baru">
-                        <i class="fas fa-cloud-upload-alt mr-2"></i> UNGGAH ARSIP
-                    </button>
                 </div>
 
-                <div class="card-sultan w-100 overflow-hidden">
-                    <div class="card-body p-3 w-100">
+                <div class="card sr-card w-100 overflow-hidden">
+                    <div class="card-body py-2 px-3 w-100">
 
                         <div id="arsipsiaba_loadingState">
                             <div class="d-flex flex-column justify-content-center align-items-center"
@@ -89,11 +78,19 @@
                         </div>
 
                         <div id="arsipsiaba_tableState" style="display: none;">
+                            <div id="arsipsiaba_actionsWrap" class="d-none">
+                                <button type="button" id="arsipsiaba_btnDashboard" class="sr-btn sr-btn-secondary" style="display: none;" title="Monitoring">
+                                    <i class="fas fa-tachometer-alt"></i> <span>Monitoring</span>
+                                </button>
+                                <button type="button" id="arsipsiaba_btnTambah" class="sr-btn sr-btn-primary" style="display: none;" title="Unggah Arsip Baru">
+                                    <i class="fas fa-cloud-upload-alt"></i> <span>Unggah Arsip</span>
+                                </button>
+                            </div>
                             <table id="arsipsiaba_tabelUtama"
-                                class="table table-bordered table-hover table-sm table-premium table-sultan-compact table-mobile-card text-nowrap mb-0 w-100">
+                                class="table table-bordered table-hover table-sm sr-table sr-table--sticky-first sr-table--mobile-cards table-mobile-card text-nowrap mb-0 w-100">
                                 <thead class="thead-sultan-premium">
                                     <tr>
-                                        <th class="sultan-sticky-col align-middle text-left py-2">UNIT KERJA</th>
+                                        <th class="align-middle text-left py-2">UNIT KERJA</th>
                                         <th class="align-middle py-2">PERIODE</th>
                                         <th class="align-middle py-2" style="width: 1%;">DOKUMEN</th>
                                         <th class="align-middle py-2">DIUNGGAH</th>
@@ -607,23 +604,43 @@
     // INIT DATATABLES
     // =================================================================
     function arsipsiaba_initDataTables() {
-        ARSIPSIABA_TABEL_INSTANCE = SultanTable.init('#arsipsiaba_tabelUtama', {
-            "destroy": true, "ordering": false, "pageLength": 10, "autoWidth": false, "deferRender": true,
-            "dom": "<'row mb-2'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
-                "<'row'<'col-sm-12'<'sultan-scroll-container sultan-scroll'tr>>>" +
-                "<'row mt-2'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+        $.fn.DataTable.ext.pager.numbers_length = 5;
+        ARSIPSIABA_TABEL_INSTANCE = $('#arsipsiaba_tabelUtama').DataTable({
+            "destroy": true,
+            "ordering": false,
+            "pageLength": 10,
+            "lengthMenu": [[10, 25, 50, 100, -1], ["10", "25", "50", "100", "Semua"]],
+            "autoWidth": false,
+            "deferRender": true,
+            "dom": "<'d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2'f<'sr-dt-actions'>>r<'sr-table-wrap't><'d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2'lip>",
             "columnDefs": [
-                { "targets": 0, "className": "sultan-sticky-col text-left align-middle font-weight-bold text-dark px-3 col-wrap-sultan mobile-card-title" },
+                { "targets": 0, "className": "text-left align-middle font-weight-bold text-dark px-3 col-wrap-sultan mobile-card-title" },
                 { "targets": 1, "className": "text-center align-middle text-nowrap px-3 mobile-card-badge" },
                 { "targets": 2, "className": "text-center align-middle text-nowrap px-2 mobile-card-actions" },
                 { "targets": 3, "className": "text-left align-middle text-nowrap px-3" }
             ],
+            "initComplete": function () {
+                var $wrap = $('#arsipsiaba_actionsWrap');
+                if ($wrap.length) {
+                    $wrap.removeClass('d-none').appendTo('#arsipsiaba_tableState .sr-dt-actions');
+                }
+            },
             "drawCallback": function () {
                 if (window.SultanUI && typeof SultanUI.initResponsiveTables === 'function') {
                     SultanUI.initResponsiveTables('#arsipsiaba_tableState');
                 }
             },
-            "language": { "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/Indonesian.json", "emptyTable": "Tidak ada data arsip SIABA." },
+            "language": {
+                "emptyTable": "Tidak ada data arsip SIABA.",
+                "zeroRecords": "Tidak ditemukan data yang sesuai.",
+                "info": "_START_ - _END_ dari _TOTAL_",
+                "infoEmpty": "0 dari 0",
+                "infoFiltered": "(disaring dari _MAX_)",
+                "lengthMenu": "_MENU_ entri",
+                "search": "",
+                "searchPlaceholder": "Cari...",
+                "paginate": { "previous": "<<", "next": ">>" }
+            },
             "createdRow": function (row, data, dataIndex) {
                 var tds = row.children;
                 if (tds[0]) tds[0].className = 'sultan-sticky-col text-left align-middle font-weight-bold text-dark px-3 col-wrap-sultan mobile-card-title';
