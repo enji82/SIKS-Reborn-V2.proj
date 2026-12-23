@@ -18,7 +18,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 |---:|-----------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|--------|---------|
 | 1 | `page_adm_murid_arsip_ijazah.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1176 baris, 5 google.script.run, 36 inline style, 0 innerHTML. |
 | 2 | `page_adm_murid_arsip_tka.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1177 baris, 5 google.script.run, 33 inline style, 0 innerHTML. |
-| 3 | `page_adm_murid_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 1134 baris, 1 google.script.run, 75 inline style, 0 innerHTML. |
+| 3 | `page_adm_murid_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1134 baris, 1 google.script.run, 75 inline style, 0 innerHTML. |
 | 4 | `page_adm_murid_ijazah.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [x] | Perlu Perbaikan (1) | 2601 baris, 8 google.script.run, 115 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
 | 5 | `page_adm_murid_seragam_ba.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1027 baris, 7 google.script.run, 16 inline style, 0 innerHTML. |
 | 6 | `page_adm_murid_seragam_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 1195 baris, 2 google.script.run, 76 inline style, 0 innerHTML. |
