@@ -47,7 +47,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 29 | `page_emading.html` | [ ] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (2) | 2585 baris, 9 google.script.run, 72 inline style, 1 innerHTML. Catatan: 9 google.script.run, ada <style> lokal. |
 | 30 | `page_emading_tulis.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (1) | 890 baris, 1 google.script.run, 8 inline style, 1 innerHTML. Catatan: ada <style> lokal. |
 | 31 | `page_home.html` | [ ] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (2) | 2347 baris, 9 google.script.run, 169 inline style, 7 innerHTML. Catatan: 9 google.script.run, ada <style> lokal. |
-| 32 | `page_kemitraan_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 1388 baris, 3 google.script.run, 84 inline style, 1 innerHTML. |
+| 32 | `page_kemitraan_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1388 baris, 3 google.script.run, 84 inline style, 1 innerHTML. |
 | 33 | `page_kemitraan_kelola.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1329 baris, 7 google.script.run, 31 inline style, 0 innerHTML. |
 | 34 | `page_kemitraan_master.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [x] | Perlu Perbaikan (1) | 596 baris, 4 google.script.run, 19 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
 | 35 | `page_kombel_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1459 baris, 3 google.script.run, 84 inline style, 1 innerHTML. |
