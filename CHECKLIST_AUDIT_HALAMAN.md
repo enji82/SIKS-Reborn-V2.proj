@@ -40,7 +40,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 22 | `page_aduan.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 1054 baris, 5 google.script.run, 17 inline style, 0 innerHTML. |
 | 23 | `page_aduan_dashboard.html` | [x] | [x] | [x] | [x] | [ ] | [x] | [ ] | Perlu Perbaikan (1) | 314 baris, 1 google.script.run, 17 inline style, 1 innerHTML. Catatan: tanpa cek role. |
 | 24 | `page_aduan_kelola.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (1) | 1068 baris, 5 google.script.run, 21 inline style, 0 innerHTML. Catatan: ada <style> lokal. |
-| 25 | `page_efile_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
+| 25 | `page_efile_dashboard.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 26 | `page_efile_kelola.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 27 | `page_efile_master.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 28 | `page_efile_viewer.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 640 baris, tanpa `<style>` lokal, 36 inline style, 0 `innerHTML`, 2 pemanggilan `google.script.run`, role dicek. |
