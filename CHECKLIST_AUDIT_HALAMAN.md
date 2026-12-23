@@ -74,7 +74,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 56 | `page_pppkpw_unggah.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1449 baris, 7 google.script.run, 32 inline style, 0 innerHTML. |
 | 57 | `page_ptk_bezetting_sdn.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Sudah Diperbaiki | Blok `<style>` lokal sudah dipusatkan ke `ui_helpers.html`. |
 | 58 | `page_ptk_dashboard.html` | [ ] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (2) | 1606 baris, 10 google.script.run, 91 inline style, 0 innerHTML. Catatan: 10 google.script.run, ada <style> lokal. |
-| 59 | `page_ptk_dashboard_paud.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 933 baris, tanpa `<style>` lokal, 59 inline style, 0 `innerHTML`, 1 pemanggilan `google.script.run`, role dicek. |
+| 59 | `page_ptk_dashboard_paud.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 933 baris, tanpa `<style>` lokal, 59 inline style, 0 `innerHTML`, 1 pemanggilan `google.script.run`, role dicek. |
 | 60 | `page_ptk_dashboard_sdn.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.824 baris, tanpa `<style>` lokal, 89 inline style, 0 `innerHTML`, 3 pemanggilan `google.script.run`, role dicek. |
 | 61 | `page_ptk_dashboard_sds.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1.157 baris, tanpa `<style>` lokal, 64 inline style, 0 `innerHTML`, 2 pemanggilan `google.script.run`, role dicek. |
 | 62 | `page_ptk_keadaan_paud.html` | [x] | [x] | [x] | [x] | [x] | [x] | [ ] | Lulus Audit | 517 baris, tanpa `<style>` lokal, 45 inline style, 0 `innerHTML`, 2 pemanggilan `google.script.run`, role dicek. |
