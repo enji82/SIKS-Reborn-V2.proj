@@ -68,7 +68,7 @@ Dokumen ini berisi daftar seluruh halaman (`page_*.html`) beserta kriteria pemer
 | 50 | `page_murid_sd_agama.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (1) | 1018 baris, 2 google.script.run, 4 inline style, 1 innerHTML. Catatan: ada <style> lokal. |
 | 51 | `page_murid_sd_kelas.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (1) | 623 baris, 2 google.script.run, 5 inline style, 1 innerHTML. Catatan: ada <style> lokal. |
 | 52 | `page_murid_sd_rombel.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (1) | 919 baris, 2 google.script.run, 4 inline style, 1 innerHTML. Catatan: ada <style> lokal. |
-| 53 | `page_pppkpw_dashboard.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (1) | 1223 baris, 1 google.script.run, 95 inline style, 1 innerHTML. Catatan: ada <style> lokal. |
+| 53 | `page_pppkpw_dashboard.html` | [x] | [x] | [x] | [ ] | [x] | Sudah Diperbaiki (CSS Terpusat) | [x] | Perlu Perbaikan (1) | 1223 baris, 1 google.script.run, 95 inline style, 1 innerHTML. Catatan: ada <style> lokal. |
 | 54 | `page_pppkpw_emeterai.html` | [x] | [x] | [x] | [ ] | [ ] | Sudah Diperbaiki (CSS Terpusat) | [ ] | Perlu Perbaikan (2) | 390 baris, 1 google.script.run, 13 inline style, 0 innerHTML. Catatan: ada <style> lokal, tanpa cek role. |
 | 55 | `page_pppkpw_spmt.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1362 baris, 7 google.script.run, 27 inline style, 0 innerHTML. |
 | 56 | `page_pppkpw_unggah.html` | [x] | [x] | [x] | [x] | [x] | [x] | [x] | Lulus Audit | 1449 baris, 7 google.script.run, 32 inline style, 0 innerHTML. |
