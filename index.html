@@ -645,10 +645,27 @@
       $activeLink.parents('.nav-treeview').show();
       $activeLink.parents('.nav-item').children('.nav-link').addClass('active');
 
-      // --- 2. DYNAMIC HEADER RENDER (KONSISTENSI VISUAL) ---
+      // --- 2. DYNAMIC HEADER RENDER (V3 BREADCRUMB + PLAIN TITLE) ---
       var pageCfg = SULTAN_PAGE_CONFIG[pageName];
       if (pageCfg && !$('body').hasClass('public-landing-mode')) {
-        $('#app-page-header').html(SultanUI.renderHeader(pageCfg.title, pageCfg.subtitle, pageCfg.icon)).show();
+        var parentMenu = '';
+        var $parentTree = $activeLink.closest('.nav-treeview');
+        if ($parentTree.length) {
+          parentMenu = $parentTree.siblings('.nav-link').find('p').clone().children().remove().end().text().trim();
+        }
+        var crumbHtml = '<nav class="sr-breadcrumb" aria-label="breadcrumb">' +
+          '<a href="javascript:void(0)" onclick="loadPage(\'home\')" class="sr-breadcrumb-home" title="Beranda"><i class="fas fa-home"></i></a>';
+        if (parentMenu && parentMenu.toLowerCase() !== pageCfg.title.toLowerCase()) {
+          crumbHtml += '<span class="sr-breadcrumb-sep"><i class="fas fa-chevron-right"></i></span>' +
+            '<span class="sr-breadcrumb-parent">' + parentMenu + '</span>';
+        }
+        crumbHtml += '<span class="sr-breadcrumb-sep"><i class="fas fa-chevron-right"></i></span>' +
+          '<span class="sr-breadcrumb-current">' + pageCfg.title + '</span></nav>';
+        var headerHtml = '<div class="sr-page-header">' + crumbHtml +
+          '<h1 class="sr-page-title">' + pageCfg.title + '</h1>' +
+          (pageCfg.subtitle ? '<p class="sr-page-subtitle">' + pageCfg.subtitle + '</p>' : '') +
+          '</div>';
+        $('#app-page-header').html(headerHtml).show();
       } else {
         $('#app-page-header').empty().hide();
       }
