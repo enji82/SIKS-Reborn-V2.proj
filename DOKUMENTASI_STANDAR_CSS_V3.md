@@ -13,7 +13,7 @@ Dokumen ini menjadi acuan standar desain dan implementasi CSS terpusat untuk sel
 
 ## 3. Bank Komponen `css_v3`
 - **Card**: `.sr-card`, `.sr-info-card` (radius `12px`, border `1px solid var(--sr-border)`).
-- **Tombol**: `.sr-btn` + `.sr-btn-primary`, `.sr-btn-outline`, `.sr-btn-secondary`, `.sr-btn-warning`, `.sr-btn-destructive`, `.sr-btn-sm`, `.sr-btn-icon` (radius `8px`, teks *Title Case*).
+- **Tombol**: `.sr-btn` + `.sr-btn-primary`, `.sr-btn-outline`, `.sr-btn-secondary`, `.sr-btn-warning`, `.sr-btn-destructive`, `.sr-btn-sm`, `.sr-btn-icon` (radius `8px`, tinggi `36px`, teks **Title Case** — dilarang menggunakan huruf kapital semua / *ALL CAPS*).
 - **Tombol Aksi Tabel**: `.sr-btn-action` (`30×30px`, radius `6px`) + `.sr-btn-action-primary`, `.sr-btn-action-warning`, `.sr-btn-action-danger`.
 - **Badge**: `.sr-badge` + `.sr-badge-neutral`, `.sr-badge-default`, `.sr-badge-success`, `.sr-badge-warning`, `.sr-badge-info`, `.sr-badge-danger` (soft-tinted, radius `6px`).
 - **Tabel**: `.sr-table` (tanpa garis kiri/kanan/kotak luar, garis antar baris `1px solid var(--sr-border)`, header solid agar tidak tembus saat sticky/freeze, tanda panah sorting disembunyikan).
