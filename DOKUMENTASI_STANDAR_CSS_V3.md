@@ -1,0 +1,28 @@
+# Dokumentasi Standar Terpusat `css_v3.html` (SIKS-Reborn V3)
+
+Dokumen ini menjadi acuan standar desain dan implementasi CSS terpusat untuk seluruh halaman SIKS-Reborn agar bebas dari AdminLTE/`css_sultan.html` serta otomatis adaptif di mode terang dan gelap.
+
+## 1. Prinsip Utama
+- **Satu sumber kebenaran**: Semua gaya komponen, tipografi, warna, dan adaptasi mode gelap/terang diatur terpusat di `css_v3.html`.
+- **Bebas CSS lama**: Tidak bergantung pada `adminlte.min.css` maupun `css_sultan.html`.
+- **Gunakan bank komponen `sr-*`**: Saat merapikan HTML, ganti class lama (`sultan-*`, `btn-outline-* rounded-pill`, dll.) ke class `sr-*`.
+
+## 2. Variabel CSS Terpusat (`:root`)
+- **Tipografi isi & tabel**: `--sr-font-body: 0.875rem;` (`14px`). Mengubah nilai ini di `:root` akan mengubah ukuran teks isi dan tabel di seluruh halaman.
+- **Permukaan & garis**: `--sr-bg`, `--sr-surface`, `--sr-border`, `--sr-text`, `--sr-text-muted`, `--sr-shadow`.
+
+## 3. Bank Komponen `css_v3`
+- **Card**: `.sr-card`, `.sr-info-card` (radius `12px`, border `1px solid var(--sr-border)`).
+- **Tombol**: `.sr-btn` + `.sr-btn-primary`, `.sr-btn-outline`, `.sr-btn-secondary`, `.sr-btn-warning`, `.sr-btn-destructive`, `.sr-btn-sm`, `.sr-btn-icon` (radius `8px`, teks *Title Case*).
+- **Tombol Aksi Tabel**: `.sr-btn-action` (`30×30px`, radius `6px`) + `.sr-btn-action-primary`, `.sr-btn-action-warning`, `.sr-btn-action-danger`.
+- **Badge**: `.sr-badge` + `.sr-badge-neutral`, `.sr-badge-default`, `.sr-badge-success`, `.sr-badge-warning`, `.sr-badge-info`, `.sr-badge-danger` (soft-tinted, radius `6px`).
+- **Tabel**: `.sr-table` (tanpa garis kiri/kanan/kotak luar, garis antar baris `1px solid var(--sr-border)`, header solid agar tidak tembus saat sticky/freeze, tanda panah sorting disembunyikan).
+- **Modal**: `.modal-content`, `.modal-header`, `.modal-footer` (tombol rata kanan), standar font modal (Judul `1.0625rem`, Keterangan `0.8125rem`, Label `0.8125rem`, Input/Placeholder `0.875rem`).
+
+## 4. Aturan Adaptif Mode Gelap & Terang
+- Semua komponen `sr-*` dan `.input-group-text` memakai variabel CSS (`--sr-bg`, `--sr-surface`, `--sr-text`, `--sr-border`).
+- Class statis Bootstrap (`.bg-white`, `.bg-light`, `.text-dark`, `.btn-light`, `.alert-info`, `.thead-light`, `.table-light`) sudah di-override terpusat di `css_v3.html` untuk `body.dark-mode`.
+
+## 5. Metode Audit Halaman
+1. **Audit statis (`grep`)**: Cek sisa class statis (`bg-white`, `bg-light`, `sultan-*`) dan inline `style="..."` warna tetap.
+2. **Verifikasi visual**: Uji halaman dan modal di mode terang dan mode gelap setelah `clasp push`.
