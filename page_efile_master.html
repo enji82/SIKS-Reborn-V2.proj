@@ -285,6 +285,7 @@ $(document).ready(function() {
   $(document).off('submit.em', '#efilemaster_formSimpan').on('submit.em', '#efilemaster_formSimpan', efilemaster_submitSimpan);
   $(document).off('change.em', '#efilemaster_filterAktif, #efilemaster_filterPeriode').on('change.em', '#efilemaster_filterAktif, #efilemaster_filterPeriode', efilemaster_terapkanFilter);
   $(document).off('click.em', '.efilemaster-btn-edit').on('click.em', '.efilemaster-btn-edit', function() { efilemaster_bukaModalEdit($(this).attr('data-id')); });
+  $(document).off('click.em', '.efilemaster-btn-hapus').on('click.em', '.efilemaster-btn-hapus', function() { efilemaster_konfirmasiHapus($(this).attr('data-id'), $(this).attr('data-nama')); });
   $(document).off('click.em', '.efilemaster-btn-toggle').on('click.em', '.efilemaster-btn-toggle', function() { efilemaster_toggleAktif($(this).attr('data-id'), $(this).attr('data-aktif') === 'true'); });
 
   efilemaster_tarikData();
@@ -532,7 +533,8 @@ function efilemaster_renderTabel(data) {
     var btnEdit = '<button type="button" class="sultan-btn-aksi sultan-btn-aksi-warning efilemaster-btn-edit" data-id="' + efilemaster_esc(d.idKat) + '" title="Edit Kategori"><i class="fas fa-edit"></i></button>';
     var toggleIco = isAktif ? '<i class="fas fa-toggle-on text-success"></i>' : '<i class="fas fa-toggle-off text-muted"></i>';
     var btnToggle = '<button type="button" class="sultan-btn-aksi efilemaster-btn-toggle" data-id="' + efilemaster_esc(d.idKat) + '" data-aktif="' + isAktif + '" title="' + (isAktif ? 'Nonaktifkan' : 'Aktifkan') + '" style="font-size:18px;background:transparent;border:none;padding:4px 8px;">' + toggleIco + '</button>';
-    var aksi = '<div class="d-flex flex-nowrap justify-content-center" style="gap:4px;">' + btnEdit + btnToggle + '</div>';
+    var btnHapus = '<button type="button" class="sultan-btn-aksi sultan-btn-aksi-maroon efilemaster-btn-hapus" data-id="' + efilemaster_esc(d.idKat) + '" data-nama="' + efilemaster_esc(d.namaKat) + '" title="Hapus Kategori"><i class="fas fa-trash-alt"></i></button>';
+    var aksi = '<div class="d-flex flex-nowrap justify-content-center" style="gap:4px;">' + btnEdit + btnToggle + btnHapus + '</div>';
 
     var badgeAktif = isAktif
       ? '<span class="sr-badge sr-badge-success"><i class="fas fa-check-circle mr-1"></i>Aktif</span>'
@@ -674,6 +676,25 @@ function efilemaster_bukaModalEdit(idKat) {
   $('input[name="efilemaster_f_aktif"][value="' + (d.aktif ? 'true' : 'false') + '"]').prop('checked', true);
   $('#efilemaster_f_dashboard').prop('checked', d.dashboard !== false);
   efilemaster_bukaModal('edit', 'Edit Kategori: ' + d.namaKat);
+}
+
+function efilemaster_konfirmasiHapus(idKat, namaKat) {
+  var pesan = 'Kategori "' + (namaKat || idKat) + '" akan dihapus permanen.';
+  if (typeof Sultan !== 'undefined' && Sultan.confirm) {
+    Sultan.confirm('Hapus Kategori?', pesan, 'Hapus', function() {
+      google.script.run.withSuccessHandler(function(json) {
+        var res = JSON.parse(json);
+        if (res.success) {
+          if (Sultan.notif) Sultan.notif.sukses(res.message || 'Kategori berhasil dihapus.');
+          efilemaster_tarikData();
+        } else {
+          if (Sultan.alert) Sultan.alert('error', 'Gagal', res.message || 'Gagal menghapus kategori.');
+        }
+      }).withFailureHandler(function(err) {
+        if (Sultan.alert) Sultan.alert('error', 'Koneksi Terputus', err.message);
+      }).deleteEfileMasterKategoriAdmin(idKat);
+    });
+  }
 }
 
 function efilemaster_bukaModal(tipe, judul) {
