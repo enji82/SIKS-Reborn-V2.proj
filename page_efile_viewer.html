@@ -3,21 +3,31 @@
 
         <div class="position-relative">
             <div class="sultan-filter-pill-container shadow-sm mb-4" style="overflow: visible !important;">
-                <div class="sultan-filter-item mr-2" style="flex: 1; max-width: 450px;">
-                    <i class="fas fa-search mr-2 text-maroon" style="font-size: 1rem; opacity: 0.7;"></i>
-                    <input type="text" id="efileviewer_inputSearch" class="form-control"
-                        placeholder="Cari NIP atau Nama PTK..." autocomplete="off"
-                        style="padding: 0 !important; font-weight: bold; width: 100% !important; font-size:13px;">
-                </div>
-
-                <div class="d-flex align-items-center" style="gap: 8px;">
-                    <button type="button" class="sultan-btn sultan-btn-compact sultan-btn-aksi-batal"
-                        id="efileviewer_btnResetPtk" style="display:none;">
-                        <i class="fas fa-times mr-1"></i> BATAL
-                    </button>
+                <div class="filter-controls-group flex-wrap" style="flex: 1 1 auto;">
+                    <div class="sultan-filter-item d-none" id="efileviewer_filterJenjangContainer">
+                        <select id="efileviewer_filterJenjang" class="form-control" aria-label="Pilih Jenjang">
+                            <option value="">- Semua Jenjang -</option>
+                        </select>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="sultan-filter-item d-none" id="efileviewer_filterSekolahContainer">
+                        <select id="efileviewer_filterSekolah" class="form-control" aria-label="Pilih Sekolah" disabled>
+                            <option value="">- Pilih Sekolah -</option>
+                        </select>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="sultan-filter-item" id="efileviewer_filterPtkContainer" style="min-width: 220px;">
+                        <select id="efileviewer_filterPtk" class="form-control" aria-label="Pilih Nama PTK">
+                            <option value="">- Pilih Nama PTK -</option>
+                        </select>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
                     <div class="divider-vertical d-none d-md-block mx-1"></div>
-                    <button type="button" class="sr-btn sr-btn-outline" style="width: 36px; height: 36px; padding: 0;" id="efileviewer_btnRefresh" title="Segarkan Data">
-                        <i class="fas fa-sync-alt"></i>
+                    <button type="button" class="sr-btn sr-btn-primary" id="efileviewer_btnProses" title="Tampilkan Berkas PTK">
+                        <i class="fas fa-search mr-1"></i> Proses
+                    </button>
+                    <button type="button" class="sr-btn sr-btn-outline" id="efileviewer_btnReset" title="Reset Filter">
+                        <i class="fas fa-undo mr-1"></i> Reset
                     </button>
                 </div>
                 <button type="button" class="sr-btn sr-btn-outline ml-auto flex-shrink-0" style="width: 36px; height: 36px; padding: 0; color: #6366f1;" data-toggle="collapse" data-target="#efileviewer_infoCollapse" title="Informasi">
@@ -143,17 +153,17 @@
 
         efileviewer_initMasterData();
 
-        $(document).off('keyup input focus', '#efileviewer_inputSearch').on('keyup input focus', '#efileviewer_inputSearch', efileviewer_searchPtkLocal);
-        $(document).off('click', '.efileviewer-ptk-item').on('click', '.efileviewer-ptk-item', efileviewer_pilihPtk);
-        $(document).off('click', '#efileviewer_btnResetPtk').on('click', '#efileviewer_btnResetPtk', efileviewer_resetPtk);
-
-        $(document).off('click', '#efileviewer_btnRefresh').on('click', '#efileviewer_btnRefresh', function () {
-            var c = $('#efileviewer_inputSearch').val();
-            if (c && $('#efileviewer_inputSearch').attr('readonly')) {
-                var id = $('#efileviewer_btnResetPtk').attr('data-id');
-                if (id) efileviewer_loadPtkData(id);
+        $(document).off('change', '#efileviewer_filterJenjang').on('change', '#efileviewer_filterJenjang', efileviewer_onJenjangChange);
+        $(document).off('change', '#efileviewer_filterSekolah').on('change', '#efileviewer_filterSekolah', efileviewer_onSekolahChange);
+        $(document).off('click', '#efileviewer_btnProses').on('click', '#efileviewer_btnProses', function () {
+            var id = $('#efileviewer_filterPtk').val();
+            if (!id) {
+                if (typeof Sultan !== 'undefined' && Sultan.notif) Sultan.notif.peringatan('Pilih Nama PTK terlebih dahulu.');
+                return;
             }
+            efileviewer_loadPtkData(id);
         });
+        $(document).off('click', '#efileviewer_btnReset').on('click', '#efileviewer_btnReset', efileviewer_resetPtk);
 
         // Event toggle folder kategori (Level 1)
         $(document).off('click', '.efile-tree-folder').on('click', '.efile-tree-folder', function () {
@@ -216,7 +226,10 @@
 
         google.script.run.withSuccessHandler(function (json) {
             var res = JSON.parse(json);
-            if (res.success) { EFILEVIEWER_MASTER_PTK = res.ptk || []; }
+            if (res.success) {
+                EFILEVIEWER_MASTER_PTK = res.ptk || [];
+                efileviewer_populateFilters();
+            }
             $('#efileviewer_inputSearch').prop('placeholder', 'Cari NIP atau Nama PTK...').prop('disabled', false);
         }).getEfileMasterData(targetFilter);
     }
@@ -254,30 +267,75 @@
         box.show();
     }
 
-    function efileviewer_pilihPtk(e) {
-        e.preventDefault();
-        var id = $(this).attr('data-id');
-        var nama = $(this).attr('data-nama');
-        var nip = $(this).attr('data-nip') || '-';
+    function efileviewer_populateFilters() {
+        var $j = $('#efileviewer_filterJenjang');
+        var $s = $('#efileviewer_filterSekolah');
+        var $p = $('#efileviewer_filterPtk');
+        if (EFILEVIEWER_IS_ADMIN) {
+            $('#efileviewer_filterJenjangContainer, #efileviewer_filterSekolahContainer').removeClass('d-none');
+            var jenjangSet = {};
+            EFILEVIEWER_MASTER_PTK.forEach(function (ptk) {
+                if (ptk.jenjang) jenjangSet[String(ptk.jenjang).trim()] = true;
+            });
+            $j.html('<option value="">- Semua Jenjang -</option>');
+            Object.keys(jenjangSet).sort().forEach(function (j) {
+                $j.append('<option value="' + efileviewer_escapeHtml(j) + '">' + efileviewer_escapeHtml(j) + '</option>');
+            });
+            efileviewer_onJenjangChange();
+        } else {
+            $('#efileviewer_filterJenjangContainer, #efileviewer_filterSekolahContainer').addClass('d-none');
+            efileviewer_populatePtkDropdown(EFILEVIEWER_MASTER_PTK);
+        }
+    }
 
-        $('#efileviewer_inputSearch').val(`${nama} [NIP: ${nip}]`)
-            .attr('readonly', 'readonly')
-            .addClass('text-maroon font-weight-bold bg-white');
+    function efileviewer_onJenjangChange() {
+        var jen = $('#efileviewer_filterJenjang').val();
+        var $s = $('#efileviewer_filterSekolah');
+        var sekolahMap = {};
+        EFILEVIEWER_MASTER_PTK.forEach(function (ptk) {
+            if (!jen || String(ptk.jenjang).trim() === jen) {
+                var u = String(ptk.unit || '').trim();
+                if (u) sekolahMap[u] = true;
+            }
+        });
+        $s.html('<option value="">- Pilih Sekolah -</option>').prop('disabled', false);
+        Object.keys(sekolahMap).sort().forEach(function (u) {
+            $s.append('<option value="' + efileviewer_escapeHtml(u) + '">' + efileviewer_escapeHtml(u) + '</option>');
+        });
+        $('#efileviewer_filterPtk').html('<option value="">- Pilih Nama PTK -</option>');
+    }
 
-        $('#efileviewer_ptk_results').hide();
-        $('#efileviewer_btnResetPtk').show().attr('data-id', id);
+    function efileviewer_onSekolahChange() {
+        var jen = $('#efileviewer_filterJenjang').val();
+        var sek = $('#efileviewer_filterSekolah').val();
+        if (!sek) {
+            $('#efileviewer_filterPtk').html('<option value="">- Pilih Nama PTK -</option>');
+            return;
+        }
+        var list = EFILEVIEWER_MASTER_PTK.filter(function (ptk) {
+            return (!jen || String(ptk.jenjang).trim() === jen) && String(ptk.unit || '').trim() === sek;
+        });
+        efileviewer_populatePtkDropdown(list);
+    }
 
-        efileviewer_loadPtkData(id);
+    function efileviewer_populatePtkDropdown(list) {
+        var $p = $('#efileviewer_filterPtk');
+        $p.html('<option value="">- Pilih Nama PTK -</option>');
+        var sorted = (list || []).slice().sort(function (a, b) {
+            return String(a.nama || '').localeCompare(String(b.nama || ''));
+        });
+        sorted.forEach(function (ptk) {
+            $p.append('<option value="' + efileviewer_escapeHtml(ptk.id_ptk) + '">' + efileviewer_escapeHtml(ptk.nama) + '</option>');
+        });
     }
 
     function efileviewer_resetPtk() {
-        $('#efileviewer_inputSearch').val('')
-            .removeAttr('readonly')
-            .removeClass('text-maroon font-weight-bold bg-white')
-            .focus();
-
-        $('#efileviewer_btnResetPtk').hide().removeAttr('data-id');
-        $('#efileviewer_ptk_results').empty().hide();
+        if (EFILEVIEWER_IS_ADMIN) {
+            $('#efileviewer_filterJenjang').val('');
+            efileviewer_onJenjangChange();
+        } else {
+            $('#efileviewer_filterPtk').val('');
+        }
 
         $('#efileviewer_treeContent').empty();
         $('#efileviewer_treeInitial').removeClass('d-none').addClass('d-flex');
