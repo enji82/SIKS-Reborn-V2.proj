@@ -680,20 +680,33 @@ function efilemaster_bukaModalEdit(idKat) {
 
 function efilemaster_konfirmasiHapus(idKat, namaKat) {
   var pesan = 'Kategori "' + (namaKat || idKat) + '" akan dihapus permanen.';
-  if (typeof Sultan !== 'undefined' && Sultan.confirm) {
-    Sultan.confirm('Hapus Kategori?', pesan, 'Hapus', function() {
-      google.script.run.withSuccessHandler(function(json) {
-        var res = JSON.parse(json);
-        if (res.success) {
-          if (Sultan.notif) Sultan.notif.sukses(res.message || 'Kategori berhasil dihapus.');
-          efilemaster_tarikData();
-        } else {
-          if (Sultan.alert) Sultan.alert('error', 'Gagal', res.message || 'Gagal menghapus kategori.');
-        }
-      }).withFailureHandler(function(err) {
-        if (Sultan.alert) Sultan.alert('error', 'Koneksi Terputus', err.message);
-      }).deleteEfileMasterKategoriAdmin(idKat);
+  if (typeof Swal !== 'undefined') {
+    Swal.fire({
+      title: 'Hapus Kategori?',
+      text: pesan,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Hapus',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#ef4444',
+      reverseButtons: true
+    }).then(function(result) {
+      if (result.isConfirmed) {
+        google.script.run.withSuccessHandler(function(json) {
+          var res = JSON.parse(json);
+          if (res.success) {
+            if (typeof Sultan !== 'undefined' && Sultan.notif) Sultan.notif.sukses(res.message || 'Kategori berhasil dihapus.');
+            efilemaster_tarikData();
+          } else {
+            if (typeof Sultan !== 'undefined' && Sultan.alert) Sultan.alert('error', 'Gagal', res.message || 'Gagal menghapus kategori.');
+          }
+        }).withFailureHandler(function(err) {
+          if (typeof Sultan !== 'undefined' && Sultan.alert) Sultan.alert('error', 'Koneksi Terputus', err.message);
+        }).deleteEfileMasterKategoriAdmin(idKat);
+      }
     });
+  } else if (confirm(pesan)) {
+    google.script.run.withSuccessHandler(function() { efilemaster_tarikData(); }).deleteEfileMasterKategoriAdmin(idKat);
   }
 }
 
