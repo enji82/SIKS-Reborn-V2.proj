@@ -38,3 +38,4 @@ Dokumen ini menjadi acuan standar desain dan implementasi CSS terpusat untuk sel
 - Gunakan class `.sr-dash-compact` pada container utama dasbor (misal `#dashlapbul_dashboardStateRekap`).
 - Mengurangi jarak vertikal antar baris card (`.mb-4` menjadi `0.75rem`) dan gutter horizontal antar card daftar sekolah (`12px` total / `6px` kiri-kanan) agar tampilan lebih padat dan proporsional (~50% lebih rapat dari default Bootstrap).
 - Untuk container daftar sekolah pada halaman dasbor lain, tambahkan class `.sr-dash-list` pada wrapper-nya.
+- Untuk baris daftar sekolah pada card dasbor, gunakan class `.sr-dash-list-item` pada `<li>` dan `.sr-dash-list-idx` pada `<span>` nomor urut agar padding kiri-kanan ringkas (`0.5rem`), kolom nomor urut sempit (`min-width: 18px`), dan tipografi nomor urut seragam dengan nama sekolah (`12px`, `font-weight: 600`).
