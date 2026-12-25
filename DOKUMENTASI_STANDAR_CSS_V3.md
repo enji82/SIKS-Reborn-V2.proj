@@ -26,3 +26,10 @@ Dokumen ini menjadi acuan standar desain dan implementasi CSS terpusat untuk sel
 ## 5. Metode Audit Halaman
 1. **Audit statis (`grep`)**: Cek sisa class statis (`bg-white`, `bg-light`, `sultan-*`) dan inline `style="..."` warna tetap.
 2. **Verifikasi visual**: Uji halaman dan modal di mode terang dan mode gelap setelah `clasp push`.
+
+
+## Standar Ikon Kolom AKSI (Tabel V3)
+- **Lihat / Detail**: `fas fa-eye` (Indigo)
+- **Verifikasi**: `fas fa-clipboard-check` (Indigo)
+- **Edit / Ubah**: `fas fa-edit` (Amber / Kuning — ikon kotak dengan pensil)
+- **Hapus**: `fas fa-trash-alt` (Merah / Danger)
