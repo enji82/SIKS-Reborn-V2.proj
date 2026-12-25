@@ -66,3 +66,8 @@ Dokumen ini menjadi acuan standar desain dan implementasi CSS terpusat untuk sel
 - **Card Filter**: Pencarian / filter di kiri, tombol Refresh (`sr-btn sr-btn-outline`, `36x36px`), dan tombol `[i]` (`color: #6366f1`) di pojok kanan dengan collapse informasi.
 - **Panel Pratinjau Dokumen**: Header dan body panel pratinjau wajib adaptif di mode terang dan gelap (`background: var(--sr-surface)` / `var(--sr-bg)`, `color: var(--sr-text-main)`, `border-bottom: 1px solid var(--sr-border)`), tidak boleh memakai `bg-dark` statis.
 - **Tombol Aksi Viewer**: `Unduh` dan `Tab Baru` menggunakan `sr-btn sr-btn-outline sr-btn-sm` (Title Case).
+
+## Standar V3 Explorer (File Explorer)
+- **Toolbar Navigasi**: Tombol **Home** (`fa-home`), **Back** (`fa-level-up-alt`), dan **Refresh** (`fa-sync-alt`) menggunakan `sr-btn sr-btn-outline` (`36x36px`), diikuti breadcrumb nama folder aktif.
+- **Pojok Kanan Toolbar**: Menampilkan badge `Total Item` dan tombol **`[i]`** (`sr-btn sr-btn-outline`, `color: #6366f1`) dengan collapse informasi.
+- **Tabel Explorer**: Menggunakan `.sr-table` standar V3 (`[10]` & `[Cari...]` di kiri atas, `Menampilkan ...` di kiri bawah).
