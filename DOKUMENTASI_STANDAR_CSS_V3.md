@@ -46,3 +46,11 @@ Dokumen ini menjadi acuan standar desain dan implementasi CSS terpusat untuk sel
 - **Revisi**: `fas fa-exclamation-triangle` (`text-warning` / `#f59e0b`)
 - **Ditolak**: `fas fa-ban` (`text-danger` / `#ef4444`)
 - Pada card daftar sekolah (seperti **Revisi / Ditolak**), tampilkan **ikon saja tanpa teks** dengan atribut `title` sebagai tooltip agar baris tetap ringkas.
+
+## Standar Pewarnaan Tombol Eksekusi (V3)
+- **Tambah / Simpan Baru**: Indigo (`sr-btn-primary`, `#4f46e5`)
+- **Edit / Perbarui**: Amber / Kuning (`sr-btn-warning`, `#f59e0b`)
+- **Hapus**: Merah (`sr-btn-danger`, `#ef4444`)
+- **Verifikasi / Setujui**: Hijau / Indigo (`sr-btn-success` / `sr-btn-primary`)
+- **Batal / Tutup**: Netral / Outline (`sr-btn-outline`)
+- Semua label tombol wajib menggunakan **Title Case** (bukan huruf kapital semua).
