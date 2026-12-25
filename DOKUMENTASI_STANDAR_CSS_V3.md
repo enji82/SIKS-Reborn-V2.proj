@@ -54,3 +54,10 @@ Dokumen ini menjadi acuan standar desain dan implementasi CSS terpusat untuk sel
 - **Verifikasi / Setujui**: Hijau / Indigo (`sr-btn-success` / `sr-btn-primary`)
 - **Batal / Tutup**: Netral / Outline (`sr-btn-outline`)
 - Semua label tombol wajib menggunakan **Title Case** (bukan huruf kapital semua).
+
+## Standar Kolom NAMA PTK (Tabel V3)
+- Header kolom wajib bernama **NAMA PTK** (jika sebelumnya `NAMA ASN` atau `NAMA PEGAWAI`, rename menjadi `NAMA PTK`).
+- Susunan 3 baris:
+  1. **NAMA PTK** (bold, uppercase)
+  2. NIP (teks biasa, ukuran font sama dengan baris 3)
+  3. NAMA SEKOLAH (khusus admin, uppercase, ukuran font sama dengan baris 2)
