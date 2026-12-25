@@ -39,3 +39,10 @@ Dokumen ini menjadi acuan standar desain dan implementasi CSS terpusat untuk sel
 - Mengurangi jarak vertikal antar baris card (`.mb-4` menjadi `0.75rem`) dan gutter horizontal antar card daftar sekolah (`12px` total / `6px` kiri-kanan) agar tampilan lebih padat dan proporsional (~50% lebih rapat dari default Bootstrap).
 - Untuk container daftar sekolah pada halaman dasbor lain, tambahkan class `.sr-dash-list` pada wrapper-nya.
 - Untuk baris daftar sekolah pada card dasbor, gunakan class `.sr-dash-list-item` pada `<li>` dan `.sr-dash-list-idx` pada `<span>` nomor urut agar padding kiri-kanan ringkas (`0.5rem`), kolom nomor urut sempit (`min-width: 18px`), dan tipografi nomor urut seragam dengan nama sekolah (`12px`, `font-weight: 600`).
+
+## Standar Ikon Status V3 (Tabel, Card Jumlah, & Daftar Sekolah)
+- **Diproses**: `fas fa-hourglass-half` (`text-info` / `#3b82f6`)
+- **Disetujui**: `fas fa-check-circle` (`text-success` / `#10b981`)
+- **Revisi**: `fas fa-exclamation-triangle` (`text-warning` / `#f59e0b`)
+- **Ditolak**: `fas fa-ban` (`text-danger` / `#ef4444`)
+- Pada card daftar sekolah (seperti **Revisi / Ditolak**), tampilkan **ikon saja tanpa teks** dengan atribut `title` sebagai tooltip agar baris tetap ringkas.
