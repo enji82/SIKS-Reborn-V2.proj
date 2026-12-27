@@ -69,3 +69,10 @@ Gunakan fungsi terpusat agar struktur HTML dan style seragam di semua halaman da
 3. Tombol `[i]` berada di **ujung kanan** filter bar dalam **1 baris** yang sama, dan `#<prefix>_infoCollapse` berada di dalam `.sultan-filter-bar-balanced`.
 4. Wrapper utama memiliki `class="sr-dash-compact"`.
 5. Mode terang dan mode gelap sama-sama terbaca jelas.
+
+---
+
+## 5. Standar V3 Halaman Tabel (DataTable)
+1. **Tombol `+ Tambah Data`**: Diletakkan **sebaris dengan judul halaman** (`#sr-page-header-actions`), bukan di dalam toolbar DataTable.
+2. **DataTable `dom`**: `<'d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2'<'d-flex align-items-center gap-2'lf><'sr-dt-actions'>>r<'sr-table-wrap't><'d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2'ip>` (dropdown jumlah baris `l` + pencarian `f` di kiri atas; info `i` + pagination `p` di bawah).
+3. **DataTable `language.info`**: Wajib `"Menampilkan _START_ - _END_ dari _TOTAL_"`.
