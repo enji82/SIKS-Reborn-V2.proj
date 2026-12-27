@@ -56,8 +56,10 @@ Gunakan fungsi terpusat agar struktur HTML dan style seragam di semua halaman da
   - **Penting (Bar Prosentase):** Jangan mengisi `subProgress` agar `SultanUI` merender progress bar `#<prefix>_progressBar`. Saat data dimuat, wajib update lebarnya: `$('#<prefix>_progressBar').css('width', percentage + '%');`.
 - **Row 2 (5 Card Ringkasan Status):**
   `SultanUI.renderDashboardRow2Minimal('<prefix>', { totalLabel, diprosesLabel, disetujuiLabel, revisiLabel, ditolakLabel })`
-- **Row 3 (4 Card Daftar Unggahan - Mode Unit):**
-  `SultanUI.renderDashboardStatusCards4('<prefix>_unit', { placeholderCari, emptyText })`
+- **Row 3 (4 Card Daftar Unggahan - Mode Unit & Rekap):**
+  - Placeholder input pencarian: `Cari sekolah...` (bukan `Cari nama sekolah...`).
+  - Format baris nama sekolah: `<nomor>. <NAMA SEKOLAH>` menyatu (tanpa `<span class="badge dashlapbul-badge-idx">` terpisah dan tanpa `text-truncate` agar nama sekolah tidak terpotong).
+  - Mode Unit: `SultanUI.renderDashboardStatusCards4('<prefix>_unit', { placeholderCari: 'Cari dokumen...', emptyText: 'PILIH SEKOLAH' })`
 
 ---
 
