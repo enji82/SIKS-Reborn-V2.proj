@@ -8,20 +8,22 @@ Referensi utama: `page_lapbul_dashboard.html` & `css_v3.html`.
 Gunakan wrapper `sr-filter-bar` (atau `sultan-filter-bar-balanced` dengan `d-flex align-items-center justify-content-between`) tanpa `width: 100%` pada grup kontrolnya agar tombol `[i]` selalu berada di ujung kanan pada baris yang sama.
 
 ```html
-<div class="sr-filter-bar mb-3 d-flex align-items-center justify-content-between flex-wrap" id="<prefix>_filterBar">
-  <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
-    <!-- Segmented Switch (Unit / Rekap), Dropdown Filter, dan Tombol Refresh -->
+<div class="sr-filter-bar mb-3" id="<prefix>_filterBar">
+  <div class="d-flex align-items-center justify-content-between w-100">
+    <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+      <!-- Segmented Switch (Unit / Rekap), Dropdown Filter, dan Tombol Refresh -->
+    </div>
+
+    <!-- Tombol [i] di ujung kanan -->
+    <button type="button" class="sr-btn sr-btn-outline flex-shrink-0"
+      style="width: 36px; height: 36px; padding: 0; color: #6366f1;"
+      data-toggle="collapse" data-target="#<prefix>_infoCollapse" title="Informasi">
+      <i class="fas fa-info"></i>
+    </button>
   </div>
 
-  <!-- Tombol [i] di ujung kanan -->
-  <button type="button" class="sr-btn sr-btn-outline flex-shrink-0"
-    style="width: 36px; height: 36px; padding: 0; color: #6366f1;"
-    data-toggle="collapse" data-target="#<prefix>_infoCollapse" title="Informasi">
-    <i class="fas fa-info"></i>
-  </button>
-
   <!-- Panel Informasi (Collapse di dalam card filter bar) -->
-  <div class="collapse w-100" id="<prefix>_infoCollapse">
+  <div class="collapse" id="<prefix>_infoCollapse">
     <div class="mt-2 pt-2" style="border-top: 1px solid var(--dx-border, rgba(148,163,184,0.18));">
       <ul class="mb-0 pl-3 small text-muted" style="line-height: 1.6;">
         <li>Dasbor ini menampilkan rekapitulasi dan statistik dokumen ...</li>
