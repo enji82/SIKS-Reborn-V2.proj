@@ -58,7 +58,7 @@ Gunakan fungsi terpusat agar struktur HTML dan style seragam di semua halaman da
   `SultanUI.renderDashboardRow2Minimal('<prefix>', { totalLabel, diprosesLabel, disetujuiLabel, revisiLabel, ditolakLabel })`
 - **Row 3 (4 Card Daftar Unggahan - Mode Unit & Rekap):**
   - Placeholder input pencarian: `Cari sekolah...` (bukan `Cari nama sekolah...`).
-  - Format baris nama sekolah: `<nomor>. <NAMA SEKOLAH>` menyatu (tanpa `<span class="badge dashlapbul-badge-idx">` terpisah dan tanpa `text-truncate` agar nama sekolah tidak terpotong).
+  - Format baris nama sekolah: gunakan `d-flex align-items-start` dengan `gap: 6px`, nomor di `<span class="flex-shrink-0" style="min-width:22px;">${idxNum}.</span>` dan nama di `<span class="school-name flex-grow-1" style="word-break:break-word;">${nama}</span>` (tanpa `text-truncate`) agar baris ke-2 nama sekolah sejajar lurus dengan baris ke-1 (tidak menjorok ke bawah nomor).
   - Mode Unit: `SultanUI.renderDashboardStatusCards4('<prefix>_unit', { placeholderCari: 'Cari dokumen...', emptyText: 'PILIH SEKOLAH' })`
 
 ---
