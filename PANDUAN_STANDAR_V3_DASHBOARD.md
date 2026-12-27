@@ -52,7 +52,8 @@ Seluruh konten dashboard **wajib** dibungkus dengan `class="sr-dash-compact"` ag
 Gunakan fungsi terpusat agar struktur HTML dan style seragam di semua halaman dashboard:
 
 - **Row 1 (4 Card Metrik Utama + Progress Bar):**
-  `SultanUI.renderDashboardRow1Minimal('<prefix>', { totalLabel, sudahLabel, belumLabel, progressLabel, subTotal, subSudah, subBelum, subProgress })`
+  `SultanUI.renderDashboardRow1Minimal('<prefix>', { totalLabel, sudahLabel, belumLabel, progressLabel, subTotal, subSudah, subBelum })`
+  - **Penting (Bar Prosentase):** Jangan mengisi `subProgress` agar `SultanUI` merender progress bar `#<prefix>_progressBar`. Saat data dimuat, wajib update lebarnya: `$('#<prefix>_progressBar').css('width', percentage + '%');`.
 - **Row 2 (5 Card Ringkasan Status):**
   `SultanUI.renderDashboardRow2Minimal('<prefix>', { totalLabel, diprosesLabel, disetujuiLabel, revisiLabel, ditolakLabel })`
 - **Row 3 (4 Card Daftar Unggahan - Mode Unit):**
