@@ -21,10 +21,12 @@ Gunakan wrapper `sr-filter-bar` (atau `sultan-filter-bar-balanced` dengan `d-fle
   </button>
 
   <!-- Panel Informasi (Collapse di dalam card filter bar) -->
-  <div class="collapse w-100 mt-2 pt-2" id="<prefix>_infoCollapse" style="border-top: 1px solid var(--dx-border, rgba(148,163,184,0.18));">
-    <div class="d-flex align-items-center">
-      <i class="fas fa-info-circle text-primary mr-2"></i>
-      <span class="small text-muted">Keterangan singkat fungsi dashboard.</span>
+  <div class="collapse w-100" id="<prefix>_infoCollapse">
+    <div class="mt-2 pt-2" style="border-top: 1px solid var(--dx-border, rgba(148,163,184,0.18));">
+      <ul class="mb-0 pl-3 small text-muted" style="line-height: 1.6;">
+        <li>Dasbor ini menampilkan rekapitulasi dan statistik dokumen ...</li>
+        <li>Gunakan toggle <strong>Unit | Rekap</strong> untuk melihat rincian per sekolah atau ringkasan keseluruhan.</li>
+      </ul>
     </div>
   </div>
 </div>
