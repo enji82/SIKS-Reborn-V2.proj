@@ -1,34 +1,33 @@
 # Panduan Standar V3 Dashboard (SIKS-Reborn)
 
-Referensi utama: `page_lapbul_dashboard.html` & `css_v3.html`.
+Referensi utama: `page_adm_sekolah_dashboard.html` & `css_v3.html`.
 
 ---
 
 ## 1. Filter Bar & Tombol Informasi `[i]`
-Gunakan wrapper `sr-filter-bar` (atau `sultan-filter-bar-balanced` dengan `d-flex align-items-center justify-content-between`) tanpa `width: 100%` pada grup kontrolnya agar tombol `[i]` selalu berada di ujung kanan pada baris yang sama.
+Gunakan `sultan-filter-bar-balanced` dengan struktur 2 bagian di dalamnya:
+1. Baris atas: `<div class="d-flex justify-content-between align-items-center w-100 flex-wrap" style="gap: 12px;">` berisi `.filter-controls-group` (`style="flex: 1 1 auto;"`) dan tombol `[i]` (`flex-shrink-0`).
+2. Baris bawah: `<div class="collapse w-100" id="<prefix>_infoCollapse">` dengan `<div class="pt-3 mt-3 border-top" style="font-size: 0.8125rem; color: var(--sr-text-muted); min-height: 24px;">`.
 
 ```html
-<div class="sr-filter-bar mb-3" id="<prefix>_filterBar">
-  <div class="d-flex align-items-center justify-content-between w-100">
-    <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+<div class="sultan-filter-bar-balanced mb-4 sultan-page-transition d-none" id="<prefix>_filterBar">
+  <div class="d-flex justify-content-between align-items-center w-100 flex-wrap" style="gap: 12px;">
+    <div class="filter-controls-group" style="flex: 1 1 auto;">
       <!-- Segmented Switch (Unit / Rekap), Dropdown Filter, dan Tombol Refresh -->
+      <button type="button" id="<prefix>_btnRefresh" class="sr-btn sr-btn-outline" style="width: 36px; height: 36px; padding: 0;" title="Refresh Data">
+        <i class="fas fa-sync-alt"></i>
+      </button>
     </div>
 
-    <!-- Tombol [i] di ujung kanan -->
-    <button type="button" class="sr-btn sr-btn-outline flex-shrink-0"
-      style="width: 36px; height: 36px; padding: 0; color: #6366f1;"
-      data-toggle="collapse" data-target="#<prefix>_infoCollapse" title="Informasi">
+    <!-- Tombol Informasi [i] -->
+    <button type="button" class="sr-btn sr-btn-outline flex-shrink-0" style="width: 36px; height: 36px; padding: 0; color: #6366f1;" data-toggle="collapse" data-target="#<prefix>_infoCollapse" title="Informasi">
       <i class="fas fa-info"></i>
     </button>
   </div>
 
-  <!-- Panel Informasi (Collapse di dalam card filter bar) -->
-  <div class="collapse" id="<prefix>_infoCollapse">
-    <div class="mt-2 pt-2" style="border-top: 1px solid var(--dx-border, rgba(148,163,184,0.18));">
-      <ul class="mb-0 pl-3 small text-muted" style="line-height: 1.6;">
-        <li>Dasbor ini menampilkan rekapitulasi dan statistik dokumen ...</li>
-        <li>Gunakan toggle <strong>Unit | Rekap</strong> untuk melihat rincian per sekolah atau ringkasan keseluruhan.</li>
-      </ul>
+  <div class="collapse w-100" id="<prefix>_infoCollapse">
+    <div class="pt-3 mt-3 border-top" style="font-size: 0.8125rem; color: var(--sr-text-muted); min-height: 24px;">
+      <!-- Isi informasi (bullet list atau teks) -->
     </div>
   </div>
 </div>
@@ -53,41 +52,17 @@ Seluruh konten dashboard **wajib** dibungkus dengan `class="sr-dash-compact"` ag
 Gunakan fungsi terpusat agar struktur HTML dan style seragam di semua halaman dashboard:
 
 - **Row 1 (4 Card Metrik Utama + Progress Bar):**
-  ```javascript
-  SultanUI.renderDashboardRow1Minimal('<prefix>', {
-    totalLabel: 'TARGET SASARAN',
-    sudahLabel: 'SUDAH UNGGAH',
-    belumLabel: 'BELUM UNGGAH',
-    progressLabel: 'CAPAIAN PROGRES',
-    subTotal: 'Total Sekolah Wajib Unggah',
-    subSudah: 'Sekolah Telah Mengunggah',
-    subBelum: 'Sekolah Belum Mengunggah',
-    subProgress: 'Tingkat Kepatuhan'
-  });
-  ```
+  `SultanUI.renderDashboardRow1Minimal('<prefix>', { totalLabel, sudahLabel, belumLabel, progressLabel, subTotal, subSudah, subBelum, subProgress })`
 - **Row 2 (5 Card Ringkasan Status):**
-  ```javascript
-  SultanUI.renderDashboardRow2Minimal('<prefix>', {
-    totalLabel: 'JML DOKUMEN',
-    diprosesLabel: 'DIPROSES',
-    disetujuiLabel: 'DISETUJUI',
-    revisiLabel: 'REVISI',
-    ditolakLabel: 'DITOLAK'
-  });
-  ```
-- **Row 3 (4 Card Daftar Unggahan - Mode Unit/Rekap):**
-  ```javascript
-  SultanUI.renderDashboardStatusCards4('<prefix>_unit', {
-    placeholderCari: 'Cari dokumen...',
-    emptyText: 'PILIH SEKOLAH'
-  });
-  ```
+  `SultanUI.renderDashboardRow2Minimal('<prefix>', { totalLabel, diprosesLabel, disetujuiLabel, revisiLabel, ditolakLabel })`
+- **Row 3 (4 Card Daftar Unggahan - Mode Unit):**
+  `SultanUI.renderDashboardStatusCards4('<prefix>_unit', { placeholderCari, emptyText })`
 
 ---
 
 ## 4. Checklist Verifikasi Cepat
 1. Judul halaman menggunakan **Title Case** (bukan ALL CAPS) di `index.html`.
 2. Tidak ada teks label ekstra (seperti `Data ...`) di dalam filter bar.
-3. Tombol `[i]` berada di **ujung kanan** filter bar dalam **1 baris** yang sama.
+3. Tombol `[i]` berada di **ujung kanan** filter bar dalam **1 baris** yang sama, dan `#<prefix>_infoCollapse` berada di dalam `.sultan-filter-bar-balanced`.
 4. Wrapper utama memiliki `class="sr-dash-compact"`.
-5. Mode terang dan mode gelap sama-sama terbaca jelas tanpa teks gelap di latar gelap.
+5. Mode terang dan mode gelap sama-sama terbaca jelas.
