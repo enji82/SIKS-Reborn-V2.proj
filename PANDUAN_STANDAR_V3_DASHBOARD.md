@@ -73,6 +73,6 @@ Gunakan fungsi terpusat agar struktur HTML dan style seragam di semua halaman da
 ---
 
 ## 5. Standar V3 Halaman Tabel (DataTable)
-1. **Tombol `+ Tambah Data`**: Diletakkan **sebaris dengan judul halaman** (`#sr-page-header-actions`), bukan di dalam toolbar DataTable.
+1. **Tombol `+ Tambah Data`**: Diletakkan **sebaris dengan judul halaman** (`#app-page-header .sr-page-header`), bukan di dalam toolbar DataTable.
 2. **DataTable `dom`**: `<'d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2'<'d-flex align-items-center gap-2'lf><'sr-dt-actions'>>r<'sr-table-wrap't><'d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2'ip>` (dropdown jumlah baris `l` + pencarian `f` di kiri atas; info `i` + pagination `p` di bawah).
 3. **DataTable `language.info`**: Wajib `"Menampilkan _START_ - _END_ dari _TOTAL_"`.
