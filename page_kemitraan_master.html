@@ -141,11 +141,11 @@
     </div>
     
     <div class="modal-footer modal-footer-tambah-edit justify-content-between">
-      <button type="button" class="modal-btn-batal" data-dismiss="modal">
-        <i class="fas fa-times mr-2"></i>BATAL
+      <button type="button" class="sr-btn sr-btn-outline" style="text-transform: none;" data-dismiss="modal">
+        <i class="fas fa-times mr-2"></i>Batal
       </button>
-      <button type="button" id="kemitraanmaster_btnSimpan" class="modal-btn-simpan">
-        <i class="fas fa-save mr-2"></i>SIMPAN
+      <button type="button" id="kemitraanmaster_btnSimpan" class="sr-btn sr-btn-primary" style="text-transform: none;">
+        <i class="fas fa-save mr-2"></i>Simpan
       </button>
     </div>
   </form>
@@ -202,6 +202,22 @@ function kemitraanmaster_renderFilterBar() {
 
   if (typeof SultanUI !== 'undefined') {
     $('#kemitraanmaster_filterBarArea').html(SultanUI.renderFilterBar(filtersConfig, extraButtons));
+    var $fbKemitraanMaster = $('#kemitraanmaster_filterBarArea').children().first();
+    $fbKemitraanMaster.css('display', 'block');
+    $fbKemitraanMaster.wrapInner('<div class="d-flex justify-content-between align-items-center w-100 flex-wrap" style="gap: 12px;"></div>');
+    $fbKemitraanMaster.children().first().append(
+      '<button type="button" class="sr-btn sr-btn-outline flex-shrink-0 ml-auto" style="width: 36px; height: 36px; padding: 0; color: #6366f1;" data-toggle="collapse" data-target="#kemitraanmaster_infoCollapse" title="Informasi"><i class="fas fa-info"></i></button>'
+    );
+    $fbKemitraanMaster.append(
+      '<div class="collapse w-100" id="kemitraanmaster_infoCollapse">' +
+        '<div class="pt-3 mt-3 border-top" style="font-size: 0.8125rem; color: var(--sr-text-muted); min-height: 24px;">' +
+          '<ul class="mb-0 pl-3" style="line-height: 1.6;">' +
+            '<li>Halaman ini digunakan untuk mengelola daftar kategori dokumen, jenjang, format file, dan aturan Kemitraan &amp; Kerja Sama.</li>' +
+            '<li>Klik tombol <b>+ Tambah</b> untuk menambahkan kategori dokumen baru.</li>' +
+          '</ul>' +
+        '</div>' +
+      '</div>'
+    );
   }
 
   $('#kemitraanmaster_filterJenjang').html(`
@@ -292,7 +308,7 @@ function kemitraanmaster_initTable() {
     "pageLength": 10,
     "lengthMenu": [[10, 25, 50, 100, -1], ["10", "25", "50", "100", "Semua"]],
     "autoWidth": false,
-    "dom": "<'d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2'f<'sr-dt-actions'>>r<'sr-table-wrap't><'d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2'lip>",
+    "dom": "<'d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2'<'d-flex align-items-center gap-2'lf><'sr-dt-actions'>>r<'sr-table-wrap't><'d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2'ip>",
     "columnDefs": [
       { "targets": 0, "width": "8%", "className": "text-center align-middle font-weight-bold text-nowrap" },
       { "targets": 1, "width": "24%", "className": "text-left align-middle text-wrap mobile-card-title" },
@@ -305,7 +321,16 @@ function kemitraanmaster_initTable() {
     "initComplete": function () {
       var $wrap = $('#kemitraanmaster_actionsWrap');
       if ($wrap.length) {
-        $wrap.removeClass('d-none').appendTo('#kemitraanmaster_tableState .sr-dt-actions');
+        var $phKemitraanMaster = $('#app-page-header .sr-page-header');
+        if ($phKemitraanMaster.length) {
+          $phKemitraanMaster.addClass('d-flex align-items-center justify-content-between flex-wrap').css('gap', '12px');
+          if (!$phKemitraanMaster.children('.sr-page-header-left').length) {
+            $phKemitraanMaster.wrapInner('<div class="sr-page-header-left"></div>');
+          }
+          $wrap.removeClass('d-none').appendTo($phKemitraanMaster);
+        } else {
+          $wrap.removeClass('d-none').appendTo('#kemitraanmaster_tableState .sr-dt-actions');
+        }
       }
     },
     "drawCallback": function () {
@@ -316,7 +341,7 @@ function kemitraanmaster_initTable() {
     "language": {
       "emptyTable": "Belum ada kategori dokumen kemitraan yang sesuai filter.",
       "zeroRecords": "Tidak ditemukan data yang sesuai.",
-      "info": "_START_ - _END_ dari _TOTAL_",
+      "info": "Menampilkan _START_ - _END_ dari _TOTAL_",
       "infoEmpty": "0 dari 0",
       "infoFiltered": "(disaring dari _MAX_)",
       "lengthMenu": "_MENU_ entri",
@@ -362,20 +387,20 @@ function kemitraanmaster_renderTabel(data) {
     var aksi = '<div class="d-flex flex-nowrap justify-content-center" style="gap:4px;">' + btnEdit + btnHapus + '</div>';
 
     var badgeAktif = isAktif
-      ? '<span class="badge badge-sultan-disetujui"><i class="fas fa-check-circle mr-1"></i>Aktif</span>'
-      : '<span class="badge badge-secondary"><i class="fas fa-pause-circle mr-1"></i>Nonaktif</span>';
+      ? '<span class="sr-badge sr-badge-success"><i class="fas fa-check-circle mr-1"></i>Aktif</span>'
+      : '<span class="sr-badge sr-badge-danger"><i class="fas fa-pause-circle mr-1"></i>Nonaktif</span>';
 
     var txtJenjang = '<span class="font-weight-bold">' + kemitraanmaster_formatJenjang(d.jenjang) + '</span>';
     var txtPeriode = '<span>' + kemitraanmaster_formatPeriode(d.jenisPeriode) + '</span>';
-    var badgeFmt = kemitraanmaster_buildBadgeFormat(d.format);
+    var txtFmt = '<span class="font-weight-semibold" style="font-size:12px;">' + kemitraanmaster_esc(String(d.format || 'PDF').toUpperCase()) + '</span>';
     var ket = d.keterangan ? '<span class="text-muted font-italic" style="font-size:12px;">' + kemitraanmaster_esc(d.keterangan) + '</span>' : '<span class="text-muted font-italic">—</span>';
     var ukuran = d.ukuran ? kemitraanmaster_esc(d.ukuran) + ' MB' : '2 MB';
 
     dtArr.push([
-      '<span class="badge badge-secondary font-weight-bold" style="font-size:11.5px; padding: 4px 8px;">' + kemitraanmaster_esc(d.idKat) + '</span>',
+      '<span class="font-weight-bold font-monospace" style="font-size:12px;">' + kemitraanmaster_esc(d.idKat) + '</span>',
       '<div class="font-weight-bold text-wrap" style="font-size:13px;">' + kemitraanmaster_esc(d.namaKat) + '</div>',
       txtJenjang,
-      badgeFmt,
+      txtFmt,
       ukuran,
       txtPeriode,
       ket,
