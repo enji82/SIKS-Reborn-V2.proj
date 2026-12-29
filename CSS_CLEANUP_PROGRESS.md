@@ -17,20 +17,20 @@ Menjadikan [css_v3.html](file:///Users/macbookpro/Documents/GitHub/SIKS-Reborn-V
 ## Tahap 1: Sentralisasi Class Berulang & `<style>` Lokal
 - [x] Tambah class terpusat `.sr-btn-info` di `css_v3.html`
 - [x] Ganti inline `style="width: 36px; height: 36px; padding: 0; color: #6366f1;"` di `page_*.html` menjadi class `sr-btn-info`
-- [ ] Pindahkan `<style>` lokal dari 13 halaman ke `css_v3.html`:
-  - [ ] `page_adm_murid_seragam_distribusi.html`
-  - [ ] `page_adm_murid_seragam_distribusi_penyerahan.html`
-  - [ ] `page_home.html`
-  - [ ] `page_ptk_bezetting_sdn.html`
-  - [ ] `page_ptk_dashboard_paud.html`
-  - [ ] `page_ptk_dashboard_sdn.html`
-  - [ ] `page_ptk_dashboard_sds.html`
-  - [ ] `page_ptk_keadaan_paud.html`
-  - [ ] `page_ptk_keadaan_sdn.html`
-  - [ ] `page_ptk_keadaan_sds.html`
-  - [ ] `page_ptk_kebutuhan_sdn.html`
-  - [ ] `page_ptk_kebutuhan_sds.html`
-  - [ ] `page_tata_naskah_dinas_klasifikasi.html`
+- [x] Pindahkan `<style>` lokal dari 13 halaman ke `css_v3.html`:
+  - [x] `page_adm_murid_seragam_distribusi.html`
+  - [x] `page_adm_murid_seragam_distribusi_penyerahan.html`
+  - [x] `page_home.html`
+  - [x] `page_ptk_bezetting_sdn.html`
+  - [x] `page_ptk_dashboard_paud.html`
+  - [x] `page_ptk_dashboard_sdn.html`
+  - [x] `page_ptk_dashboard_sds.html`
+  - [x] `page_ptk_keadaan_paud.html`
+  - [x] `page_ptk_keadaan_sdn.html`
+  - [x] `page_ptk_keadaan_sds.html`
+  - [x] `page_ptk_kebutuhan_sdn.html`
+  - [x] `page_ptk_kebutuhan_sds.html`
+  - [x] `page_tata_naskah_dinas_klasifikasi.html`
 
 ## Tahap 2: Pengurangan `!important` & Pemangkasan `css_sultan.html`
 - [ ] Audit sisa class `sultan-*` yang masih dipakai
