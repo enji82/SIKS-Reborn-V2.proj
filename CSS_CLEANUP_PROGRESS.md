@@ -36,4 +36,5 @@ Menjadikan [css_v3.html](file:///Users/macbookpro/Documents/GitHub/SIKS-Reborn-V
 - [x] Audit sisa class `sultan-*` yang masih dipakai (277 class terdefinisi, 256 dipakai, 107 tidak dipakai)
 - [ ] Migrasi bertahap class `sultan-*` ke `.sr-*`
   - [x] Batch 1: `sultan-page-transition` & `sultan-skeleton*` -> `.sr-page-transition` & `.sr-skeleton*` (54 file, 2.086 kemunculan)
+  - [x] Batch 2: `sultan-th-title`, `sultan-table-primary/secondary`, `sultan-detail-*` -> `.sr-*` (60 file, 912 kemunculan)
 - [x] Hapus aturan yang sudah tidak terpakai di `css_sultan.html` (89 blok single-selector dihapus; 11.575 -> 11.189 baris)
