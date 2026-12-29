@@ -1,0 +1,38 @@
+# Dokumentasi & Progres Pembersihan CSS Terpusat (SIKS-Reborn V2)
+
+## Tujuan
+Menjadikan [css_v3.html](file:///Users/macbookpro/Documents/GitHub/SIKS-Reborn-V2.proj/css_v3.html) sebagai satu sumber kebenaran (*single source of truth*) untuk seluruh styling Standar V3, mengurangi duplikasi inline `style="..."` dan `<style>` lokal di halaman, serta memangkas ketergantungan pada `css_sultan.html`.
+
+---
+
+## Ringkasan Kondisi Awal
+- `css_sultan.html`: 11.575 baris
+- `css_v3.html`: 3.719 baris
+- Halaman `page_*.html`: 117 file
+- Halaman dengan `<style>` lokal: 13 file
+- Total atribut inline `style="..."`: 4.518 kemunculan
+
+---
+
+## Tahap 1: Sentralisasi Class Berulang & `<style>` Lokal
+- [x] Tambah class terpusat `.sr-btn-info` di `css_v3.html`
+- [x] Ganti inline `style="width: 36px; height: 36px; padding: 0; color: #6366f1;"` di `page_*.html` menjadi class `sr-btn-info`
+- [ ] Pindahkan `<style>` lokal dari 13 halaman ke `css_v3.html`:
+  - [ ] `page_adm_murid_seragam_distribusi.html`
+  - [ ] `page_adm_murid_seragam_distribusi_penyerahan.html`
+  - [ ] `page_home.html`
+  - [ ] `page_ptk_bezetting_sdn.html`
+  - [ ] `page_ptk_dashboard_paud.html`
+  - [ ] `page_ptk_dashboard_sdn.html`
+  - [ ] `page_ptk_dashboard_sds.html`
+  - [ ] `page_ptk_keadaan_paud.html`
+  - [ ] `page_ptk_keadaan_sdn.html`
+  - [ ] `page_ptk_keadaan_sds.html`
+  - [ ] `page_ptk_kebutuhan_sdn.html`
+  - [ ] `page_ptk_kebutuhan_sds.html`
+  - [ ] `page_tata_naskah_dinas_klasifikasi.html`
+
+## Tahap 2: Pengurangan `!important` & Pemangkasan `css_sultan.html`
+- [ ] Audit sisa class `sultan-*` yang masih dipakai
+- [ ] Migrasi bertahap class `sultan-*` ke `.sr-*`
+- [ ] Hapus aturan yang sudah tidak terpakai di `css_sultan.html`
