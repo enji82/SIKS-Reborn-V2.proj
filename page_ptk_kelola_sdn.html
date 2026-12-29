@@ -12,8 +12,8 @@
 
                 <div class="sr-card">
                     <div id="ptksdn_actionsWrap" class="sr-filter-right d-none">
-                        <button type="button" id="ptksdn_btnExcel" class="sr-btn sr-btn-secondary" title="Unduh Excel" disabled>
-                            <i class="fas fa-file-excel text-success"></i> Unduh Excel
+                        <button type="button" id="ptksdn_btnExcel" class="sr-btn sr-btn-secondary sr-btn-square" title="Unduh Excel" disabled>
+                            <i class="fas fa-file-excel text-success"></i>
                         </button>
                         <button type="button" id="ptksdn_btnTambah" class="sr-btn sr-btn-primary" disabled>
                             <i class="fas fa-plus"></i> Tambah Data
@@ -30,7 +30,7 @@
                                 class="sr-table sr-table--sticky-first sr-table--mobile-cards table-mobile-card mb-0 w-100">
                                 <thead class="thead-sultan-premium text-uppercase font-weight-bold">
                                     <tr>
-                                        <th class="col-sticky-left align-middle text-left" style="min-width: 250px; z-index: 5;">
+                                        <th class="col-sticky-left align-middle text-left sr-col-ptk" style="z-index: 5;">
                                             <span class="sultan-th-title">NAMA PTK</span></th>
                                         <th class="text-left align-middle" style="min-width: 160px;">
                                             <span class="sultan-th-title">NIK &amp; TTL</span></th>
@@ -819,7 +819,11 @@
                         if (!$ph.children('.sr-page-header-left').length) {
                             $ph.wrapInner('<div class="sr-page-header-left"></div>');
                         }
-                        $btnTambah.appendTo($ph);
+                        if (!$ph.find('#ptksdn_btnTambah').length) {
+                            $btnTambah.appendTo($ph);
+                        } else {
+                            $wrap.find('#ptksdn_btnTambah').remove();
+                        }
                     }
                 }
             },
@@ -1112,7 +1116,7 @@
             // ── JENIS & FILE DOKUMEN ──────────────────────────────────────
             var uiJenisDok = '<div class="text-wrap text-left font-weight-bold text-dark" style="font-size:13px;">' + ptksdn_escapeHtml(row.jenis_dok || '-') + '</div>';
             var uiFileDok = (row.file_url && row.file_url !== '-')
-                ? '<button type="button" class="sultan-btn-pdf" onclick="ptksdn_previewPdf(\'' + row.file_url + '\')" title="Lihat Berkas"><i class="fas fa-file-pdf"></i> LIHAT</button>'
+                ? '<button type="button" class="sultan-btn-pdf" onclick="ptksdn_previewPdf(\'' + row.file_url + '\')" title="Lihat Berkas"><i class="fas fa-file-pdf text-danger mr-1"></i> Lihat</button>'
                 : '<span class="text-muted font-italic" style="font-size:13px;">-</span>';
 
             // ── TOMBOL AKSI ───────────────────────────────────────────────
@@ -1124,7 +1128,7 @@
                 if (isNonAktif) {
                     btnHapus = '<button type="button" class="sultan-btn-aksi sultan-btn-aksi-maroon" onclick="ptksdn_bukaModalHapusPermanen(\'' + masterKey + '\', \'' + ptksdn_escapeJs(row.nama_lengkap) + '\')" title="Hapus Permanen dari Database"><i class="fas fa-trash-alt"></i></button>';
                 } else {
-                    btnHapus = '<button type="button" class="sultan-btn-aksi sultan-btn-aksi-maroon" onclick="ptksdn_bukaModalHapus(\'' + masterKey + '\', \'' + ptksdn_escapeJs(row.nama_lengkap) + '\')" title="Nonaktifkan PTK"><i class="fas fa-user-slash"></i></button>';
+                    btnHapus = '<button type="button" class="sultan-btn-aksi sultan-btn-aksi-maroon" onclick="ptksdn_bukaModalHapus(\'' + masterKey + '\', \'' + ptksdn_escapeJs(row.nama_lengkap) + '\')" title="Nonaktifkan PTK"><i class="fas fa-trash-alt"></i></button>';
                 }
             } else {
                 btnEdit  = '<button type="button" class="sultan-btn-aksi sultan-btn-aksi-warning" onclick="ptksdn_bukaModalEdit(\'' + masterKey + '\')" title="Edit Data"><i class="fas fa-edit"></i></button>';
@@ -1132,9 +1136,9 @@
             var btnAksi = '<div class="d-flex flex-nowrap justify-content-center" style="gap:5px;">' + btnEdit + ' ' + btnHapus + '</div>';
 
             // ── NAMA PTK ──────────────────────────────────────────────────
-            var uiNama = '<div class="sultan-table-primary text-nowrap">' + ptksdn_escapeHtml(row.nama_lengkap) + '</div>' +
-                         '<div class="sultan-table-secondary text-nowrap">' + ptksdn_escapeHtml(row.nip || '-') + '</div>';
-            if (PTKSDN_IS_ADMIN) uiNama += '<div class="sultan-table-secondary font-weight-bold text-danger mt-1">' + ptksdn_escapeHtml(row.unit || '-') + '</div>';
+            var uiNama = '<div class="sr-cell-main font-weight-bold">' + ptksdn_escapeHtml(row.nama_lengkap) + '</div>' +
+                         '<div class="sr-cell-sub text-nowrap">' + ptksdn_escapeHtml(row.nip || '-') + '</div>';
+            if (PTKSDN_IS_ADMIN) uiNama += '<div class="sr-cell-sub text-muted">' + ptksdn_escapeHtml(row.unit || '-') + '</div>';
 
             // ── AKTIVITAS (Audit Log) ─────────────────────────────────────
             var auditWaktu = "-", auditUser = "-", auditLabel = "Diinput";
@@ -1142,6 +1146,9 @@
                 auditLabel = "Diubah"; auditWaktu = row.diedit; auditUser = row.user_edit || "-";
             } else if (row.diinput && String(row.diinput).trim() !== "" && String(row.diinput).trim() !== "-") {
                 auditLabel = "Diinput"; auditWaktu = row.diinput; auditUser = row.user_input || "-";
+            }
+            if (auditWaktu && auditWaktu !== '-') {
+                auditWaktu = String(auditWaktu).replace(/\//g, '-').replace(/^(\d{2}-\d{2}-\d{4}\s+\d{2}:\d{2})$/, '$1:00');
             }
             var tooltipAudit = `Diinput: ${row.diinput || '-'} (${row.user_input || '-'})\nDiubah: ${row.diedit || '-'} (${row.user_edit || '-'}`;
             var uiAktivitas = typeof SultanUI !== 'undefined' && typeof SultanUI.renderAuditCell === 'function'

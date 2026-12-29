@@ -55,10 +55,10 @@ Dokumen ini menjadi acuan standar UI/UX Standar V3 (`css_v3.html`) untuk seluruh
 ---
 
 ## 5. Aturan Kolom Tabel (CRUD)
-- **Kolom `NAMA PTK`**:
-  - Baris 1: Nama PTK (tebal)
-  - Baris 2: NIP / NIK / identitas
-  - Baris 3: Unit Kerja / Sekolah
+- **Kolom `NAMA PTK`** (Terpusat di `css_v3.html` via kelas `.sr-col-ptk`: `min-width: 220px; max-width: 260px; white-space: normal`):
+  - Baris 1: Nama PTK (`.sr-cell-main font-weight-bold`, tanpa `text-nowrap` agar nama panjang turun ke bawah)
+  - Baris 2: NIP / NIK / identitas (`.sr-cell-sub`)
+  - Baris 3: Unit Kerja / Sekolah (`.sr-cell-sub text-muted`)
 - **Kolom `STATUS`**: Gunakan badge status standar.
 - **Kolom `AKTIVITAS`**: Format tanggal `dd-mm-yyyy hh:mm:ss`.
 - **Kolom `AKSI`**:
