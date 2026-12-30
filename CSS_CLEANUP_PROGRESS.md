@@ -37,7 +37,25 @@ Menjadikan [css_v3.html](file:///Users/macbookpro/Documents/GitHub/SIKS-Reborn-V
 - [x] Migrasi bertahap class `sultan-*` ke `.sr-*`
   - [x] Batch 1–20: Migrasi 6.041 kemunculan class `sultan-*` ke `.sr-*`
   - [x] Batch Final: Migrasi sisa seluruh class `sultan-*` ke `.sr-*` (0 tersisa di HTML/JS)
-- [x] Hapus aturan yang sudah tidak terpakai di `css_sultan.html` (11.575 -> ~1.600 baris)
+- [x] Hapus aturan yang sudah tidak terpakai di `css_sultan.html` (11.575 -> 7.924 baris)
+
+---
+
+## Tahap 3: Konsolidasi `css_sultan.html` ke `css_v3.html`
+- [x] Hapus seluruh sisa blok `.sultan-*` yang sudah mati di `css_sultan.html` (7.924 -> ~6.300 baris)
+- [x] Audit & pindahkan aturan non-`sultan-*` yang masih dipakai dari `css_sultan.html` ke `css_v3.html` (517 blok CSS untuk 231 class dipindahkan)
+- [x] Lepas pemanggilan `css_sultan` di `index.html` dan file terkait (sudah terlepas di `index.html`, 100% menggunakan `css_v3.html`)
+
+---
+
+## Tahap 4: Pembersihan Inline `style="..."` Berulang
+- [x] Batch 1: Sentralisasi `.sr-gap-8`, `.sr-gap-12`, `.sr-rounded-16`, `.sr-card-subtext` di `css_v3.html` & migrasi di `page_*.html`
+- [x] Batch 2: Sentralisasi 9 utility class skeleton & ukuran (`.sr-skel-*`, `.sr-size-*`, `.sr-pill-h32`, `.sr-h-14`) & migrasi di `page_*.html` (492 kemunculan)
+
+---
+
+## Tahap 5: Deduplikasi & Perapihan `css_v3.html`
+- [x] Audit & hapus blok CSS duplikat persis di `css_v3.html` (5 blok duplikat dihapus)
   - [x] Batch 1: `sultan-page-transition` & `sultan-skeleton*` -> `.sr-page-transition` & `.sr-skeleton*` (54 file, 2.086 kemunculan)
   - [x] Batch 2: `sultan-th-title`, `sultan-table-primary/secondary`, `sultan-detail-*` -> `.sr-*` (60 file, 912 kemunculan)
   - [x] Batch 3: `sultan-total-row` & `sultan-btn-aksi*` -> `.sr-total-row` & `.sr-btn-aksi*` (52 file, 458 kemunculan)
