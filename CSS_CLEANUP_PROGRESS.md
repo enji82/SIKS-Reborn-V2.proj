@@ -56,6 +56,7 @@ Menjadikan [css_v3.html](file:///Users/macbookpro/Documents/GitHub/SIKS-Reborn-V
 
 ## Tahap 5: Deduplikasi & Perapihan `css_v3.html`
 - [x] Audit & hapus blok CSS duplikat persis di `css_v3.html` (5 blok duplikat dihapus)
+- [x] Hapus file `css_sultan.html` yang sudah tidak terpakai dari repositori
   - [x] Batch 1: `sultan-page-transition` & `sultan-skeleton*` -> `.sr-page-transition` & `.sr-skeleton*` (54 file, 2.086 kemunculan)
   - [x] Batch 2: `sultan-th-title`, `sultan-table-primary/secondary`, `sultan-detail-*` -> `.sr-*` (60 file, 912 kemunculan)
   - [x] Batch 3: `sultan-total-row` & `sultan-btn-aksi*` -> `.sr-total-row` & `.sr-btn-aksi*` (52 file, 458 kemunculan)
