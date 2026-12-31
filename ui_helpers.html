@@ -45,43 +45,10 @@ var SultanUI = {
             return;
         }
 
-        // Skeleton row template
-        var skRow = function(cols) {
-            var cells = '';
-            for (var i = 0; i < cols; i++) {
-                var w = (i === 0) ? '55%' : (i === cols - 1 ? '30%' : '70%');
-                cells += '<td><div class="sr-skel-bar" style="width:' + w + '"></div></td>';
-            }
-            return '<tr>' + cells + '</tr>';
-        };
-
-        var rows = '';
-        for (var r = 0; r < 6; r++) { rows += skRow(6); }
-
         var html = `
             <div class="sr-skeleton-loader sr-page-transition">
-                <div class="sr-skel-header">
-                    <div class="sr-skel-bar w-40"></div>
-                    <div class="sr-skel-bar w-20 ml-auto"></div>
-                </div>
-                <table class="sr-skel-table">
-                    <thead>
-                        <tr>
-                            <th><div class="sr-skel-bar w-60"></div></th>
-                            <th><div class="sr-skel-bar w-50"></div></th>
-                            <th><div class="sr-skel-bar w-40"></div></th>
-                            <th><div class="sr-skel-bar w-40"></div></th>
-                            <th><div class="sr-skel-bar w-50"></div></th>
-                            <th><div class="sr-skel-bar w-30"></div></th>
-                        </tr>
-                    </thead>
-                    <tbody>${rows}</tbody>
-                </table>
-                <div class="sr-skel-footer">
-                    <div class="sr-skel-bar w-20"></div>
-                    <div class="sr-skel-bar w-20 ml-auto"></div>
-                </div>
-                <div class="sr-skel-caption sr-loading-text mt-3">${text}</div>
+                ${this.renderCrudSkeleton(5)}
+                <div class="sr-skel-caption sr-loading-text mt-2">${text}</div>
             </div>
         `;
         $target.html(html).show();
@@ -363,7 +330,15 @@ var SultanUI = {
      * @param {Array} filters - Konfigurasi dropdown filter
      * @param {string|Object} extraButtons - HTML tombol tambahan atau objek konfigurasi renderActionButtons
      */
-    renderFilterBar: function(filters = [], extraButtons = '') {
+    /**
+     * Single Source of Truth: Card Filter Standar V3
+     * Urutan default: [Pilihan Tab] -> [Filter] -> [Pembatas] -> [Tombol Refresh] -> [Tombol [i] di pojok kanan]
+     * @param {Array} filters - Daftar konfigurasi filter
+     * @param {Object|string} extraButtons - Konfigurasi tombol aksi (mis. { refresh: {...} }) atau HTML string
+     * @param {Object} options - Opsi tambahan { tabsHtml, infoTarget }
+     */
+    renderFilterBar: function(filters = [], extraButtons = '', options = {}) {
+        options = options || {};
         var itemsHtml = '';
         filters.forEach(function(f) {
             var displayStyle = f.visible === false ? 'style="display:none;"' : '';
@@ -371,7 +346,7 @@ var SultanUI = {
             var optionsHtml = f.value ? `<option value="${f.value}" selected>${f.text || f.value}</option>` : `<option value="">${f.placeholder || '- Memilih -'}</option>`;
             itemsHtml += `
                 <div class="sr-filter-item" id="${f.id}_container" ${displayStyle}>
-                    <select id="${f.id}" class="form-control" ${disabledAttr} style="width: auto; min-width: 120px; max-width: 260px;">
+                    <select id="${f.id}" class="form-control sr-filter-select-auto" ${disabledAttr} style="width: auto; max-width: 260px;">
                         ${optionsHtml}
                     </select>
                     <i class="fas ${f.icon || 'fa-chevron-down'}"></i>
@@ -379,14 +354,49 @@ var SultanUI = {
             `;
         });
 
+        var tabsHtml = options.tabsHtml ? `<div class="sr-filter-tabs">${options.tabsHtml}</div>` : '';
         var extraHtml = typeof extraButtons === 'object' && extraButtons !== null
             ? this.renderActionButtons(extraButtons)
             : (extraButtons || '');
+        var infoHtml = options.infoTarget
+            ? `<button type="button" class="sr-btn sr-btn-outline sr-btn-info flex-shrink-0 ml-auto" data-toggle="collapse" data-target="${options.infoTarget}" aria-expanded="false" title="Informasi &amp; Panduan"><i class="fas fa-info"></i></button>`
+            : '';
 
         return `
             <div class="sr-filter-pill-container shadow-sm mb-4 sr-page-transition">
+                ${tabsHtml}
                 ${itemsHtml}
                 ${extraHtml}
+                ${infoHtml}
+            </div>
+        `;
+    },
+
+    /**
+     * Single Source of Truth: Skeleton Loading Standar V3 CRUD
+     * Menampilkan placeholder toolbar atas, header tabel, 5 baris data, dan paginasi bawah.
+     */
+    renderCrudSkeleton: function(rows) {
+        rows = rows || 5;
+        var rowsHtml = '';
+        for (var i = 0; i < rows; i++) {
+            rowsHtml += '<div class="sr-skeleton mb-2" style="width: 100%; height: 48px; border-radius: 8px;"></div>';
+        }
+        return `
+            <div class="sr-crud-skeleton py-2">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap sr-gap-8">
+                    <div class="d-flex align-items-center sr-gap-8">
+                        <div class="sr-skeleton" style="width: 68px; height: 36px; border-radius: 8px;"></div>
+                        <div class="sr-skeleton" style="width: 200px; height: 36px; border-radius: 8px;"></div>
+                    </div>
+                    <div class="sr-skeleton" style="width: 130px; height: 36px; border-radius: 8px;"></div>
+                </div>
+                <div class="sr-skeleton mb-2" style="width: 100%; height: 40px; border-radius: 8px;"></div>
+                ${rowsHtml}
+                <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap sr-gap-8">
+                    <div class="sr-skeleton" style="width: 160px; height: 20px; border-radius: 6px;"></div>
+                    <div class="sr-skeleton" style="width: 220px; height: 34px; border-radius: 8px;"></div>
+                </div>
             </div>
         `;
     },

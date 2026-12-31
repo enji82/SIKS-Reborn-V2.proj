@@ -21,6 +21,7 @@ Dokumen ini menjadi acuan resmi standar komponen, *class* CSS terpusat di `css_v
 | **Dasbor Administrasi PTK** | `page_adm_ptk_dashboard.html` | **Standar V3 Dashboard** | **FINAL** |
 | **Dasbor KKG** | `page_kombel_dashboard.html` | **Standar V3 Dashboard** | **FINAL** |
 | **Dasbor Kemitraan & Kerja Sama** | `page_kemitraan_dashboard.html` | **Standar V3 Dashboard** | **FINAL** |
+| **Kelola Data Laporan Bulan** | `page_lapbul_kelola.html` | **Standar V3 CRUD** | **FINAL (Acuan Utama CRUD)** |
 
 ---
 
@@ -54,9 +55,33 @@ Digunakan untuk seluruh halaman dasbor rekapitulasi & statistik (`page_*_dashboa
 
 ---
 
-### B. Standar V3 CRUD / Kelola *(Untuk halaman `page_*_kelola.html`, `page_*_unggah.html`, `page_*_edit.html`)*
-- Fokus pada *action bar* (tombol Tambah/Unggah/Simpan), *filter bar* `.sr-filter-card`, tabel data interaktif dengan *row actions* (Edit, Hapus, Verifikasi), serta modal formulir yang konsisten.
-- Dapat menambahkan *class* khusus tabel/form V3 baru di `css_v3.html` (mis. `.sr-table-v3`, `.sr-action-group-v3`).
+### B. Standar V3 CRUD / Kelola *(Acuan: `page_lapbul_kelola.html`)*
+Digunakan untuk seluruh halaman pengelolaan data (`page_*_kelola.html`, `page_*_unggah.html`, `page_*_edit.html`).
+
+**Komponen Utama Baku:**
+1. **Breadcrumb** di bagian paling atas halaman.
+2. **Judul Halaman & Keterangan** (Title Case + subteks deskripsi).
+3. **Tombol `+ Tambah Data`** sejajar dengan judul halaman di sebelah kanan.
+4. **Card Filter Slim (`.sr-filter-card`)** mengikuti aturan baku Standar V3 Dashboard (`.sr-filter-item`, `.sr-filter-divider`, `.sr-btn-refresh`, `.sr-btn-info` di pojok kanan bawah).
+5. **Card Tabel (DataTables):**
+   - **Kiri atas:** Pilihan jumlah entri (`10`, `25`, dst.) dan kotak pencarian (`Cari...`).
+   - **Kanan atas (`.sr-dt-actions`):** Tombol `Unduh Format` (jika ada) dan tombol **Export** (hanya ikon dengan warna sesuai jenis file). Wajib memakai `margin-left: auto` dan pembungkus `.sr-dt-toolbar` (`gap: 10px`) agar saat toolbar penuh dan turun menjadi 2 baris, tombol tetap **rata kanan** dengan jarak vertikal rapi.
+   - **Kiri bawah:** Info jumlah data (`Menampilkan 1 - 10 dari ...`).
+   - **Kanan bawah:** Paginasi.
+6. **Tabel Standar DropX (`.sr-table`):** Header lembut (`#f8fafc`), teks slate (`#64748b`), garis pemisah tipis, *hover* halus, *sticky* kolom pertama di desktop, dan *responsive mobile cards* di `< 768px` (`.sr-table--mobile-cards` / `.table-mobile-card`).
+7. **Kolom Nama Sekolah:** Format 2 baris (baris 1: nama sekolah, baris 2: NPSN *muted*).
+8. **Kolom Dokumen:** Tombol `Lihat` dengan warna ikon sesuai format file (PDF merah, Excel hijau, Word biru, dll.).
+9. **Kolom Status:** *Soft badge* berbentuk **pill** (`border-radius: 999px`), tanpa border & tanpa shadow, `cursor: default` (pasif, tidak ada efek hover).
+10. **Tombol di Dalam Tabel (`Murid`, `PTK`, `Lihat`, `Aksi`):** Berbentuk **rounded-square** (`border-radius: 8px`), latar solid netral (`#ffffff` / `rgba(255,255,255,0.06)` di dark mode), border tegas, dan shadow tipis dengan efek hover mengangkat.
+11. **Kolom Aktivitas:** Baris 1 format tanggal `dd-mm-yyyy hh:mm:ss`, baris 2 `diunggah:` / `diubah:` / `verif:` + nama user *lowercase*.
+12. **Kolom Aksi:** Tombol `Verifikasi`, `Edit`, `Hapus` aktif; jika status `Disetujui`, tombol mutasi (`Edit`/`Hapus`) dinonaktifkan.
+13. **Komponen Pendukung CRUD:** Modal Form Tambah/Edit, Modal Verifikasi, Modal Preview Dokumen, dan Konfirmasi Hapus.
+14. **Aturan Lebar Kolom Tabel:**
+    - **Identitas Utama (`Nama Sekolah` / `Nama PTK`):** Fleksibel/terlebar (`min-width: 180px–220px`) mengambil sisa ruang.
+    - **Angka Pendek (`No`, `Rombel`, `Murid`, `PTK`):** Lebar minimal (`60px–80px`), `white-space: nowrap`, rata tengah/kanan (*tabular numerals*).
+    - **Periode & Status:** Lebar pas konten (`110px–140px`), `white-space: nowrap`.
+    - **Kolom Tombol (`Detail Data`, `Dokumen`, `Aksi`):** Lebar pas jumlah tombol (`100px–150px`), `white-space: nowrap` agar tombol selalu 1 baris.
+    - **Aktivitas (2 baris):** `min-width: 160px–190px`, baris 1 tanggal `nowrap`, baris 2 nama user boleh `text-truncate`.
 
 ---
 
