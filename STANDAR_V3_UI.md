@@ -134,3 +134,4 @@ Digunakan untuk seluruh halaman pengelolaan data (`page_*_kelola.html`, `page_*_
   - Mode terang: background `#f8fafc`, border atas `2px solid #e2e8f0`, teks `#0f172a`, `font-weight: 700`.
   - Mode gelap: background `#1e293b`, border atas `2px solid rgba(255, 255, 255, 0.12)`, teks `#f1f5f9`.
   - Angka menggunakan `font-variant-numeric: tabular-nums`, dan sel pertama ikut `col-sticky-left` jika tabel sticky.
+  - **Cetak / Cetak Ulang (`.sr-btn-aksi-purple`):** Ungu (`#8b5cf6`), background pastel ungu (mode terang) / `#293548` (mode gelap); ikon `fa-print`.
