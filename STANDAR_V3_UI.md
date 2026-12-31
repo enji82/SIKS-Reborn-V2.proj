@@ -99,3 +99,38 @@ Digunakan untuk seluruh halaman pengelolaan data (`page_*_kelola.html`, `page_*_
 
 ### E. Standar V3 Lainnya / Utilitas *(Pengaturan, Monitoring Aktivitas, E-Mading, Aduan)*
 - Halaman dengan kebutuhan tata letak khusus (seperti *feed* berita/pengumuman, formulir aduan, atau log aktivitas sistem) yang tetap mengikuti palet warna, tipografi, dan radius Standar V3.
+
+
+---
+
+## Standar V3 CRUD (Tabel, Filter, Skeleton, & Kolom Standar)
+
+### 1. Card Filter (Single Source of Truth: `SultanUI.renderFilterBar`)
+- **Container:** `.sr-card.sr-card-body.sr-filter-card.mb-4` (tinggi slim, bukan `.sr-filter-pill-container`).
+- **Urutan Komponen:** `[Pilihan Tab (opsional)]` → `[Filter Dropdown]` → `[Pembatas (.sr-filter-divider)]` → `[Tombol Refresh / Aksi]` → `[Tombol [i] di pojok kanan bawah]`.
+- **Lebar Filter:** `width: auto; field-sizing: content; min-width: 0; max-width: 100%;` (menyesuaikan isi konten).
+- **Papan Informasi `[i]`:** `.collapse` diletakkan di luar baris flex filter, dan margin/padding (`mt-3 pt-3 border-top`) diletakkan pada `<div>` di dalam `.collapse` agar animasi tutup mulus tanpa *lag*.
+
+### 2. Skeleton Loading CRUD (`SultanUI.renderCrudSkeleton`)
+- `SultanUI.showLoading` / `renderSkeletonTable` menggunakan `SultanUI.renderCrudSkeleton(5)`:
+  - Toolbar atas: entri + pencarian (kiri), tombol aksi (kanan)
+  - Header tabel + 5 baris skeleton + footer info & paginasi bawah.
+
+### 3. Tabel & Paginasi
+- **Class Tabel:** `.sr-table.sr-table--sticky-first.sr-table--mobile-cards.table-mobile-card.mb-0.w-100` (tanpa `scrollX: true` pada DataTables agar header tidak dobel).
+- **Paginasi:** `paginate: { previous: "‹", next: "›" }`.
+
+### 4. Standar Kolom Tabel
+- **Kolom Pertama Sticky (`NAMA SEKOLAH` / `NAMA PTK`):** `col-sticky-left`, `min-width: 210px`, 2–3 baris (Nama bold, NPSN/NIP, Unit Kerja).
+- **Kolom `DOKUMEN`:** Tombol `btn btn-sm sr-btn-outline` / `sr-btn-pdf`, label **Title Case** (`Lihat`, `ST Final`, `ST Sementara`, `Undangan`, `Infogtk`), `white-space: nowrap`, ikon berwarna sesuai jenis file (`text-danger` untuk PDF, `text-primary` untuk Infogtk/Word, `text-success` untuk Excel).
+- **Kolom `STATUS` & Badge:** Pill badge `.sr-badge` (`sr-badge-success`, `sr-badge-warning`, `sr-badge-danger`, `sr-badge-info`, `sr-badge-dicetak`, `sr-badge-secondary`).
+- **Kolom `AKTIVITAS`:** `min-width: 148px`, baris 1 format `dd-mm-yyyy hh:mm:ss` (1 baris, zero-padded), baris 2 `diunggah:/diubah:/verif: <user lowercase>`.
+- **Kolom `AKSI` (`SultanUI.renderTombolAksi`):**
+  - **Verifikasi / Detail (`.sr-btn-aksi-primary`):** Indigo (`#6366f1`), background pastel indigo (mode terang) / `#293548` (mode gelap); ikon `fa-clipboard-check` (aktif) atau `fa-eye` (sudah disetujui).
+  - **Edit (`.sr-btn-aksi-warning`):** Amber (`#f59e0b`), background pastel amber (mode terang) / `#293548` (mode gelap); ikon `fa-edit`.
+  - **Hapus (`.sr-btn-aksi-maroon` / `.sr-btn-aksi-danger`):** Merah (`#ef4444`), background pastel merah (mode terang) / `#293548` (mode gelap); ikon `fa-trash-alt`.
+  - **Nonaktif (`:disabled`, saat status `Disetujui`):** Warna abu-abu (`#94a3b8`), `opacity: 0.5`, `cursor: not-allowed`.
+- **Baris `TOTAL KESELURUHAN` (`tfoot`):**
+  - Mode terang: background `#f8fafc`, border atas `2px solid #e2e8f0`, teks `#0f172a`, `font-weight: 700`.
+  - Mode gelap: background `#1e293b`, border atas `2px solid rgba(255, 255, 255, 0.12)`, teks `#f1f5f9`.
+  - Angka menggunakan `font-variant-numeric: tabular-nums`, dan sel pertama ikut `col-sticky-left` jika tabel sticky.
