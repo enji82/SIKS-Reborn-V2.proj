@@ -10,6 +10,13 @@ Dokumen ini menjadi acuan resmi standar komponen, *class* CSS terpusat di `css_v
 | :--- | :--- | :--- | :--- |
 | **Beranda** | `page_home.html` | Standar V3 Beranda / Portal | **FINAL** |
 | **Dasbor Laporan Bulanan** | `page_lapbul_dashboard.html` | **Standar V3 Dashboard** | **FINAL (Acuan Utama Dashboard)** |
+| **Dasbor SK Pembagian Tugas** | `page_sk_dashboard.html` | **Standar V3 Dashboard** | **FINAL** |
+| **Dasbor Administrasi Sekolah** | `page_adm_sekolah_dashboard.html` | **Standar V3 Dashboard** | **FINAL** |
+| **Dasbor E-File PTK** | `page_efile_dashboard.html` | **Standar V3 Dashboard** | **FINAL** |
+| **Dashboard TTE ASN** | `page_tte_dashboard.html` | **Standar V3 Dashboard** | **FINAL** |
+| **Dasbor TPG** | `page_tpg_dashboard.html` | **Standar V3 Dashboard** | **FINAL** |
+| **Dasbor PPPK PW** | `page_pppkpw_dashboard.html` | **Standar V3 Dashboard** | **FINAL** |
+| **Dasbor Administrasi Murid** | `page_adm_murid_dashboard.html` | **Standar V3 Dashboard** | **FINAL** |
 
 ---
 
@@ -34,7 +41,8 @@ Digunakan untuk seluruh halaman dasbor rekapitulasi & statistik (`page_*_dashboa
    - Format 2 baris horizontal bergaya DropX: ikon kotak berwarna lembut (`.sr-stat-icon` dengan varian `.sr-stat-indigo`, `.sr-stat-info`, `.sr-stat-success`, `.sr-stat-warning`, `.sr-stat-danger`), label Title Case (`.sr-stat-label`), dan angka tegas (`.sr-stat-value`).
 4. **Row 3+ — Daftar / Tabel Kartu 4 Kolom (`.sr-list-card-v3`)**
    - Header seksi: `.sr-section-title-v3` (Title Case + ikon semantik) & `.sr-btn-wa-v3` (`32×32px`).
-   - Kartu jenjang: `.sr-list-card-v3` dengan `.card-header-v3` (indikator `.jenjang-dot` + `.badge-count-v3.sr-badge-soft-*`), tanpa kotak pencarian/tombol WA per kartu, serta baris daftar bersih bernomor `.list-row-num`.
+   - **Header kartu (wajib identik di semua dasbor):** `.card-header-v3` berlatar netral (`#f8fafc`), indikator titik warna `.jenjang-dot` (`8×8px`), judul Title Case `.jenjang-title-v3`, dan badge angka lembut `.badge-count-v3.sr-badge-soft-*` (tanpa kotak pencarian maupun tombol WA per kartu).
+   - **Baris daftar (wajib identik di semua dasbor):** `.sr-list-card-v3 .list-group-item` (`padding: 0.45rem 0.9rem`, `font-size: 0.8125rem`, `font-weight: 500`, garis pemisah tipis, dilarang memakai `font-weight-bold`), nomor urut `.list-row-num` (*tabular numerals* rata kanan, warna `#94a3b8`, `font-weight: 600`), dan nama sekolah/PTK di `.school-name`.
 5. **Skeleton Loading Standar V3**
    - **Row 1 Skeleton:** 4 kartu (`.sr-skeleton-wrapper`, `border-radius: 12px`) menyerupai `.sr-metric-card-minimal` (label + angka besar + subteks/bar).
    - **Row 2 Skeleton:** 5 kartu horizontal (`.sr-skeleton-wrapper`, `border-radius: 12px`, `padding: 0.75rem 1rem`) menyerupai `.sr-stat-card` (ikon `40×40px` di kiri + 2 baris teks di kanan).
