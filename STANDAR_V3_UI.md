@@ -18,6 +18,7 @@ Dokumen ini menjadi acuan resmi standar komponen, *class* CSS terpusat di `css_v
 | **Dasbor PPPK PW** | `page_pppkpw_dashboard.html` | **Standar V3 Dashboard** | **FINAL** |
 | **Dasbor Administrasi Murid** | `page_adm_murid_dashboard.html` | **Standar V3 Dashboard** | **FINAL** |
 | **Dasbor Seragam Gratis** | `page_adm_murid_seragam_dashboard.html` | **Standar V3 Dashboard** | **FINAL** |
+| **Dasbor Administrasi PTK** | `page_adm_ptk_dashboard.html` | **Standar V3 Dashboard** | **FINAL** |
 
 ---
 
