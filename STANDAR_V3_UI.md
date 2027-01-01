@@ -76,12 +76,11 @@ Digunakan untuk seluruh halaman pengelolaan data (`page_*_kelola.html`, `page_*_
 11. **Kolom Aktivitas:** Baris 1 format tanggal `dd-mm-yyyy hh:mm:ss`, baris 2 `diunggah:` / `diubah:` / `verif:` + nama user *lowercase*.
 12. **Kolom Aksi:** Tombol `Verifikasi`, `Edit`, `Hapus` aktif; jika status `Disetujui`, tombol mutasi (`Edit`/`Hapus`) dinonaktifkan.
 13. **Komponen Pendukung CRUD:** Modal Form Tambah/Edit, Modal Verifikasi, Modal Preview Dokumen, dan Konfirmasi Hapus.
-14. **Aturan Lebar Kolom Tabel:**
-    - **Identitas Utama (`Nama Sekolah` / `Nama PTK`):** Fleksibel/terlebar (`min-width: 180px–220px`) mengambil sisa ruang.
-    - **Angka Pendek (`No`, `Rombel`, `Murid`, `PTK`):** Lebar minimal (`60px–80px`), `white-space: nowrap`, rata tengah/kanan (*tabular numerals*).
-    - **Periode & Status:** Lebar pas konten (`110px–140px`), `white-space: nowrap`.
-    - **Kolom Tombol (`Detail Data`, `Dokumen`, `Aksi`):** Lebar pas jumlah tombol (`100px–150px`), `white-space: nowrap` agar tombol selalu 1 baris.
-    - **Aktivitas (2 baris):** `min-width: 160px–190px`, baris 1 tanggal `nowrap`, baris 2 nama user boleh `text-truncate`.
+14. **Aturan Lebar Kolom Tabel (Fluid-First Standar Internasional):**
+    - **Prinsip Utama:** Hindari `width` fix (`px`/`%`) di semua kolom agar tabel tidak "nanggung" (muncul scroll horizontal tipis di layar tablet/laptop).
+    - **Kolom Pendek (`No`, `Tahun`, `Jenjang`, `Periode`, `Status`, `Dokumen`, `Aksi`):** Gunakan `width: 1%; white-space: nowrap;` agar kolom hanya selebar isi/tombolnya saja.
+    - **Identitas Utama (`Nama Sekolah` / `Nama PTK`) & Teks Panjang (`Rincian`, `Keterangan`):** Biarkan fleksibel (`width: auto`, `text-wrap`, `min-width: 160px–180px`) mengambil sisa ruang dan menyusut proporsional di tablet.
+    - **Scroll Horizontal:** Hanya untuk tabel padat (10–16 kolom seperti `Daftar Nama PTK`); tabel 5–8 kolom idealnya selalu muat `100%` di laptop dan tablet.
 
 ---
 
