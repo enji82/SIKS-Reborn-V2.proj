@@ -81,6 +81,11 @@ Digunakan untuk seluruh halaman pengelolaan data (`page_*_kelola.html`, `page_*_
     - **Kolom Pendek (`No`, `Tahun`, `Jenjang`, `Periode`, `Status`, `Dokumen`, `Aksi`):** Gunakan `width: 1%; white-space: nowrap;` agar kolom hanya selebar isi/tombolnya saja.
     - **Identitas Utama (`Nama Sekolah` / `Nama PTK`) & Teks Panjang (`Rincian`, `Keterangan`):** Biarkan fleksibel (`width: auto`, `text-wrap`, `min-width: 160px–180px`) mengambil sisa ruang dan menyusut proporsional di tablet.
     - **Scroll Horizontal:** Hanya untuk tabel padat (10–16 kolom seperti `Daftar Nama PTK`); tabel 5–8 kolom idealnya selalu muat `100%` di laptop dan tablet.
+15. **Aturan Klasifikasi Tipografi Isi Tabel:**
+    - **Utama 1:** `13px` (`0.8125rem`), `font-weight: 500`, warna utama (`--sr-text-main`).
+    - **Utama 2 (Default Global):** `13px` (`0.8125rem`) soft (`--sr-text-muted`), `font-weight: 400`.
+    - **Subtext:** `11px` (`0.6875rem`) soft (`--sr-text-muted`).
+    - **Alur Redesign:** Jika menemukan perbedaan kelas pada tabel, samakan dulu seluruhnya menjadi **Utama 2** secara default; modifikasi *by request* (menaikkan ke Utama 1 atau menurunkan ke Subtext) dikerjakan setelah semuanya seragam ke Utama 2.
 
 ---
 
