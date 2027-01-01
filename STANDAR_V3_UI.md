@@ -120,7 +120,7 @@ Digunakan untuk seluruh halaman pengelolaan data (`page_*_kelola.html`, `page_*_
 - **Paginasi:** `paginate: { previous: "‹", next: "›" }`.
 
 ### 4. Standar Kolom Tabel
-- **Kolom Pertama Sticky (`NAMA SEKOLAH` / `NAMA PTK`):** `col-sticky-left`, `min-width: 210px`, 2–3 baris (Nama bold, NPSN/NIP, Unit Kerja).
+- **Kolom Pertama Sticky (`NAMA SEKOLAH` / `NAMA PTK`):** `col-sticky-left`, fleksibel (*fluid-first*, tanpa `width` fix). Untuk `NAMA PTK`: Baris 1 Nama (`13px`, `font-weight: 500`), Baris 2 NIP (`12px`, `text-muted`, `tabular-nums`), Baris 3 Nama Sekolah (`11px`, `text-muted`, `text-uppercase`).
 - **Kolom `DOKUMEN`:** Tombol `btn btn-sm sr-btn-outline` / `sr-btn-pdf`, label **Title Case** (`Lihat`, `ST Final`, `ST Sementara`, `Undangan`, `Infogtk`), `white-space: nowrap`, ikon berwarna sesuai jenis file (`text-danger` untuk PDF, `text-primary` untuk Infogtk/Word, `text-success` untuk Excel).
 - **Kolom `STATUS` & Badge:** Pill badge `.sr-badge` (`sr-badge-success`, `sr-badge-warning`, `sr-badge-danger`, `sr-badge-info`, `sr-badge-dicetak`, `sr-badge-secondary`).
 - **Kolom `AKTIVITAS`:** `min-width: 148px`, baris 1 format `dd-mm-yyyy hh:mm:ss` (1 baris, zero-padded), baris 2 `diunggah:/diubah:/verif: <user lowercase>`.

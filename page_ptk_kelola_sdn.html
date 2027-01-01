@@ -794,9 +794,10 @@
             "columnDefs": [
                 { "targets": 0, "className": "align-middle text-left mobile-card-title" },
                 { "targets": [4, 5], "className": "text-left align-middle" },
-                { "targets": [1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 14], "className": "text-left align-middle mobile-card-detail" },
-                { "targets": 13, "className": "text-center align-middle mobile-card-detail" },
-                { "targets": 15, "className": "text-center align-middle px-2 mobile-card-actions", "orderable": false }
+                { "targets": [1, 3, 6, 7, 8, 11, 12, 14], "className": "text-left align-middle mobile-card-detail" },
+                { "targets": [2, 9, 10], "className": "text-left align-middle text-nowrap mobile-card-detail", "width": "1%" },
+                { "targets": 13, "className": "text-center align-middle text-nowrap mobile-card-detail", "width": "1%" },
+                { "targets": 15, "className": "text-center align-middle text-nowrap px-2 mobile-card-actions", "width": "1%", "orderable": false }
             ],
             "language": {
                 "emptyTable": msg,
@@ -834,7 +835,7 @@
     // =================================================================
     function ptksdn_validasiAksesUser() {
         if (PTKSDN_IS_ADMIN) {
-            $('#ptksdn_filterUnit').empty().append('<option value="SEMUA">Semua Unit Kerja</option>').prop('disabled', false).removeClass('bg-light text-maroon font-weight-bold');
+            $('#ptksdn_filterUnit').empty().append('<option value="SEMUA">Semua Sekolah</option>').prop('disabled', false).removeClass('bg-light text-maroon font-weight-bold');
             $('#ptksdn_btnSync, #ptksdn_btnTambah, #ptksdn_btnExcel').prop('disabled', false);
             ptksdn_tarikDataServer();
         } else {
@@ -933,7 +934,7 @@
 
         if (PTKSDN_IS_ADMIN) {
             var curUnit = $('#ptksdn_filterUnit').val();
-            var $selUnit = $('#ptksdn_filterUnit').empty().append('<option value="SEMUA">Semua Unit Kerja</option>');
+            var $selUnit = $('#ptksdn_filterUnit').empty().append('<option value="SEMUA">Semua Sekolah</option>');
             Array.from(uniqueUnits).sort().forEach(function (u) { $selUnit.append($('<option>', { value: u, text: u })); });
             if (curUnit && uniqueUnits.has(curUnit)) $selUnit.val(curUnit);
         }
@@ -1032,8 +1033,8 @@
 
             // ── JK & AGAMA ────────────────────────────────────────────────
             var lpRaw = String(row.lp || '').trim();
-            var uiJk = lpRaw === 'L' ? '<span class="font-weight-bold text-primary">Laki-laki</span>'
-                     : lpRaw === 'P' ? '<span class="font-weight-bold" style="color:#d63384;">Perempuan</span>'
+            var uiJk = lpRaw === 'L' ? '<span>Laki-laki</span>'
+                     : lpRaw === 'P' ? '<span>Perempuan</span>'
                      : '<span class="text-muted">-</span>';
             var uiJkAgama = '<div class="sr-table-primary">' + uiJk + '</div>' +
                             '<div class="sr-table-secondary">' + ptksdn_escapeHtml(row.agama || '-') + '</div>';
@@ -1046,14 +1047,19 @@
             // ── STATUS & TUGAS (gabungan 3 baris) ────────────────────────
             var sPeg = String(row.status_peg || '').trim();
             var uiStatusPeg = '-';
-            if (sPeg === 'PNS' || sPeg === 'CPNS') {
-                uiStatusPeg = '<span class="text-primary font-weight-bold">' + ptksdn_escapeHtml(sPeg) + '</span>';
-            } else if (sPeg.indexOf('PPPK') !== -1) {
-                uiStatusPeg = '<span class="font-weight-bold" style="color: #6f42c1;">' + ptksdn_escapeHtml(sPeg) + '</span>';
-            } else if (sPeg.toLowerCase().indexOf('non asn') !== -1 || sPeg.toLowerCase().indexOf('honor') !== -1) {
-                uiStatusPeg = '<span class="font-weight-bold" style="color: #d97706;">' + ptksdn_escapeHtml(sPeg) + '</span>';
+            var sPegUpper = sPeg.toUpperCase();
+            if (sPegUpper === 'CPNS') {
+                uiStatusPeg = '<span style="font-weight: 500; color: #0ea5e9;">' + ptksdn_escapeHtml(sPeg) + '</span>';
+            } else if (sPegUpper === 'PNS') {
+                uiStatusPeg = '<span style="font-weight: 500; color: #3b82f6;">' + ptksdn_escapeHtml(sPeg) + '</span>';
+            } else if (sPegUpper.indexOf('PARUH WAKTU') !== -1) {
+                uiStatusPeg = '<span style="font-weight: 500; color: #10b981;">' + ptksdn_escapeHtml(sPeg) + '</span>';
+            } else if (sPegUpper.indexOf('PPPK') !== -1) {
+                uiStatusPeg = '<span style="font-weight: 500; color: #8b5cf6;">' + ptksdn_escapeHtml(sPeg) + '</span>';
+            } else if (sPegUpper.indexOf('NON ASN') !== -1 || sPegUpper.indexOf('HONOR') !== -1) {
+                uiStatusPeg = '<span style="font-weight: 500; color: #f59e0b;">' + ptksdn_escapeHtml(sPeg) + '</span>';
             } else if (sPeg) {
-                uiStatusPeg = '<span class="font-weight-bold">' + ptksdn_escapeHtml(sPeg) + '</span>';
+                uiStatusPeg = '<span style="font-weight: 500;">' + ptksdn_escapeHtml(sPeg) + '</span>';
             }
             var kelasRaw = String(row.mengajar_kelas || '').trim();
             var uiKelas = '';
@@ -1130,19 +1136,28 @@
             var btnAksi = '<div class="d-flex flex-nowrap justify-content-center" style="gap:5px;">' + btnEdit + ' ' + btnHapus + '</div>';
 
             // ── NAMA PTK ──────────────────────────────────────────────────
-            var uiNama = '<div class="font-weight-bold" style="color: inherit; font-size: 13px; line-height: 1.3;">' + ptksdn_escapeHtml(row.nama_lengkap) + '</div>' +
-                         '<div class="text-muted text-nowrap" style="font-size: 11px; line-height: 1.3; margin-top: 2px;">' + ptksdn_escapeHtml(row.nip || '-') + '</div>';
-            if (PTKSDN_IS_ADMIN) uiNama += '<div class="text-muted" style="font-size: 11px; line-height: 1.3; margin-top: 1px;">' + ptksdn_escapeHtml(row.unit || '-') + '</div>';
+            var uiNama = '<div style="font-weight: 500; color: inherit; font-size: 13px; line-height: 1.3;">' + ptksdn_escapeHtml(row.nama_lengkap) + '</div>' +
+                         '<div class="text-muted text-nowrap" style="font-size: 12px; line-height: 1.3; margin-top: 2px;">' + ptksdn_escapeHtml(row.nip || '-') + '</div>';
+            if (PTKSDN_IS_ADMIN) uiNama += '<div class="text-muted text-uppercase" style="font-size: 11px; line-height: 1.3; margin-top: 1px;">' + ptksdn_escapeHtml(row.unit || '-') + '</div>';
 
             // ── AKTIVITAS (Audit Log) ─────────────────────────────────────
             var auditWaktu = "-", auditUser = "-", auditLabel = "diinput";
             if (row.diedit && String(row.diedit).trim() !== "" && String(row.diedit).trim() !== "-") {
                 auditLabel = "diubah"; auditWaktu = row.diedit; auditUser = row.user_edit || "-";
             } else if (row.diinput && String(row.diinput).trim() !== "" && String(row.diinput).trim() !== "-") {
-                auditLabel = "Diinput"; auditWaktu = row.diinput; auditUser = row.user_input || "-";
+                auditLabel = "diinput"; auditWaktu = row.diinput; auditUser = row.user_input || "-";
             }
             if (auditWaktu && auditWaktu !== '-') {
-                auditWaktu = String(auditWaktu).replace(/\//g, '-').replace(/^(\d{2}-\d{2}-\d{4}\s+\d{2}:\d{2})$/, '$1:00');
+                var wStr = String(auditWaktu).trim().replace(/\//g, '-');
+                var mYmd = wStr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+                var mDmy = wStr.match(/^(\d{1,2})-(\d{1,2})-(\d{2,4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+                var pad2 = function(n) { return String(n || '0').padStart(2, '0'); };
+                if (mYmd) {
+                    auditWaktu = pad2(mYmd[3]) + '-' + pad2(mYmd[2]) + '-' + mYmd[1] + ' ' + pad2(mYmd[4]) + ':' + pad2(mYmd[5]) + ':' + pad2(mYmd[6]);
+                } else if (mDmy) {
+                    var yr = mDmy[3].length === 2 ? '20' + mDmy[3] : mDmy[3];
+                    auditWaktu = pad2(mDmy[1]) + '-' + pad2(mDmy[2]) + '-' + yr + ' ' + pad2(mDmy[4]) + ':' + pad2(mDmy[5]) + ':' + pad2(mDmy[6]);
+                }
             }
             var tooltipAudit = `Diinput: ${row.diinput || '-'} (${row.user_input || '-'})\nDiubah: ${row.diedit || '-'} (${row.user_edit || '-'}`;
             var uiAktivitas = typeof SultanUI !== 'undefined' && typeof SultanUI.renderAuditCell === 'function'
